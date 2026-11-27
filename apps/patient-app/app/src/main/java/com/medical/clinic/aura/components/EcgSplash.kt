@@ -305,7 +305,7 @@ fun TabeebakLogoMark(
             val w = this.size.width
             val h = this.size.height
             val c = center
-            val r = size.minDimension * 0.44f
+            val r: Float = (kotlin.math.min(w, h) * 0.44f)
 
             // 1. هالة النبض الخارجية المشعة
             drawCircle(
@@ -376,7 +376,7 @@ fun TabeebakLogoMark(
             )
 
             // 4. الدائرة المركزية الزمردية الفاخرة
-            val innerR = r * 0.76f
+            val innerR: Float = (r * 0.76f).toFloat()
             drawCircle(
                 brush = Brush.linearGradient(
                     colors = listOf(SereneEmerald, SereneEmeraldDark),
@@ -396,9 +396,9 @@ fun TabeebakLogoMark(
 
             // 5. درع وسماعة الطبيب المنسوجة مع القلب (Medical Care Heart & Stethoscope)
             val heartPath = Path().apply {
-                val scale = innerR * 0.055f
-                val hx = c.x
-                val hy = c.y - 2.dp.toPx()
+                val scale: Float = (innerR * 0.055f).toFloat()
+                val hx: Float = c.x
+                val hy: Float = c.y - 2.dp.toPx()
                 moveTo(hx, hy + 6f * scale)
                 cubicTo(
                     hx - 9f * scale, hy - 4f * scale,

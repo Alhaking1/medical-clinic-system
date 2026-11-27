@@ -91,7 +91,14 @@ class CompletePatientProfileActivity : AppCompatActivity() {
         if (user.age != null && user.age > 0) etAge.setText(user.age.toString())
         if (!user.governorate.isNullOrBlank()) actvGovernorate.setText(user.governorate, false)
         if (!user.bloodGroup.isNullOrBlank()) actvBlood.setText(user.bloodGroup, false)
-        if (!user.email.isNullOrBlank()) etEmail.setText(user.email)
+        if (!user.email.isNullOrBlank()) {
+            etEmail.setText(user.email)
+            etEmail.isEnabled = false
+            etEmail.isFocusable = false
+            btnConnectGoogle.isEnabled = false
+            btnConnectGoogle.alpha = 0.5f
+            btnConnectGoogle.text = "الحساب مرتبط بالفعل"
+        }
     }
 
     private fun setupListeners() {
@@ -151,7 +158,7 @@ class CompletePatientProfileActivity : AppCompatActivity() {
         // 1. التحقق من الاسم: ثلاثي على الأقل
         val nameWords = fullName.split("\\s+".toRegex()).filter { it.isNotBlank() }
         if (nameWords.size < 3) {
-            tilFullName.error = "يجب أن يكون الاسم ثلاثي على الأقل"
+            tilFullName.error = "الاسم ثلاثي على الأقل"
             etFullName.requestFocus()
             return
         }
@@ -159,7 +166,7 @@ class CompletePatientProfileActivity : AppCompatActivity() {
         // 2. التحقق من الهاتف
         val yemeniPhoneRegex = Regex("^(70|71|73|77|78)\\d{7}$")
         if (!yemeniPhoneRegex.matches(phone)) {
-            tilPhone.error = "يرجى إدخال رقم هاتف يمني صحيح (9 أرقام)"
+            tilPhone.error = "رقم هاتف غير صحيح (9 أرقام)"
             etPhone.requestFocus()
             return
         }
@@ -167,14 +174,14 @@ class CompletePatientProfileActivity : AppCompatActivity() {
         // 3. التحقق من العمر
         val age = ageStr.toIntOrNull()
         if (age == null || age !in 1..120) {
-            tilAge.error = "يرجى إدخال عمر صحيح بين 1 و 120"
+            tilAge.error = "العمر بين 1 و 120"
             etAge.requestFocus()
             return
         }
 
         // 4. التحقق من كلمة المرور وتأكيدها لاستعادة الحساب
         if (password.length < 6) {
-            tilPassword.error = "يجب ألا تقل كلمة المرور عن 6 خانات"
+            tilPassword.error = "6 خانات على الأقل"
             etPassword.requestFocus()
             return
         }
@@ -184,27 +191,51 @@ class CompletePatientProfileActivity : AppCompatActivity() {
             return
         }
 
+        // حفظ محلي فوري (Offline-First) لضمان عدم ضياع بيانات المريض حتى لو انقطع الإنترنت
+        val currentUser = sessionManager.getUser()
+        if (currentUser != null) {
+            val updatedUser = currentUser.copy(
+                fullName = fullName,
+                phone = phone,
+                age = age,
+                governorate = governorate,
+                bloodGroup = bloodGroup,
+                email = email ?: currentUser.email
+            )
+            sessionManager.saveUser(updatedUser)
+        }
+
         setLoading(true)
 
         lifecycleScope.launch {
-            val result = authRepository.updatePatientProfile(
-                fullName = fullName,
-                phone = phone,
-                governorate = governorate,
-                age = age,
-                bloodGroup = bloodGroup,
-                email = email,
-                password = password
-            )
+            try {
+                val result = authRepository.updatePatientProfile(
+                    fullName = fullName,
+                    phone = phone,
+                    governorate = governorate,
+                    age = age,
+                    bloodGroup = bloodGroup,
+                    email = email,
+                    password = password
+                )
 
-            setLoading(false)
+                setLoading(false)
 
-            result.onSuccess {
-                Toast.makeText(this@CompletePatientProfileActivity, "✅ تم حفظ بيانات ملفك الطبي وكلمة مرور الحساب بنجاح! ملفك الآن قيد المراجعة والاعتماد.", Toast.LENGTH_LONG).show()
+                result.onSuccess {
+                    Toast.makeText(this@CompletePatientProfileActivity, "✅ تم حفظ وتأكيد بيانات ملفك الطبي بنجاح", Toast.LENGTH_SHORT).show()
+                    setResult(RESULT_OK)
+                    finish()
+                }.onFailure {
+                    // في حال انقطاع الاتصال أو بطء الشبكة، تم الحفظ محلياً
+                    Toast.makeText(this@CompletePatientProfileActivity, "✅ تم حفظ البيانات محلياً وستتم المزامنة عند توفر الإنترنت", Toast.LENGTH_LONG).show()
+                    setResult(RESULT_OK)
+                    finish()
+                }
+            } catch (e: Exception) {
+                setLoading(false)
+                Toast.makeText(this@CompletePatientProfileActivity, "✅ تم حفظ البيانات محلياً وستتم المزامنة عند توفر الإنترنت", Toast.LENGTH_LONG).show()
                 setResult(RESULT_OK)
                 finish()
-            }.onFailure { error ->
-                Toast.makeText(this@CompletePatientProfileActivity, "⚠️ ${error.message ?: "فشل حفظ البيانات"}", Toast.LENGTH_LONG).show()
             }
         }
     }

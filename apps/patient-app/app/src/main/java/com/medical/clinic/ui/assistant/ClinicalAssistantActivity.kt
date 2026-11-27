@@ -82,29 +82,26 @@ class ClinicalAssistantActivity : AppCompatActivity() {
             sendMessage("ما هي علامات الخطر والطوارئ التي تستدعي الإسعاف فوراً؟")
         }
         findViewById<View>(R.id.chipGoldenSeat)?.setOnClickListener {
-            sendMessage("ما هو الحجز الذهبي وكيف أحصل على مقعد أولي #1؟")
+            sendMessage("كيف أحجز كشف طبي لدى طبيب في العيادة؟")
         }
         findViewById<View>(R.id.chipFamilyBooking)?.setOnClickListener {
             sendMessage("كيف أحجز موعداً طبياً لأحد أفراد عائلتي أو أطفالي؟")
         }
-        findViewById<View>(R.id.chipNfcArrival)?.setOnClickListener {
-            sendMessage("كيف أؤكد حضوري بالعيادة عبر تقنية NFC وزر أنا في العيادة؟")
-        }
         findViewById<View>(R.id.chipWalletRecharge)?.setOnClickListener {
-            sendMessage("كيف أشحن رصيد المحفظة للاستفادة من خصم 5% على الكشف؟")
+            sendMessage("كيف أشحن رصيد المحفظة عبر تقنية OTP المباشرة؟")
         }
     }
 
     private fun showInitialWelcome() {
         val welcomeMsg = AssistantChatMessage(
             sender = "assistant",
-            badge = "🤖 مرحباً بك في عيادتك",
-            text = "أهلاً بك! أنا مساعدك الطبي ومرشدك الذكي 🩺✨\n\nيمكنني مساعدتك في:\n1. **توجيهك للتخصص الطبي المناسب** عند شعورك بأي أعراض مع اقتراح أفضل الأطباء المتاحين.\n2. **شرح طريقة استخدام التطبيق** (الحجز الذهبي، حجز العائلة، إثبات الحضور بالـ NFC، المحفظة، والروشتات دون إنترنت).\n\nاختر أحد الاقتراحات أدناه أو صف لي ما تشعر به الآن!",
+            badge = "🩺 المساعد الطبي",
+            text = "أهلاً بك في عيادتك الذكية 🩺✨\n\nأنا مساعدك الطبي الفوري، هنا لتوجيهك سريرياً بدقة، واقتراح التخصص وأفضل الأطباء المناسبين لحالتك، والإجابة عن أي استفسار طبي أو حول التطبيق.\n\nكيف يمكنني مساعدتك اليوم؟",
             type = "GENERAL_GUIDE",
             actions = listOf(
                 AssistantAction(type = "PROMPT", text = "أعاني من صداع ودوخة", label = "🩺 فحص صداع ودوخة"),
-                AssistantAction(type = "PROMPT", text = "كيف أحجز موعد طبيب خطوة بخطوة؟", label = "📅 شرح طريقة الحجز خطوة بخطوة"),
-                AssistantAction(type = "PROMPT", text = "كيف أغير صورتي الشخصية بأمان؟", label = "👤 طريقة تغيير صورتي بأمان")
+                AssistantAction(type = "PROMPT", text = "كيف أحجز كشف طبي لدى طبيب؟", label = "📅 طريقة حجز موعد"),
+                AssistantAction(type = "PROMPT", text = "كيف أشحن رصيد المحفظة بالـ OTP؟", label = "⚡ الشحن بالـ OTP")
             )
         )
         adapter.addMessage(welcomeMsg)

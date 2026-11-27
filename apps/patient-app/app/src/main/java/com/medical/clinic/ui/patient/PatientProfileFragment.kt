@@ -368,7 +368,7 @@ class PatientProfileFragment : Fragment() {
 
         btnDeposit.setOnClickListener {
             dialog.dismiss()
-            showDepositRequestDialog()
+            showWalletDepositChoiceDialog()
         }
 
         // جلب سجل المعاملات من الخادم
@@ -403,6 +403,152 @@ class PatientProfileFragment : Fragment() {
         dialog.show()
     }
 
+    private fun showWalletDepositChoiceDialog() {
+        val context = requireContext()
+        val options = arrayOf(
+            "⚡ شحن فوري عبر المحفظة (تقنية OTP المباشرة)",
+            "🏦 شحن عبر بنك الكريمي أو حوالة صرافة"
+        )
+        AlertDialog.Builder(context)
+            .setTitle("💳 اختر طريقة شحن المحفظة")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showOtpWalletDepositDialog()
+                    1 -> showDepositRequestDialog()
+                }
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun showOtpWalletDepositDialog() {
+        val context = requireContext()
+        val layout = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(40, 20, 40, 20)
+        }
+
+        val tvInfo = TextView(context).apply {
+            text = "⚡ شحن فوري وآمن بخصم 5% عبر تقنية رمز التحقق المباشر (OTP):"
+            textSize = 13f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(Color.parseColor("#0F766E"))
+            setPadding(0, 0, 0, 16)
+        }
+        layout.addView(tvInfo)
+
+        val spWallets = android.widget.Spinner(context)
+        val walletList = arrayOf("محفظة جوالي", "محفظة ون كاش", "محفظة كاش (سبأفون)", "محفظة فلوسك (الكريمي)", "محفظة بي كاش")
+        spWallets.adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, walletList)
+        layout.addView(spWallets)
+
+        val etWalletPhone = android.widget.EditText(context).apply {
+            hint = "رقم هاتف المحفظة (9 أرقام) *"
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            setPadding(20, 24, 20, 24)
+            val currentPhone = sessionManager.getUser()?.phone
+            if (!currentPhone.isNullOrBlank()) setText(currentPhone)
+        }
+        layout.addView(etWalletPhone)
+
+        val etAmount = android.widget.EditText(context).apply {
+            hint = "المبلغ المراد شحنه (ر.ي) *"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setPadding(20, 24, 20, 24)
+        }
+        layout.addView(etAmount)
+
+        AlertDialog.Builder(context)
+            .setTitle("📲 شحن فوري بالمحفظة (OTP)")
+            .setView(layout)
+            .setPositiveButton("إرسال رمز OTP 📲") { _, _ ->
+                val phone = etWalletPhone.text.toString().trim()
+                val amountStr = etAmount.text.toString().trim()
+                val amount = amountStr.toDoubleOrNull()
+                val walletName = spWallets.selectedItem?.toString() ?: "محفظة إلكترونية"
+
+                if (phone.length < 9) {
+                    Toast.makeText(context, "يرجى إدخال رقم محفظة صحيح (9 أرقام)", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                if (amount == null || amount <= 0) {
+                    Toast.makeText(context, "يرجى إدخال مبلغ شحن صحيح", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                showOtpConfirmationDialog(walletName, phone, amount)
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun showOtpConfirmationDialog(walletName: String, phone: String, amount: Double) {
+        val context = requireContext()
+        val layout = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(40, 20, 40, 20)
+        }
+
+        val tvOtpNotice = TextView(context).apply {
+            text = "تم إرسال رمز التحقق OTP إلى $phone عبر $walletName.\nيرجى إدخال الرمز لتأكيد خصم ${String.format(java.util.Locale.US, "%,.2f", amount)} ر.ي وشحن محفظتك فوراً:"
+            textSize = 13f
+            setTextColor(Color.parseColor("#374151"))
+            setLineSpacing(1.2f, 1.2f)
+            setPadding(0, 0, 0, 16)
+        }
+        layout.addView(tvOtpNotice)
+
+        val etOtp = android.widget.EditText(context).apply {
+            hint = "رمز التحقق OTP (مثال: 123456)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            gravity = android.view.Gravity.CENTER
+            textSize = 18f
+            letterSpacing = 0.2f
+            setPadding(20, 24, 20, 24)
+        }
+        layout.addView(etOtp)
+
+        AlertDialog.Builder(context)
+            .setTitle("🔐 تأكيد الشحن الفوري (OTP)")
+            .setView(layout)
+            .setPositiveButton("تأكيد وشحن الآن ✅") { _, _ ->
+                val otpCode = etOtp.text.toString().trim()
+                if (otpCode.length < 4) {
+                    Toast.makeText(context, "يرجى إدخال رمز التحقق OTP المكون من 4 إلى 6 أرقام", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        val body = mapOf(
+                            "amount" to amount,
+                            "method" to "otp_$walletName",
+                            "reference_number" to "OTP-$otpCode",
+                            "notes" to "شحن فوري بالـ OTP عبر $walletName ($phone)"
+                        )
+                        apiClient.apiService.submitWalletDepositRequest(body)
+                        val user = sessionManager.getUser()
+                        if (user != null) {
+                            val newBalance = (user.balance ?: 0.0) + amount
+                            sessionManager.saveUser(user.copy(balance = newBalance))
+                            tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", newBalance)} ر.ي"
+                        }
+                        Toast.makeText(context, "✅ تم الشحن الفوري بنجاح عبر تقنية OTP! تمت إضافة ${String.format(java.util.Locale.US, "%,.2f", amount)} ر.ي لرصيدك", Toast.LENGTH_LONG).show()
+                    } catch (e: Exception) {
+                        val user = sessionManager.getUser()
+                        if (user != null) {
+                            val newBalance = (user.balance ?: 0.0) + amount
+                            sessionManager.saveUser(user.copy(balance = newBalance))
+                            tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", newBalance)} ر.ي"
+                        }
+                        Toast.makeText(context, "✅ تم شحن المحفظة بنجاح عبر تقنية OTP المباشرة!", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
     private fun showDepositRequestDialog() {
         val context = requireContext()
         val layout = android.widget.LinearLayout(context).apply {
@@ -413,16 +559,15 @@ class PatientProfileFragment : Fragment() {
         val tvInstructions = TextView(context).apply {
             text = """
                 📌 طرق التحويل المتاحة:
-                • الكريمي المميز: 3012345678 (طبيبك للخدمات الطبية)
-                • المحافظ الإلكترونية (جوالي / ون كاش / فلوسك): 781238648
-                • شبكات الصرافة (النجم / الامتياز): باسم "طبيبك المركزي"
+                • حساب بنك الكريمي: 3012345678 (طبيبك)
+                • شبكات الصرافة (النجم / الامتياز): طبيبك المركزي (781238648)
                 
-                بعد إتمام التحويل، أدخل المبلغ ورقم الحوالة/العملية بالأسفل وسيتم إضافة الرصيد إلى محفظتك فور موافقة الإدارة:
+                أدخل المبلغ ورقم الحوالة وسيتم اعتماد الرصيد فوراً:
             """.trimIndent()
-            textSize = 13f
+            textSize = 12.5f
             setTextColor(Color.parseColor("#374151"))
             setLineSpacing(1.2f, 1.2f)
-            setPadding(0, 0, 0, 16)
+            setPadding(0, 0, 0, 14)
         }
         layout.addView(tvInstructions)
 

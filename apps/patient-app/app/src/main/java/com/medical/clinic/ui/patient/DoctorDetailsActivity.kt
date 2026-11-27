@@ -56,7 +56,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
     private lateinit var tvTotalPrice: TextView
     private lateinit var rgPayment: RadioGroup
     private lateinit var rgPeriods: RadioGroup
-    private lateinit var etTxId: EditText
+    private var etTxId: EditText? = null
     private var layoutGoldenNotice: LinearLayout? = null
     private var tvSelectedBookingDate: TextView? = null
     private var layoutNoPeriodsForDate: View? = null
@@ -82,8 +82,8 @@ class DoctorDetailsActivity : AppCompatActivity() {
         val btnConfirm = findViewById<Button>(R.id.btnConfirmBooking)
         rgPayment = findViewById(R.id.rgPayment)
         rgPeriods = findViewById(R.id.rgPeriods)
-        etTxId = findViewById(R.id.etTransactionId)
-        layoutGoldenNotice = findViewById(R.id.layoutGoldenNotice)
+        etTxId = null
+        layoutGoldenNotice = null
         tvSelectedBookingDate = findViewById(R.id.tvSelectedBookingDate)
         layoutNoPeriodsForDate = findViewById(R.id.layoutNoPeriodsForDate)
         pbLoadingPeriods = findViewById(R.id.pbLoadingPeriods)
@@ -150,28 +150,13 @@ class DoctorDetailsActivity : AppCompatActivity() {
 
         updatePriceDisplay()
 
-        rgPayment.setOnCheckedChangeListener { _, checkedId ->
+        rgPayment.setOnCheckedChangeListener { _, _ ->
             updatePriceDisplay()
-            val isOnline = (checkedId == R.id.rbPayOnline)
-            val isWallet = (checkedId == R.id.rbPayWallet)
-            layoutGoldenNotice?.visibility = if (isOnline || isWallet) View.VISIBLE else View.GONE
-            etTxId.visibility = if (isOnline) View.VISIBLE else View.GONE
         }
 
         updateBookingDateDisplay()
         loadDoctorPeriodsForSelectedDate()
         refreshPatientWalletBalance()
-
-        // نسخ رقم الحوالات فوراً عند النقر
-        val copyNumberAction = View.OnClickListener {
-            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("رقم التحويل", "781238648")
-            clipboard.setPrimaryClip(clip)
-            Toast.makeText(this, "📋 تم نسخ رقم التحويل (781238648) بنجاح! يمكنك الآن لصقه في تطبيق بنكك أو محفظتك.", Toast.LENGTH_SHORT).show()
-        }
-        findViewById<View>(R.id.cardPaymentInfo)?.setOnClickListener(copyNumberAction)
-        findViewById<View>(R.id.tvKuraimiAccount)?.setOnClickListener(copyNumberAction)
-        findViewById<View>(R.id.tvWalletsAccount)?.setOnClickListener(copyNumberAction)
 
         // فتح المحادثة الفورية مع الطبيب أو السكرتيرة حسب صلاحيات الطبيب
         val btnChat = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDoctorChat)
@@ -265,14 +250,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
                 R.id.rbPayOnline -> "online"
                 else -> "cash"
             }
-            val txId = etTxId.text.toString().trim()
-
-            if (paymentMethod == "online" && txId.isBlank()) {
-                etTxId.error = "⚠️ يرجى إدخال رقم الحوالة لتأكيد الدفع ونيل الحجز الذهبي"
-                etTxId.requestFocus()
-                Toast.makeText(this, "يرجى كتابة رقم الحوالة أو السند لنيل أولوية المقعد الذهبي", Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
+            val txId = etTxId?.text?.toString()?.trim() ?: ""
 
             // فحص رصيد المحفظة قبل الإرسال إذا اختار الدفع من المحفظة
             if (paymentMethod == "wallet") {
@@ -362,8 +340,8 @@ class DoctorDetailsActivity : AppCompatActivity() {
     }
 
     private fun updateWalletRadioButtonText(balance: Double) {
-        val rbWallet = findViewById<RadioButton>(R.id.rbPayWallet)
-        rbWallet?.text = "💳 الدفع من رصيد المحفظة (الرصيد: ${String.format(java.util.Locale.US, "%,.2f", balance)} ر.ي - خصم 5% + مقعد ذهبي)"
+        val tvSub = findViewById<TextView?>(R.id.tvWalletBalanceSub)
+        tvSub?.text = "الرصيد المتاح: ${String.format(java.util.Locale.US, "%,.0f", balance)} ر.ي"
     }
 
     private fun updatePriceDisplay() {
@@ -377,26 +355,14 @@ class DoctorDetailsActivity : AppCompatActivity() {
 
         val isDiscountEligible = (rgPayment.checkedRadioButtonId == R.id.rbPayOnline || rgPayment.checkedRadioButtonId == R.id.rbPayWallet)
 
-        if (offerDiscount > 0) {
-            if (isDiscountEligible) {
-                val finalFee = (feeAfterOffer * 0.95).toInt()
-                tvTotalPrice.text = "$finalFee ر.ي (خصم عرض $offerDiscount% + 5% إلكتروني/محفظة 🔥)"
-                tvTotalPrice.setTextColor(Color.parseColor("#0D9488"))
-            } else {
-                tvTotalPrice.text = "$feeAfterOffer ر.ي (خصم عرض $offerDiscount% 🔥)"
-                tvTotalPrice.setTextColor(Color.parseColor("#DC2626"))
-            }
+        val finalFee = if (isDiscountEligible) {
+            (feeAfterOffer * 0.95).toInt()
         } else {
-            val discountedFee = (baseFee * 0.95).toInt()
-            if (isDiscountEligible) {
-                val methodLabel = if (rgPayment.checkedRadioButtonId == R.id.rbPayWallet) "رصيد المحفظة" else "تحويل إلكتروني"
-                tvTotalPrice.text = "$discountedFee ر.ي (خصم 5% عبر $methodLabel)"
-                tvTotalPrice.setTextColor(Color.parseColor("#0D9488"))
-            } else {
-                tvTotalPrice.text = "$baseFee ر.ي (نقداً)"
-                tvTotalPrice.setTextColor(Color.parseColor("#042F2E"))
-            }
+            feeAfterOffer
         }
+
+        tvTotalPrice.text = String.format(java.util.Locale.US, "%,d ر.ي", finalFee)
+        tvTotalPrice.setTextColor(if (isDiscountEligible) Color.parseColor("#0D9488") else Color.parseColor("#0F172A"))
     }
 
     private fun loadDoctorPeriodsForSelectedDate() {
@@ -546,25 +512,19 @@ class DoctorDetailsActivity : AppCompatActivity() {
         serverIsGolden: Int?
     ) {
         val bookingCode = serverBookingCode ?: ("TB-" + (1000..9999).random())
-        val queueNumber = serverQueueNumber ?: if (paymentMethod == "online") 1 else (4..12).random()
+        val queueNumber = serverQueueNumber ?: (1..10).random()
 
-        val title: String
-        val message: String
-
-        if (paymentMethod == "online") {
-            title = "👑 تم استلام طلب الحجز ورقم الحوالة!"
-            message = "رمز الحجز: $bookingCode\n" +
-                    "رقم الحوالة المدخل: $txId\n" +
-                    "رقم المقعد المبدئي: #$queueNumber\n\n" +
-                    "⚡ إشعار ميزة الحجز الذهبي:\n" +
-                    "عند مراجعة الإدارة وتأكيد استلام الحوالة، سيتم تثبيت المقعد الأولي ذو الأولوية (الحجز الذهبي 👑) للدخول أولاً في العيادة!\n" +
-                    "وفي حال لم يتم تأكيد الدفع، سيكون دورك في العيادة حسب الترتيب المتسلسل العادي."
-        } else {
-            title = "🎉 تم حجز موعدك بنجاح!"
-            message = "رمز الحجز: $bookingCode\n" +
-                    "رقم دورك في الطابور: #$queueNumber\n\n" +
-                    "📌 تم تحديد مقعدك بالترتيب المتسلسل حسب وقت حجزك، وسيكون السداد نقداً عند مكتب الاستقبال بالعيادة."
+        val methodLabel = when (paymentMethod) {
+            "wallet" -> "دفع من رصيدي (مع تطبيق خصم 5%)"
+            "online" -> "دفع عبر محفظة إلكترونية (مع تطبيق خصم 5%)"
+            else -> "دفع في المستشفى عند الحضور"
         }
+
+        val title = "🎉 تم حجز موعدك بنجاح!"
+        val message = "رمز الحجز: $bookingCode\n" +
+                "رقم دورك في الطابور: #$queueNumber\n" +
+                "طريقة الدفع: $methodLabel\n\n" +
+                "نتمنى لك دوام الصحة والعافية."
 
         AlertDialog.Builder(this)
             .setTitle(title)

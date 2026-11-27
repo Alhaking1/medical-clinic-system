@@ -312,31 +312,31 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="عروض وباقات الفحوصات الطبية"
+                                android:text="عروض الفحوصات الطبية"
                                 android:textColor="#FFFFFF"
-                                android:textSize="17sp"
+                                android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="وفّر 5% إلى 40% على الفحوصات والكشوفات"
+                                android:text="خصومات حصرية تصل إلى 40%"
                                 android:textColor="#CCFBF1"
-                                android:textSize="12sp"
-                                android:layout_marginTop="3dp" />
+                                android:textSize="11.5sp"
+                                android:layout_marginTop="2dp" />
                         </LinearLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
+                            android:layout_height="34dp"
                             android:background="@drawable/bg_circle_primary"
                             android:backgroundTint="#FFFFFF"
                             android:gravity="center"
-                            android:paddingStart="16dp"
-                            android:paddingEnd="16dp"
-                            android:text="اعرض الآن ❯"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="تصفح العروض ❯"
                             android:textColor="#0F766E"
-                            android:textSize="12.5sp"
+                            android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -459,9 +459,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="المستشفيات والمراكز الطبية 🏥"
+                    android:text="المستشفيات والمراكز 🏥"
                     android:textColor="@color/on_surface_dark"
-                    android:textSize="17sp"
+                    android:textSize="14.5sp"
                     android:textStyle="bold" />
 
                 <TextView

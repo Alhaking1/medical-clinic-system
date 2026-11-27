@@ -31,9 +31,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:text="إكمال بيانات الملف الشخصي"
+                android:text="إكمال الملف الطبي"
                 android:textColor="@color/on_surface_dark"
-                android:textSize="16.5sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
         </androidx.appcompat.widget.Toolbar>
@@ -51,67 +51,14 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- بطاقة التنبيه التوضيحية الفاخرة المدمجة -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1.5dp"
-                app:cardBackgroundColor="@color/surface_dark_elevated"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/brand_stroke_alpha"
-                android:layout_marginBottom="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:background="@drawable/bg_card_3d_glass"
-                    android:padding="12dp"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:background="@drawable/bg_circle_primary"
-                        android:backgroundTint="@color/brand_primary_soft"
-                        android:gravity="center"
-                        android:text="📋"
-                        android:textSize="18sp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="10dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="إكمال الملف الطبي لضمان صحة الحجز"
-                            android:textColor="@color/brand_primary"
-                            android:textSize="13.5sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="تُستخدم هذه البيانات لتوليد تذكرة الكشف وسجل المريض في العيادة"
-                            android:textColor="@color/on_surface_dark_tertiary"
-                            android:textSize="11sp"
-                            android:layout_marginTop="2dp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
             <!-- حقل الاسم الرباعي أو الثلاثي -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilFullName"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="الاسم الكامل (ثلاثي أو رباعي على الأقل) *"
+                android:hint="الاسم الكامل *"
+                app:errorIconDrawable="@null"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
@@ -128,13 +75,14 @@
                     android:textColor="@color/on_surface_dark" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- حقل رقم الهاتف اليمني -->
+            <!-- حقل رقم الهاتف -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilPhone"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="رقم الهاتف اليمني (9 أرقام) *"
+                android:hint="رقم الهاتف *"
+                app:errorIconDrawable="@null"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
@@ -152,7 +100,7 @@
                     android:textColor="@color/on_surface_dark" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- صف العمر وفصيلة الدم والمحافظة منسق بدقة متناهية -->
+            <!-- صف العمر وفصيلة الدم (نصفين متساويين لمنع أي التفاف عمودي للأخطاء) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -167,8 +115,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginEnd="4dp"
+                    android:layout_marginEnd="6dp"
                     android:hint="العمر *"
+                    app:errorIconDrawable="@null"
                     app:boxCornerRadiusTopStart="12dp"
                     app:boxCornerRadiusTopEnd="12dp"
                     app:boxCornerRadiusBottomStart="12dp"
@@ -189,10 +138,10 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.1"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:hint="الفصيلة *"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:hint="فصيلة الدم *"
+                    app:errorIconDrawable="@null"
                     app:boxCornerRadiusTopStart="12dp"
                     app:boxCornerRadiusTopEnd="12dp"
                     app:boxCornerRadiusBottomStart="12dp"
@@ -206,30 +155,30 @@
                         android:text="O+"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.textfield.TextInputLayout>
-
-                <!-- المحافظة -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilGovernorate"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1.4"
-                    android:layout_marginStart="4dp"
-                    android:hint="المحافظة *"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp">
-
-                    <AutoCompleteTextView
-                        android:id="@+id/actvGovernorate"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="none"
-                        android:text="صنعاء"
-                        android:textColor="@color/on_surface_dark" />
-                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
+
+            <!-- المحافظة (سطر كامل مستقل لجمالية العرض وسهولة الاختيار) -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilGovernorate"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="المحافظة *"
+                app:errorIconDrawable="@null"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                android:layout_marginBottom="12dp">
+
+                <AutoCompleteTextView
+                    android:id="@+id/actvGovernorate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:text="صنعاء"
+                    android:textColor="@color/on_surface_dark" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <!-- ربط حساب Google والبريد الإلكتروني -->
             <com.google.android.material.card.MaterialCardView
@@ -252,9 +201,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="البريد الإلكتروني وحساب Google 🌐"
+                        android:text="البريد الإلكتروني"
                         android:textColor="@color/on_surface_dark"
-                        android:textSize="13.5sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <com.google.android.material.button.MaterialButton
@@ -264,9 +213,9 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="8dp"
                         android:layout_marginBottom="8dp"
-                        android:text="ربط الحساب عبر Google 🇬"
+                        android:text="ربط الحساب عبر Google"
                         android:textColor="@color/on_surface_dark"
-                        android:textSize="12.5sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
@@ -279,6 +228,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="البريد الإلكتروني (اختياري)"
+                        app:errorIconDrawable="@null"
                         app:boxCornerRadiusTopStart="10dp"
                         app:boxCornerRadiusTopEnd="10dp"
                         app:boxCornerRadiusBottomStart="10dp"
@@ -301,7 +251,8 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="كلمة مرور الحساب (للاستعادة وتسجيل الدخول) *"
+                android:hint="كلمة المرور *"
+                app:errorIconDrawable="@null"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
@@ -324,6 +275,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="تأكيد كلمة المرور *"
+                app:errorIconDrawable="@null"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusTopEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
@@ -344,9 +296,9 @@
                 android:id="@+id/btnSaveProfile"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:text="حفظ وتأكيد البيانات الطبية ✅"
+                android:text="حفظ وتأكيد البيانات"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp"
+                android:textSize="14.5sp"
                 android:textStyle="bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
