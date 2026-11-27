@@ -149,7 +149,7 @@ object AuraDemoData {
     val offers = listOf(
         AuraOffer(
             id = 1,
-            eyebrow = "AURA CARE",
+            eyebrow = "طبيبك · وقاية",
             title = "فحص القلب الشامل",
             subtitle = "تخطيط قلب + استشارة + تقرير رقمي",
             badge = "خصم ٢٥٪",
@@ -158,7 +158,7 @@ object AuraDemoData {
         ),
         AuraOffer(
             id = 2,
-            eyebrow = "SMILE LAB",
+            eyebrow = "طبيبك · طب الأسنان",
             title = "ابتسامة هوليوود",
             subtitle = "تبييض بالليزر وجلسة تصميم رقمي",
             badge = "هدية مجانية",
@@ -167,7 +167,7 @@ object AuraDemoData {
         ),
         AuraOffer(
             id = 3,
-            eyebrow = "FAMILY HEALTH",
+            eyebrow = "طبيبك · صحة العائلة",
             title = "باقة العائلة",
             subtitle = "٤ استشارات أطفال + متابعة نمو",
             badge = "وفّر ٤٠٪",
@@ -186,7 +186,7 @@ object AuraDemoData {
             dateLabel = "٢٤ أكتوبر",
             time = "٤:٣٠ م",
             status = "مؤكد",
-            statusColor = Color(0xFF39F5A6),
+            statusColor = Color(0xFF0D9488),
             queueNumber = 3,
             fee = 4500,
             minutesFromNow = 105
@@ -200,7 +200,7 @@ object AuraDemoData {
             dateLabel = "٢٥ أكتوبر",
             time = "١٠:٠٠ ص",
             status = "بانتظار الدفع",
-            statusColor = Color(0xFFFFD166),
+            statusColor = Color(0xFFD97706),
             queueNumber = 1,
             fee = 5000,
             minutesFromNow = 1230
@@ -214,7 +214,7 @@ object AuraDemoData {
             dateLabel = "٢٧ أكتوبر",
             time = "٧:٠٠ م",
             status = "مؤكد",
-            statusColor = Color(0xFF39F5A6),
+            statusColor = Color(0xFF0D9488),
             queueNumber = 5,
             fee = 6000,
             minutesFromNow = 4300
@@ -231,7 +231,7 @@ object AuraDemoData {
             dateLabel = "٢٠٢٦",
             time = "٥:١٥ م",
             status = "مكتمل",
-            statusColor = Color(0xFF90A4AE),
+            statusColor = Color(0xFF64748B),
             queueNumber = 2,
             fee = 3500,
             minutesFromNow = -9000,
@@ -246,7 +246,7 @@ object AuraDemoData {
             dateLabel = "٢٠٢٦",
             time = "٩:٣٠ ص",
             status = "مكتمل",
-            statusColor = Color(0xFF90A4AE),
+            statusColor = Color(0xFF64748B),
             queueNumber = 4,
             fee = 4000,
             minutesFromNow = -21000,

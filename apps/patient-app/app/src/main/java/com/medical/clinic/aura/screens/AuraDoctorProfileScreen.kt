@@ -129,7 +129,7 @@ fun AuraDoctorProfileScreen(
                             }
                             drawRect(
                                 Brush.verticalGradient(
-                                    listOf(Color.Transparent, Color.Transparent, Color(0xE6070A12))
+                                    listOf(Color.Transparent, SilkWhite.copy(alpha = 0.5f), SilkWhite)
                                 )
                             )
                         }
@@ -152,7 +152,7 @@ fun AuraDoctorProfileScreen(
                                 ) {
                                     Text(
                                         doctor.initial,
-                                        color = Color(0xFF071018),
+                                        color = RichCharcoal,
                                         fontFamily = Cairo,
                                         fontWeight = FontWeight.Black,
                                         fontSize = 36.sp
@@ -163,14 +163,15 @@ fun AuraDoctorProfileScreen(
                             GradientHeading(
                                 text = doctor.name,
                                 style = androidx.compose.material3.MaterialTheme.typography.headlineLarge,
-                                colors = listOf(Color.White, Color.White, palette.teal)
+                                colors = listOf(RichCharcoal, palette.teal)
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 "${doctor.specialty} · ${doctor.city}",
-                                color = Color.White.copy(alpha = 0.82f),
+                                color = palette.textSecondary,
                                 fontFamily = Cairo,
-                                fontSize = 11.5.sp
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
                             )
                             Spacer(Modifier.height(6.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {

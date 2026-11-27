@@ -107,11 +107,12 @@ fun AuraAppointmentsScreen(
                             LiveDot(palette.teal)
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                "AURA · SCHEDULE",
+                                "طبيبك · جدول المواعيد",
                                 color = palette.textSecondary,
                                 fontFamily = Cairo,
-                                fontSize = 9.sp,
-                                letterSpacing = 1.8.sp
+                                fontSize = 9.5.sp,
+                                letterSpacing = 0.5.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                         Spacer(Modifier.height(7.dp))
@@ -587,7 +588,7 @@ fun AuraRecordsScreen(
 
     val records = listOf(
         RecordItem("روشتة علاجية", "د. خالد المقطري", "١٢ أكتوبر ٢٠٢٦", "روشتة", AuraGlyph.Pill, palette.teal),
-        RecordItem("تحليل صورة دم كاملة", "مختبر AURA", "٣ أكتوبر ٢٠٢٦", "تحليل", AuraGlyph.Spark, palette.violet),
+        RecordItem("تحليل صورة دم كاملة", "مختبر طبيبك المركزي", "٣ أكتوبر ٢٠٢٦", "تحليل", AuraGlyph.Spark, palette.violet),
         RecordItem("تقرير تخطيط القلب", "د. خالد المقطري", "٢٨ سبتمبر ٢٠٢٦", "تقرير", AuraGlyph.Doctor, palette.gold),
         RecordItem("أشعة صدر", "مستشفى الأمل", "٩ أغسطس ٢٠٢٦", "أشعة", AuraGlyph.Records, palette.success)
     )
@@ -609,11 +610,12 @@ fun AuraRecordsScreen(
                         LiveDot(palette.teal)
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            "AURA · HEALTH VAULT",
+                            "طبيبك · الملف الصحي الموحد",
                             color = palette.textSecondary,
                             fontFamily = Cairo,
-                            fontSize = 9.sp,
-                            letterSpacing = 1.8.sp
+                            fontSize = 9.5.sp,
+                            letterSpacing = 0.5.sp,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                     Spacer(Modifier.height(7.dp))
@@ -849,11 +851,12 @@ fun AuraProfileScreen(
                         LiveDot(palette.teal)
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            "AURA · MEMBER",
+                            "طبيبك · بطاقة المريض الرقمية",
                             color = palette.textSecondary,
                             fontFamily = Cairo,
-                            fontSize = 9.sp,
-                            letterSpacing = 1.8.sp
+                            fontSize = 9.5.sp,
+                            letterSpacing = 0.5.sp,
+                            fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.weight(1f))
                         AuraIcon(AuraGlyph.Settings, "الإعدادات", size = 19.dp, tint = palette.textSecondary)
@@ -1002,7 +1005,7 @@ fun AuraProfileScreen(
                         toast("اللغة الحالية: العربية (RTL)")
                     }
                     DividerLine()
-                    ProfileRow(AuraGlyph.Chat, "المساعدة والدعم", "فريق AURA · ٢٤/٧", palette.violet) {
+                    ProfileRow(AuraGlyph.Chat, "المساعدة والدعم", "فريق دعم طبيبك · ٢٤/٧", palette.violet) {
                         toast("فريق AURA متاح لك على مدار الساعة")
                     }
                 }

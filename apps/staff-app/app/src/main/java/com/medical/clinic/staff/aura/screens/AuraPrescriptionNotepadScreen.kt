@@ -95,7 +95,12 @@ fun AuraPrescriptionNotepadScreen(
                             .clickable { onBack() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("←", color = RichCharcoal, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        AuraIcon(
+                            glyph = AuraGlyph.ChevronStart,
+                            contentDescription = "رجوع",
+                            size = 18.dp,
+                            tint = RichCharcoal
+                        )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {

@@ -93,10 +93,10 @@ fun AuraAllDoctorsScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "شبكة AURA الطبية — مختارة بعناية، متصلة بك.",
+                        "شبكة طبيبك الطبية — نخبة من أمهر الأطباء والاستشاريين المعتمدين.",
                         color = palette.textSecondary,
                         fontFamily = Cairo,
-                        fontSize = 11.5.sp
+                        fontSize = 12.sp
                     )
                 }
             }
