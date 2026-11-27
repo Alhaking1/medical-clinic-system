@@ -1,48 +1,78 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
 
-    <!-- خلفية أيقونة التطبيق المنحنية الأطراف (Squircle) -->
+    <!-- 1. خلفية السكويركل الطبية الفاخرة ذات الانعكاس النقي (Squircle Badge) -->
     <path
-        android:fillColor="#E6FBF9"
-        android:strokeColor="#99F6E4"
+        android:fillColor="#F0FDFA"
+        android:strokeColor="#CCFBF1"
         android:strokeWidth="6"
-        android:pathData="M136,36 L376,36 A100,100 0 0,1 476,136 L476,376 A100,100 0 0,1 376,476 L136,476 A100,100 0 0,1 36,376 L36,136 A100,100 0 0,1 136,36 Z" />
+        android:pathData="M140,32 L372,32 A108,108 0 0,1 480,140 L480,372 A108,108 0 0,1 372,480 L140,480 A108,108 0 0,1 32,372 L32,140 A108,108 0 0,1 140,32 Z" />
 
-    <!-- درع الحماية والموثوقية الطبية (Shield) -->
+    <!-- 2. حلقة الهالة المضيئة المحيطة بالشعار -->
+    <path
+        android:strokeWidth="3"
+        android:strokeColor="#99F6E4"
+        android:pathData="M256,60 A196,196 0 1,1 255.9,60 Z" />
+
+    <!-- 3. درع الرعاية والوقاية (Protective Medical Shield Outline) -->
+    <path
+        android:strokeWidth="18"
+        android:strokeColor="#0D9488"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M256,96 C342,96 392,128 392,188 C392,308 296,396 256,432 C216,396 120,308 120,188 C120,128 170,96 256,96 Z" />
+
+    <!-- 4. مسار سماعة الطبيب الفاخرة (Stethoscope Body Forming Heart Arc) -->
     <path
         android:strokeWidth="16"
-        android:strokeColor="#0D9488"
+        android:strokeColor="#0F766E"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M256,95 C335,95 385,125 385,180 C385,295 295,380 256,415 C217,380 127,295 127,180 C127,125 177,95 256,95 Z" />
+        android:pathData="M200,165 C176,190 176,240 216,280 L256,320" />
 
-    <!-- سماعة الطبيب (Stethoscope) -->
+    <!-- رأس وأذن سماعة الطبيب (Stethoscope Earpieces & Chestpiece) -->
+    <path
+        android:fillColor="#0D9488"
+        android:pathData="M195,165m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M195,165m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+
+    <!-- جرس السماعة السفلي (Chestpiece Diaphragm) -->
+    <path
+        android:strokeWidth="8"
+        android:strokeColor="#0284C7"
+        android:fillColor="#E0F2FE"
+        android:pathData="M256,330m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0" />
+
+    <!-- 5. قلب الرعاية المتناسق (Medical Care Heart Curve) -->
+    <path
+        android:strokeWidth="16"
+        android:strokeColor="#10B981"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M256,236 C240,208 200,204 186,230 C168,262 208,302 256,346 C304,302 344,262 326,230 C312,204 272,208 256,236 Z" />
+
+    <!-- 6. خط النبض الحيوي فائق الدقة (Vital Dynamic Pulse Line) -->
     <path
         android:strokeWidth="15"
-        android:strokeColor="#0284C7"
-        android:strokeLineCap="round"
-        android:pathData="M195,160 C180,210 210,260 256,270" />
-
-    <!-- رأس سماعة الطبيب -->
-    <path
-        android:fillColor="#0284C7"
-        android:pathData="M195,160m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
-
-    <!-- قلب الرعاية والاهتمام (Heart) -->
-    <path
-        android:strokeWidth="14"
-        android:strokeColor="#10B981"
-        android:strokeLineJoin="round"
-        android:pathData="M256,245 C240,220 205,210 190,235 C175,260 210,295 256,335 C302,295 337,260 322,235 C307,210 272,220 256,245 Z" />
-
-    <!-- خط نبضات القلب (ECG / Pulse) -->
-    <path
-        android:strokeWidth="14"
         android:strokeColor="#0D9488"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M235,345 L255,345 L268,315 L285,375 L298,335 L310,350 L345,350" />
+        android:pathData="M152,276 L204,276 L224,242 L248,318 L272,216 L294,302 L312,276 L360,276" />
+
+    <!-- نقطة النبض الذهبية المضيئة (Golden Vital Spark / Pulse Indicator) -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M272,216m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+
+    <!-- 7. نجمة الاعتماد والتميز الطبي (Medical Excellence Star in Top Right) -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M374,106 L380,126 L400,132 L380,138 L374,158 L368,138 L348,132 L368,126 Z" />
+
 </vector>
