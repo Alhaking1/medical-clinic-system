@@ -306,8 +306,6 @@
                                 android:text="@string/fragment_patient_home_text_6"
                                 android:fontFamily="@font/font_cairo"
                                 android:textColor="#FFFFFF"
-                                android:maxLines="1"
-                                android:singleLine="true"
                                 android:textSize="12.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -1036,7 +1034,7 @@
                 android:gravity="center_vertical"
                 android:paddingStart="20dp"
                 android:paddingEnd="20dp"
-                android:layout_marginTop="20dp">
+                android:layout_marginTop="12dp">
 
                 <TextView
                     android:layout_width="0dp"
