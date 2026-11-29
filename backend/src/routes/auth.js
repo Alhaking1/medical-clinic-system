@@ -1492,8 +1492,8 @@ router.post('/google-direct-login', async (req, res) => {
       const tempPhone = 'google_' + (google_id || Math.abs(cleanEmail.hashCode ? cleanEmail.hashCode() : Date.now()));
       const displayName = name || 'مريض طبيبك';
       const insertRes = db.prepare(`
-        INSERT INTO patients (full_name, phone, email, google_id, picture, status, phone_verified, balance)
-        VALUES (?, ?, ?, ?, ?, 'approved', 1, 0.0)
+        INSERT INTO patients (full_name, phone, email, google_id, picture, status, phone_verified, balance, must_complete_profile)
+        VALUES (?, ?, ?, ?, ?, 'approved', 1, 0.0, 1)
       `).run(displayName, tempPhone, cleanEmail, google_id || null, picture || null);
 
       patient = db.prepare('SELECT * FROM patients WHERE id = ?').get(insertRes.lastInsertRowid);
@@ -1534,7 +1534,8 @@ router.post('/google-direct-login', async (req, res) => {
         age: patient.age,
         gender: patient.gender,
         governorate: patient.governorate,
-        balance: patient.balance || 0.0
+        balance: patient.balance || 0.0,
+        must_complete_profile: patient.must_complete_profile == 1 ? 1 : 0
       },
       permissions: { all: true }
     });
@@ -1598,8 +1599,8 @@ router.post('/google-login', async (req, res) => {
 
       const result = db
         .prepare(`
-          INSERT INTO patients (full_name, phone, email, google_id, picture, status, phone_verified)
-          VALUES (?, ?, ?, ?, ?, 'approved', 1)
+          INSERT INTO patients (full_name, phone, email, google_id, picture, status, phone_verified, must_complete_profile)
+          VALUES (?, ?, ?, ?, ?, 'approved', 1, 1)
         `)
         .run(name, tempPhone, email || null, googleId, picture || null);
 
@@ -1653,6 +1654,7 @@ router.post('/google-login', async (req, res) => {
         age: patient.age,
         gender: patient.gender,
         governorate: patient.governorate,
+        must_complete_profile: patient.must_complete_profile == 1 ? 1 : 0,
       },
       permissions: { all: true },
     });
