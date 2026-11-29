@@ -159,6 +159,20 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- زر تسجيل الدخول باستخدام Google -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGoogleSignIn"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/activity_login_text_11"
+            android:textColor="#0F172A"
+            android:textSize="13sp"
+            app:cornerRadius="16dp"
+            app:strokeColor="#CBD5E1"
+            app:strokeWidth="1.2dp" />
+
         <!-- زر الدخول السريع كزائر -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGuestLogin"

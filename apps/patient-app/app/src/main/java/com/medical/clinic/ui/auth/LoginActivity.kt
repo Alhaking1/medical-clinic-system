@@ -30,6 +30,7 @@ import com.medical.clinic.R
 import com.medical.clinic.data.local.SessionManager
 import com.medical.clinic.data.models.User
 import com.medical.clinic.ui.main.MainActivity
+import com.medical.clinic.ui.patient.CompletePatientProfileActivity
 import com.medical.clinic.utils.Constants
 import com.medical.clinic.viewmodel.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -57,6 +58,7 @@ class LoginActivity : AppCompatActivity() {
     lateinit var authRepository: com.medical.clinic.data.repository.AuthRepository
 
     private lateinit var googleSignInClient: GoogleSignInClient
+    private var isGoogleLoginInFlight = false
 
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -69,6 +71,7 @@ class LoginActivity : AppCompatActivity() {
                 Log.d(TAG, "✅ Got ID Token via GoogleSignInClient: ${idToken.take(15)}...")
                 tvHint?.text = "جاري التحقق من الحساب مع السيرفر..."
                 setLoading(true)
+                isGoogleLoginInFlight = true
                 viewModel.loginWithGoogle(idToken, role)
             } else {
                 Toast.makeText(this, "تعذر الحصول على رمز تعريف Google (idToken null)", Toast.LENGTH_LONG).show()
@@ -330,11 +333,7 @@ class LoginActivity : AppCompatActivity() {
             }
 
             val finalUser = serverUser!!
-            sessionManager.saveUser(finalUser)
-
-            val firstName = finalUser.fullName.trim().split(" ").firstOrNull() ?: finalUser.fullName
-            Toast.makeText(this@LoginActivity, "أهلاً بك يا عزيزي $firstName ✨", Toast.LENGTH_SHORT).show()
-            navigateToHome()
+            handleAuthenticatedUser(finalUser, viaGoogle = true)
         }
     }
 
@@ -362,6 +361,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         tvHint?.text = ""
+        isGoogleLoginInFlight = false
         viewModel.login(login, password, role)
     }
 
@@ -409,13 +409,8 @@ class LoginActivity : AppCompatActivity() {
                         is AuthViewModel.LoginState.Loading -> setLoading(true)
                         is AuthViewModel.LoginState.Success -> {
                             setLoading(false)
-                            val user = state.user
-                            Toast.makeText(
-                                this@LoginActivity,
-                                "مرحباً ${user.fullName}",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                            navigateToHome()
+                            handleAuthenticatedUser(state.user, isGoogleLoginInFlight)
+                            isGoogleLoginInFlight = false
                         }
                         is AuthViewModel.LoginState.Error -> {
                             setLoading(false)
@@ -430,6 +425,34 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun handleAuthenticatedUser(user: User, viaGoogle: Boolean) {
+        val identity = user.email ?: user.phone ?: ""
+        if (identity.isNotBlank()) {
+            sessionManager.restoreUserHistory(identity)
+        }
+
+        if (user.mustCompleteProfile) {
+            Toast.makeText(
+                this,
+                "أهلاً بك! أكمل بياناتك الطبية للمتابعة.",
+                Toast.LENGTH_LONG
+            ).show()
+            startActivity(Intent(this, CompletePatientProfileActivity::class.java))
+            finish()
+            return
+        }
+
+        if (viaGoogle && !user.phone.isNullOrBlank() &&
+            user.phone.matches(Regex("^(70|71|73|77|78)\\d{7}$"))
+        ) {
+            Toast.makeText(this, "تم استعادة بيانات حسابك السابق", Toast.LENGTH_LONG).show()
+        } else {
+            val firstName = user.fullName.trim().split(" ").firstOrNull() ?: user.fullName
+            Toast.makeText(this, "مرحباً $firstName", Toast.LENGTH_SHORT).show()
+        }
+        navigateToHome()
     }
 
     private fun navigateToHome() {
