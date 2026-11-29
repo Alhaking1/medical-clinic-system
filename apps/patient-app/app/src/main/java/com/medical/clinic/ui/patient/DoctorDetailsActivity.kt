@@ -28,11 +28,14 @@ import com.medical.clinic.data.models.DoctorItem
 import com.medical.clinic.data.models.FamilyMember
 import com.medical.clinic.data.models.PeriodItem
 import com.medical.clinic.ui.auth.LoginActivity
+import com.medical.clinic.ui.auth.RegisterPatientActivity
 import com.medical.clinic.ui.chat.ChatActivity
 import com.medical.clinic.ui.main.MainActivity
 import com.medical.clinic.utils.DateTimeUtils
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -63,6 +66,20 @@ class DoctorDetailsActivity : AppCompatActivity() {
     private var tvSelectedBookingDate: TextView? = null
     private var layoutNoPeriodsForDate: View? = null
     private var pbLoadingPeriods: ProgressBar? = null
+
+    private fun requireAccountFor(action: String) {
+        LuxuryDialogs.showLuxuryAlert(
+            context = this,
+            icon = "🔒",
+            iconBgColor = ContextCompat.getColor(this, R.color.banner_warning_bg),
+            title = "إنشاء حساب مطلوب",
+            message = "$action متاح بعد إنشاء حساب. أنشئ حسابك الآن لإتمام ذلك.",
+            positiveText = "إنشاء حساب",
+            negativeText = "لاحقاً"
+        ) {
+            startActivity(Intent(this, RegisterPatientActivity::class.java))
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -179,9 +196,8 @@ class DoctorDetailsActivity : AppCompatActivity() {
         }
 
         btnConfirm.setOnClickListener {
-            if (!sessionManager.isLoggedIn()) {
-                Toast.makeText(this, "يرجى تسجيل الدخول أولاً للحجز", Toast.LENGTH_SHORT).show()
-                startActivity(Intent(this, LoginActivity::class.java))
+            if (sessionManager.isGuestMode() || !sessionManager.isLoggedIn()) {
+                requireAccountFor("الحجز")
                 return@setOnClickListener
             }
 
@@ -571,10 +587,14 @@ class DoctorDetailsActivity : AppCompatActivity() {
     }
 
     private fun promptFamilyMemberSelection(paymentMethod: String, txId: String) {
+        if (sessionManager.isGuestMode() || !sessionManager.isLoggedIn()) {
+            requireAccountFor("إضافة أفراد العائلة")
+            return
+        }
         val user = sessionManager.getUser()
         val userName = user?.fullName ?: "نفسي"
 
-        lifecycleScope.launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             var familyList: List<FamilyMember> = emptyList()
             try {
                 val res = apiClient.apiService.getFamilyMembers()
@@ -583,6 +603,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
                 }
             } catch (_: Exception) {}
 
+            withContext(Dispatchers.Main) {
             val items = mutableListOf<LuxuryDialogs.SelectionItem>()
             items.add(
                 LuxuryDialogs.SelectionItem(
@@ -617,6 +638,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
                     processBooking(paymentMethod, txId, newMemberId)
                 }
             }
+            }
         }
     }
 
@@ -647,7 +669,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
                 return@showStyledFormDialog
             }
 
-            lifecycleScope.launch {
+            lifecycleScope.launch(Dispatchers.IO) {
                 try {
                     val payload = mutableMapOf<String, Any>(
                         "name" to name,
@@ -657,15 +679,19 @@ class DoctorDetailsActivity : AppCompatActivity() {
                     if (age != null) payload["age"] = age
 
                     val res = apiClient.apiService.addFamilyMember(payload)
-                    if (res.success && res.data != null) {
-                        dialog.dismiss()
-                        Toast.makeText(this@DoctorDetailsActivity, "تمت إضافة ${res.data.name}", Toast.LENGTH_SHORT).show()
-                        onMemberAdded(res.data.id)
-                    } else {
-                        Toast.makeText(this@DoctorDetailsActivity, res.message ?: "تعذر الإضافة", Toast.LENGTH_SHORT).show()
+                    withContext(Dispatchers.Main) {
+                        if (res.success && res.data != null) {
+                            dialog.dismiss()
+                            Toast.makeText(this@DoctorDetailsActivity, "تمت إضافة ${res.data.name}", Toast.LENGTH_SHORT).show()
+                            onMemberAdded(res.data.id)
+                        } else {
+                            Toast.makeText(this@DoctorDetailsActivity, res.message ?: "تعذر الإضافة", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 } catch (e: Exception) {
-                    Toast.makeText(this@DoctorDetailsActivity, "تعذر الاتصال بالخادم", Toast.LENGTH_SHORT).show()
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@DoctorDetailsActivity, "تعذر الاتصال بالخادم", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }

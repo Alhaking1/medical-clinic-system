@@ -14,14 +14,14 @@
         android:gravity="center_horizontal"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:paddingTop="36dp"
-        android:paddingBottom="36dp">
+        android:paddingTop="24dp"
+        android:paddingBottom="24dp">
 
         <!-- 1. شعار تطبيق طبيبك الفاخر -->
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            app:cardCornerRadius="28dp"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="8dp"
             app:strokeWidth="1.5dp"
             app:strokeColor="#CCFBF1"
@@ -41,10 +41,10 @@
             android:id="@+id/tvAppName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:text="@string/activity_login_text_1"
             android:textColor="#0F172A"
-            android:textSize="34sp"
+            android:textSize="26sp"
             android:textStyle="bold"
             android:letterSpacing="0.02" />
 
@@ -64,14 +64,14 @@
             android:layout_marginTop="4dp"
             android:text="@string/activity_login_text_3"
             android:textColor="#64748B"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <!-- 2. بطاقة تسجيل الدخول البيضاء ذات الحواف الحادة -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            app:cardCornerRadius="22dp"
+            android:layout_marginTop="20dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="6dp"
             app:strokeWidth="1.2dp"
             app:strokeColor="#E2E8F0"
@@ -81,42 +81,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
-
-                <!-- شارة الدخول الموحد -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="@drawable/bg_pill_status_confirmed"
-                    android:backgroundTint="#E0F2F1"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingBottom="6dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/activity_login_text_4"
-                        android:textColor="#0D9488"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                android:padding="18dp">
 
                 <!-- حقول الإدخال -->
                 <EditText
                     android:id="@+id/etLogin"
                     android:layout_width="match_parent"
-                    android:layout_height="54dp"
-                    android:layout_marginTop="16dp"
-                    android:hint="رقم الهاتف (7xxxxxxxx) أو البريد"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="2dp"
+                    android:hint="رقم الهاتف أو البريد الإلكتروني"
                     android:textColorHint="#94A3B8"
                     android:textColor="#0F172A"
                     android:textSize="14sp"
-                    android:inputType="textEmailAddress"
+                    android:inputType="text"
+                    android:imeOptions="actionNext"
                     android:background="@drawable/bg_input_field"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
@@ -128,7 +106,7 @@
                     android:id="@+id/tilPassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     app:endIconMode="password_toggle"
                     app:endIconTint="#64748B"
                     app:boxBackgroundMode="none"
@@ -138,7 +116,7 @@
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPassword"
                         android:layout_width="match_parent"
-                        android:layout_height="54dp"
+                        android:layout_height="50dp"
                         android:hint="كلمة المرور"
                         android:textColorHint="#94A3B8"
                         android:textColor="#0F172A"
@@ -157,7 +135,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="start"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:text="@string/activity_login_text_5"
                     android:textColor="#0D9488"
                     android:textSize="12sp"
@@ -168,8 +146,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnLogin"
                     android:layout_width="match_parent"
-                    android:layout_height="54dp"
-                    android:layout_marginTop="18dp"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="14dp"
                     android:text="@string/activity_login_text_6"
                     android:textColor="#FFFFFF"
                     android:textSize="15sp"
@@ -186,11 +164,11 @@
             android:id="@+id/btnGuestLogin"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="16dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
             android:text="@string/activity_login_text_7"
             android:textColor="#0D9488"
-            android:textSize="13.5sp"
+            android:textSize="13sp"
             app:cornerRadius="16dp"
             app:strokeColor="#0D9488"
             app:strokeWidth="1.2dp" />
@@ -201,7 +179,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:layout_marginTop="20dp">
+            android:layout_marginTop="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -221,15 +199,6 @@
                 android:textStyle="bold"
                 android:padding="4dp" />
         </LinearLayout>
-
-        <!-- تذييل الحماية -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="@string/activity_login_text_10"
-            android:textColor="#94A3B8"
-            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

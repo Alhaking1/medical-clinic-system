@@ -141,11 +141,11 @@ class LoginActivity : AppCompatActivity() {
         btnGoogleSignIn = findViewById(R.id.btnGoogleSignIn)
         btnBiometricLogin = findViewById(R.id.btnBiometricLogin)
         btnGuestLogin = findViewById(R.id.btnGuestLogin)
-        btnPasswordLogin = findViewById(R.id.btnPasswordLogin)
+        btnPasswordLogin = findViewById(R.id.btnLogin)
         progressBar = findViewById(R.id.progressBar)
         tvForgotPassword = findViewById(R.id.tvForgotPassword)
-        tvCreateAccount = findViewById(R.id.tvCreateAccount)
-        tvHint = findViewById(R.id.tvHint)
+        tvCreateAccount = findViewById(R.id.tvRegister)
+        tvHint = findViewById(R.id.tvSubtitle)
         etLogin = findViewById(R.id.etLogin)
         etPassword = findViewById(R.id.etPassword)
 
@@ -349,12 +349,15 @@ class LoginActivity : AppCompatActivity() {
         if (validationError != null) {
             etLogin.error = validationError
             etLogin.requestFocus()
+            Toast.makeText(this, validationError, Toast.LENGTH_SHORT).show()
             return
         }
 
         if (password.length < 6) {
-            etPassword.error = "كلمة المرور يجب أن تكون 6 خانات على الأقل"
+            val message = "كلمة المرور يجب أن تكون 6 خانات على الأقل"
+            etPassword.error = message
             etPassword.requestFocus()
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -389,7 +392,8 @@ class LoginActivity : AppCompatActivity() {
     // Guest Login (تصفح كزائر بدون حساب)
     // ═══════════════════════════════════════════
     private fun handleGuestLogin() {
-        Toast.makeText(this, "مرحباً بك كزائر في طبيبك!", Toast.LENGTH_SHORT).show()
+        sessionManager.setGuestMode(true)
+        Toast.makeText(this, "مرحباً بك كزائر. أنشئ حساباً لإضافة العائلة والحجز.", Toast.LENGTH_LONG).show()
         navigateToHome()
     }
 

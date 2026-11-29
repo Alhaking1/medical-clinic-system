@@ -24,8 +24,11 @@ import com.medical.clinic.R
 import com.medical.clinic.data.api.ApiClient
 import com.medical.clinic.data.local.SessionManager
 import com.medical.clinic.ui.auth.LoginActivity
+import com.medical.clinic.ui.auth.RegisterPatientActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import android.widget.ImageView
 import android.widget.ProgressBar
@@ -804,8 +807,31 @@ class PatientProfileFragment : Fragment() {
     }
 
 
+    private fun requireAccountFor(action: String) {
+        if (sessionManager.isGuestMode() || !sessionManager.isLoggedIn()) {
+            LuxuryDialogs.showLuxuryAlert(
+                context = requireContext(),
+                icon = "🔒",
+                iconBgColor = androidx.core.content.ContextCompat.getColor(
+                    requireContext(),
+                    R.color.banner_warning_bg
+                ),
+                title = "إنشاء حساب مطلوب",
+                message = "$action متاح بعد إنشاء حساب. أنشئ حسابك الآن لإتمام ذلك.",
+                positiveText = "إنشاء حساب",
+                negativeText = "لاحقاً"
+            ) {
+                startActivity(Intent(requireContext(), RegisterPatientActivity::class.java))
+            }
+        }
+    }
+
     private fun openFamilyManager() {
-        lifecycleScope.launch {
+        if (sessionManager.isGuestMode() || !sessionManager.isLoggedIn()) {
+            requireAccountFor("إضافة أفراد العائلة")
+            return
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
             var members: List<com.medical.clinic.data.models.FamilyMember> = emptyList()
             try {
                 val res = apiClient.apiService.getFamilyMembers()
@@ -814,7 +840,9 @@ class PatientProfileFragment : Fragment() {
                 }
             } catch (_: Exception) {}
 
-            showFamilyListDialog(members)
+            withContext(Dispatchers.Main) {
+                showFamilyListDialog(members)
+            }
         }
     }
 
@@ -853,13 +881,17 @@ class PatientProfileFragment : Fragment() {
             positiveText = "حذف",
             negativeText = "تراجع"
         ) {
-            lifecycleScope.launch {
+            lifecycleScope.launch(Dispatchers.IO) {
                 try {
                     apiClient.apiService.deleteFamilyMember(member.id)
-                    Toast.makeText(context, "تم الحذف بنجاح", Toast.LENGTH_SHORT).show()
-                    openFamilyManager()
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "تم الحذف بنجاح", Toast.LENGTH_SHORT).show()
+                        openFamilyManager()
+                    }
                 } catch (e: Exception) {
-                    Toast.makeText(context, "تعذر الحذف، حاول لاحقاً", Toast.LENGTH_SHORT).show()
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "تعذر الحذف، حاول لاحقاً", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -893,7 +925,7 @@ class PatientProfileFragment : Fragment() {
                 return@showStyledFormDialog
             }
 
-            lifecycleScope.launch {
+            lifecycleScope.launch(Dispatchers.IO) {
                 try {
                     val payload = mutableMapOf<String, Any>(
                         "name" to name,
@@ -903,15 +935,19 @@ class PatientProfileFragment : Fragment() {
                     if (age != null) payload["age"] = age
 
                     val res = apiClient.apiService.addFamilyMember(payload)
-                    if (res.success) {
-                        dialog.dismiss()
-                        Toast.makeText(context, "تمت الإضافة بنجاح", Toast.LENGTH_SHORT).show()
-                        openFamilyManager()
-                    } else {
-                        Toast.makeText(context, res.message ?: "تعذر الحفظ", Toast.LENGTH_SHORT).show()
+                    withContext(Dispatchers.Main) {
+                        if (res.success) {
+                            dialog.dismiss()
+                            Toast.makeText(context, "تمت الإضافة بنجاح", Toast.LENGTH_SHORT).show()
+                            openFamilyManager()
+                        } else {
+                            Toast.makeText(context, res.message ?: "تعذر الحفظ", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 } catch (e: Exception) {
-                    Toast.makeText(context, "تعذر الاتصال بالخادم", Toast.LENGTH_SHORT).show()
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "تعذر الاتصال بالخادم", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }

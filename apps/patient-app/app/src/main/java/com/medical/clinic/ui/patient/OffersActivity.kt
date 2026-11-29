@@ -2,6 +2,9 @@ package com.medical.clinic.ui.patient
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -40,6 +43,10 @@ class OffersActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { finish() }
+        val title = getString(R.string.offers_title)
+        toolbar.title = SpannableString(title).apply {
+            setSpan(AbsoluteSizeSpan(16, true), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
 
         rvOffers = findViewById(R.id.rvOffers)
         pbOffers = findViewById(R.id.pbOffers)

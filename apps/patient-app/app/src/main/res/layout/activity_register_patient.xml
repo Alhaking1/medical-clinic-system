@@ -33,7 +33,7 @@
                 android:layout_marginStart="16dp"
                 android:text="@string/activity_register_patient_text_1"
                 android:textColor="@color/brand_primary_dark"
-                android:textSize="20sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
         </androidx.appcompat.widget.Toolbar>
@@ -49,71 +49,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="16dp">
 
-            <!-- رأس الصفحة الترحيبي الفاخر -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:cardBackgroundColor="@color/brand_primary_soft"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/brand_primary_soft"
-                android:layout_marginBottom="20dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
-
-                    <ImageView
-                        android:layout_width="54dp"
-                        android:layout_height="54dp"
-                        android:src="@drawable/ic_tabeebak_logo"
-                        android:contentDescription="شعار طبيبك" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/activity_register_patient_text_2"
-                            android:textColor="@color/brand_primary_dark"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/activity_register_patient_text_3"
-                            android:textColor="@color/on_surface_dark_secondary"
-                            android:textSize="13sp"
-                            android:layout_marginTop="3dp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- حقل الاسم الرباعي أو الثلاثي -->
+            <!-- حقل الاسم الرباعي -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilFullName"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="الاسم الكامل (ثلاثي أو رباعي على الأقل) *"
+                android:hint="الاسم الرباعي *"
                 app:boxCornerRadiusTopStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusBottomEnd="14dp"
-                app:helperText="مثال: أحمد محمد علي السالمي (3 إلى 4 مقاطع)"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="12dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFullName"
@@ -122,6 +71,7 @@
                     android:inputType="textPersonName"
                     android:maxLength="60"
                     android:maxLines="1"
+                    android:textSize="14sp"
                     android:textColor="@color/on_surface_dark" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -131,14 +81,13 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="رقم الهاتف اليمني (9 أرقام) *"
+                android:hint="رقم الهاتف *"
                 app:boxCornerRadiusTopStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusBottomEnd="14dp"
-                app:helperText="يبدأ بـ 77 أو 78 أو 71 أو 73 أو 70"
                 app:prefixText="+967 "
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="12dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPhone"
@@ -147,6 +96,7 @@
                     android:inputType="number"
                     android:maxLength="9"
                     android:maxLines="1"
+                    android:textSize="14sp"
                     android:textColor="@color/on_surface_dark" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -156,14 +106,13 @@
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="كلمة المرور (6 خانات على الأقل) *"
+                android:hint="كلمة المرور *"
                 app:boxCornerRadiusTopStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusBottomEnd="14dp"
                 app:passwordToggleEnabled="true"
-                app:helperText="6 أحرف أو أرقام على الأقل"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="12dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPassword"
@@ -172,6 +121,7 @@
                     android:inputType="textPassword"
                     android:maxLength="32"
                     android:maxLines="1"
+                    android:textSize="14sp"
                     android:textColor="@color/on_surface_dark" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -181,7 +131,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:baselineAligned="false"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="12dp">
 
                 <!-- العمر -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -203,6 +153,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="number"
                         android:maxLength="3"
+                        android:textSize="14sp"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -214,7 +165,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1.4"
                     android:layout_marginStart="8dp"
-                    android:hint="المحافظة *"
+                    android:hint="المحافظة"
                     app:boxCornerRadiusTopStart="14dp"
                     app:boxCornerRadiusTopEnd="14dp"
                     app:boxCornerRadiusBottomStart="14dp"
@@ -226,6 +177,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="none"
                         android:text="@string/activity_register_patient_text_4"
+                        android:textSize="14sp"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
@@ -236,7 +188,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:baselineAligned="false"
-                android:layout_marginBottom="24dp">
+                android:layout_marginBottom="16dp">
 
                 <!-- فصيلة الدم -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -258,6 +210,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="none"
                         android:text="@string/activity_register_patient_text_5"
+                        android:textSize="14sp"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -281,6 +234,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="none"
                         android:text="@string/activity_register_patient_text_6"
+                        android:textSize="14sp"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
@@ -289,10 +243,10 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRegister"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="50dp"
                 android:text="@string/activity_register_patient_text_7"
                 android:textColor="#FFFFFF"
-                android:textSize="17sp"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/brand_primary"
                 app:cornerRadius="16dp"
@@ -313,7 +267,7 @@
                 android:layout_gravity="center"
                 android:text="@string/activity_register_patient_text_8"
                 android:textColor="@color/brand_primary_dark"
-                android:textSize="15sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:padding="8dp" />
 

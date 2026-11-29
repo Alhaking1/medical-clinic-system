@@ -13,7 +13,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@color/surface_dark_elevated"
         app:titleTextColor="@color/on_surface_dark"
-        app:title="العروض والباقات الطبية الحصرية"
+        app:title=""
         app:navigationIcon="@drawable/ic_arrow_back" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout

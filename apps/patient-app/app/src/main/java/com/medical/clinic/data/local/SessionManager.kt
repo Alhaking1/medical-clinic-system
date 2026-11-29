@@ -21,6 +21,10 @@ class SessionManager @Inject constructor(
 
     private val gson = Gson()
 
+    companion object {
+        private const val KEY_GUEST_MODE = "guest_mode"
+    }
+
     private val masterKey: MasterKey = MasterKey.Builder(context)
         .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
         .build()
@@ -38,7 +42,10 @@ class SessionManager @Inject constructor(
     // ═══════════════════════════════════════════
 
     fun saveToken(token: String) {
-        prefs.edit().putString(Constants.KEY_TOKEN, token).apply()
+        prefs.edit()
+            .putString(Constants.KEY_TOKEN, token)
+            .putBoolean(KEY_GUEST_MODE, false)
+            .apply()
     }
 
     fun getToken(): String? = prefs.getString(Constants.KEY_TOKEN, null)
@@ -95,6 +102,12 @@ class SessionManager @Inject constructor(
     // ═══════════════════════════════════════════
 
     fun isLoggedIn(): Boolean = !getToken().isNullOrBlank()
+
+    fun setGuestMode(isGuest: Boolean) {
+        prefs.edit().putBoolean(KEY_GUEST_MODE, isGuest).apply()
+    }
+
+    fun isGuestMode(): Boolean = prefs.getBoolean(KEY_GUEST_MODE, false)
 
     fun isDoctor(): Boolean = getUser()?.isDoctor == true
 
@@ -169,6 +182,7 @@ class SessionManager @Inject constructor(
         editor.remove(Constants.KEY_PERMISSIONS)
         editor.remove("cached_patient_appointments")
         editor.remove("cached_patient_records")
+        editor.putBoolean(KEY_GUEST_MODE, false)
         editor.apply()
     }
 

@@ -105,10 +105,10 @@ class RegisterPatientActivity : AppCompatActivity() {
         val bloodGroup = actvBlood.text.toString().trim().ifBlank { "O+" }
         val gender = if (actvGender.text.toString().trim() == "أنثى") "female" else "male"
 
-        // 1. التحقق من الاسم: ثلاثي أو رباعي على الأقل (3 كلمات على الأقل)
+        // 1. التحقق من الاسم الرباعي (4 مقاطع بالضبط)
         val nameWords = fullName.split("\\s+".toRegex()).filter { it.isNotBlank() }
-        if (nameWords.size < 3) {
-            tilFullName.error = "يجب إدخال الاسم كاملاً (ثلاثي أو رباعي على الأقل)"
+        if (nameWords.size != 4) {
+            tilFullName.error = "يجب إدخال الاسم الرباعي (4 مقاطع)"
             etFullName.requestFocus()
             return
         }
