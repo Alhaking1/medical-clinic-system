@@ -107,8 +107,8 @@ class RegisterPatientActivity : AppCompatActivity() {
 
         // 1. التحقق من الاسم الرباعي (4 مقاطع بالضبط)
         val nameWords = fullName.split("\\s+".toRegex()).filter { it.isNotBlank() }
-        if (nameWords.size != 4) {
-            tilFullName.error = "يجب إدخال الاسم الرباعي (4 مقاطع)"
+        if (nameWords.size < 4) {
+            tilFullName.error = "يجب إدخال الاسم الرباعي على الأقل (4 مقاطع)"
             etFullName.requestFocus()
             return
         }

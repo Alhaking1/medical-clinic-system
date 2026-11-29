@@ -130,6 +130,7 @@
                             android:inputType="textPersonName"
                             android:maxLines="1"
                             android:maxLength="60"
+                            android:gravity="center_vertical"
                             android:textColor="@color/on_surface_dark"
                             android:textSize="13sp" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -158,6 +159,7 @@
                             android:inputType="number"
                             android:maxLines="1"
                             android:maxLength="9"
+                            android:gravity="center_vertical"
                             android:textColor="@color/on_surface_dark"
                             android:textSize="13sp" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -187,6 +189,7 @@
                             android:paddingStart="48dp"
                             android:maxLines="1"
                             android:maxLength="32"
+                            android:gravity="center_vertical"
                             android:textColor="@color/on_surface_dark"
                             android:textSize="13sp" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -241,6 +244,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="52dp"
                                 android:fontFamily="@font/font_cairo"
+                                android:gravity="center_vertical"
                                 android:inputType="none"
                                 android:text="صنعاء"
                                 android:textColor="@color/on_surface_dark"
@@ -274,6 +278,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="52dp"
                                 android:fontFamily="@font/font_cairo"
+                                android:gravity="center_vertical"
                                 android:inputType="none"
                                 android:text="O+"
                                 android:textColor="@color/on_surface_dark"
@@ -298,6 +303,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="52dp"
                                 android:fontFamily="@font/font_cairo"
+                                android:gravity="center_vertical"
                                 android:inputType="none"
                                 android:text="ذكر"
                                 android:textColor="@color/on_surface_dark"
