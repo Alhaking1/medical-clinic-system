@@ -300,14 +300,13 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
-                                android:background="@drawable/bg_tab_pill_active"
-                                android:backgroundTint="#F59E0B"
-                                android:paddingHorizontal="7dp"
-                                android:paddingVertical="1dp"
+                                android:background="@drawable/bg_badge_offer"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="3dp"
                                 android:text="@string/fragment_patient_home_text_6"
                                 android:fontFamily="@font/font_cairo"
                                 android:textColor="#FFFFFF"
-                                android:textSize="12sp"
+                                android:textSize="12.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
