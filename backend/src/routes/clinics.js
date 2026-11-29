@@ -33,6 +33,14 @@ export function calculateClinicWorkingStatus(clinic) {
   const currentMinutes = String(yemenTime.getMinutes()).padStart(2, '0');
   const currentTimeStr = `${currentHours}:${currentMinutes}`;
 
+  const padTime = (t) => {
+    if (!t) return '00:00';
+    const parts = String(t).trim().split(':');
+    const h = (parts[0] || '0').padStart(2, '0');
+    const m = (parts[1] || '00').padStart(2, '0');
+    return `${h}:${m}`;
+  };
+
   const normalizeDigits = (str) => {
     if (!str) return '';
     return str.toString()
@@ -80,8 +88,8 @@ export function calculateClinicWorkingStatus(clinic) {
         };
       }
 
-      const oTime = (dayConfig && dayConfig.open) || clinic.open_time || '08:00';
-      const cTime = (dayConfig && dayConfig.close) || clinic.close_time || '22:00';
+      const oTime = padTime((dayConfig && dayConfig.open) || clinic.open_time || '08:00');
+      const cTime = padTime((dayConfig && dayConfig.close) || clinic.close_time || '22:00');
 
       const isOpen = (cTime >= oTime) 
         ? (currentTimeStr >= oTime && currentTimeStr <= cTime)
@@ -102,8 +110,8 @@ export function calculateClinicWorkingStatus(clinic) {
   }
 
   // القالب اليومي الافتراضي
-  const oTime = clinic.open_time || '08:00';
-  const cTime = clinic.close_time || '22:00';
+  const oTime = padTime(clinic.open_time || '08:00');
+  const cTime = padTime(clinic.close_time || '22:00');
 
   const isOpen = (cTime >= oTime) 
     ? (currentTimeStr >= oTime && currentTimeStr <= cTime)
