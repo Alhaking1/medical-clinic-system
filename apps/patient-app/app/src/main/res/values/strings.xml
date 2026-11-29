@@ -423,7 +423,7 @@
     <string name="fragment_patient_home_text_2" formatted="false">رصيد محفظتي:</string>
     <string name="fragment_patient_home_text_3" formatted="false">0.00 ر.ي</string>
     <string name="fragment_patient_home_text_4" formatted="false">سجل المحفظة</string>
-    <string name="fragment_patient_home_text_5" formatted="false">عروض الفحوصات</string>
+    <string name="fragment_patient_home_text_5" formatted="false">عروض</string>
     <string name="fragment_patient_home_text_6" formatted="false">حتى 40%</string>
     <string name="fragment_patient_home_text_7" formatted="false">خصومات حصرية على الكشوفات</string>
     <string name="fragment_patient_home_text_8" formatted="false">العروض ‹</string>

@@ -21,8 +21,8 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="1.5dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="6dp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/brand_stroke_alpha"
             app:cardBackgroundColor="@color/surface_dark_elevated">
@@ -143,7 +143,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="1.5dp"
+            app:cardElevation="6dp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/brand_stroke_alpha"
             app:cardBackgroundColor="@color/surface_dark_elevated">

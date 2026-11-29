@@ -13,13 +13,15 @@ import java.io.FileOutputStream
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.TextView
+import com.google.android.material.button.MaterialButton
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.button.MaterialButton
 import com.medical.clinic.R
 import com.medical.clinic.data.api.ApiClient
 import com.medical.clinic.data.local.SessionManager
@@ -269,26 +271,18 @@ class PatientProfileFragment : Fragment() {
     }
 
     private fun showPrivacyPolicyDialog() {
-        LuxuryDialogs.showLuxuryAlert(
-            context = requireContext(),
-            icon = "✓",
-            iconBgColor = Color.parseColor("#E6FBF9"),
-            title = "سياسة الخصوصية وأمان البيانات",
-            message = """
-                نحن في تطبيق «طبيبك» نلتزم بأعلى معايير حماية وخصوصية البيانات الطبية والشخصية وفق إرشادات ومعايير متجر Google Play:
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_privacy_policy, null)
+        val tvMessage = dialogView.findViewById<TextView>(R.id.tvPrivacyMessage)
+        tvMessage.text = """""".trimIndent()
 
-                1. جمع البيانات: نقوم بجمع الاسم الكامل، رقم الهاتف، العمر، المحافظة، وفصيلة الدم حصراً لغرض التحقق من المريض وتنظيم حجز المواعيد وأدوار الكشف لدى الأطباء والعيادات.
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .create()
 
-                2. سرية الاتصال: لا نقوم بمشاركة أي أرقام هواتف خاصة بالأطباء أو المستشفيات أو المرضى مع أي أطراف خارجية، وجميع عمليات التواصل والدعم تتم عبر خدمة عملاء طبيبك المركزية (781238648).
+        dialogView.findViewById<ImageButton>(R.id.btnClosePrivacy).setOnClickListener { dialog.dismiss() }
+        dialogView.findViewById<MaterialButton>(R.id.btnPrivacyOk).setOnClickListener { dialog.dismiss() }
 
-                3. التشفير والحماية: جميع الاتصالات محمية ومشفرة عبر بروتوكولات آمنة، وكلمات المرور مشفرة بتقنية التجزئة غير القابلة للعكس.
-
-                4. حق حذف الحساب: يمتلك المريض الحق الكامل في حذف حسابه وكافة بياناته وسجلاته الطبية نهائياً في أي وقت بضغطة زر واحدة من خلال خيار "حذف الحساب نهائياً".
-            """.trimIndent(),
-            positiveText = "فهمت وموافق",
-            negativeText = null,
-            onPositive = {}
-        )
+        dialog.show()
     }
 
     private fun showDeleteAccountConfirmationDialog() {
