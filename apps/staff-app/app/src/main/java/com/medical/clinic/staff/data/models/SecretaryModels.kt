@@ -1,3 +1,4 @@
+
 package com.medical.clinic.staff.data.models
 
 import com.google.gson.annotations.SerializedName
@@ -102,6 +103,7 @@ data class UpdateClinicScheduleRequest(
     @SerializedName("weekly_schedule") val weeklySchedule: String? = null
 )
 
+
 data class StaffAppointmentItem(
     @SerializedName("id") val id: Int,
     @SerializedName("booking_code") val bookingCode: String? = null,
@@ -117,8 +119,10 @@ data class StaffAppointmentItem(
     @SerializedName("payment_status") val paymentStatus: String? = "unpaid",
     @SerializedName("consultation_fee") val consultationFee: Double? = 0.0,
     @SerializedName("period_max_bookings") val periodMaxBookings: Int? = null,
-    @SerializedName("period_booked_count") val periodBookedCount: Int? = null
+    @SerializedName("period_booked_count") val periodBookedCount: Int? = null,
+    @SerializedName("created_at") val createdAt: String? = null
 )
+
 
 data class DoctorFinancialItem(
     @SerializedName("doctor_id") val doctorId: Int,

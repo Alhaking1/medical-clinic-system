@@ -22,7 +22,11 @@ import com.medical.clinic.staff.databinding.FragmentSecretaryDashboardBinding
 import com.medical.clinic.staff.data.local.SessionManager
 import com.medical.clinic.staff.ui.utils.ProfileGuard
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -46,6 +50,19 @@ class SecretaryDashboardFragment : Fragment() {
     private var doctorsList = listOf<SecretaryDoctorItem>()
     private var allAppointments = listOf<StaffAppointmentItem>()
     private var currentAppointmentFilter: String = "all"
+    private val confirmingAppointmentIds = mutableSetOf<Int>()
+
+    // Jobs prevent duplicate requests and cancel work when a newer refresh starts.
+    private var dashboardLoadJob: Job? = null
+    private var pendingDoctorsLoadJob: Job? = null
+    private var financialStatsLoadJob: Job? = null
+    private var appointmentLoadJob: Job? = null
+    private var appointmentFilterJob: Job? = null
+
+    // Render appointments in small batches to keep the UI responsive.
+    private var filteredAppointments: List<StaffAppointmentItem> = emptyList()
+    private var visibleAppointmentsCount = 0
+    private val appointmentsPageSize = 10
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -66,60 +83,114 @@ class SecretaryDashboardFragment : Fragment() {
         if (sessionManager.isGuestMode()) {
             binding.tvSecDocCount.text = "0"
             binding.tvSecOffersCount.text = "0"
-            binding.tvSecScheduleStatusBadge.text = "وضع التجربة (يتطلب إكمال الملف)"
+            binding.tvSecScheduleStatusBadge.text = "وضع الزائر · استكمال بيانات الحساب مطلوب"
+            binding.swipeRefreshDashboard.isRefreshing = false
             return
         }
 
-        // ⚡ تحميل الكاش المحلي مسبقاً لتسريع الاستجابة أثناء ضعف الإنترنت في اليمن
-        sessionManager.getString("cached_sec_schedule")?.let { cachedSchedJson ->
-            try {
-                val cached = com.google.gson.Gson().fromJson(cachedSchedJson, com.medical.clinic.staff.data.models.ClinicScheduleData::class.java)
-                if (cached != null) updateScheduleCard(cached)
-            } catch (_: Exception) {}
+        // Ignore repeated refresh taps while the main dashboard request is running.
+        if (dashboardLoadJob?.isActive == true) {
+            binding.swipeRefreshDashboard.isRefreshing = false
+            return
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            // Load doctors
-            val docRes = secretaryRepository.getSecretaryDoctors()
-            if (docRes is Resource.Success && docRes.data != null) {
-                doctorsList = docRes.data
-                sessionManager.saveString("cached_sec_doctors", com.google.gson.Gson().toJson(doctorsList))
-                binding.tvSecDocCount.text = "${doctorsList.size}"
-                val names = doctorsList.map { "${it.fullName} (${it.specialty ?: ""})" }
-                val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, names)
-                binding.spWalkInDoctor.adapter = adapter
-            }
+        // A refresh replaces older requests so results cannot race and overwrite newer data.
+        pendingDoctorsLoadJob?.cancel()
+        financialStatsLoadJob?.cancel()
+        appointmentLoadJob?.cancel()
+        appointmentFilterJob?.cancel()
 
-            // Load offers
-            val offersRes = secretaryRepository.getOffers()
-            if (offersRes is Resource.Success && offersRes.data != null) {
-                binding.tvSecOffersCount.text = "${offersRes.data.size}"
-            }
-
-            // Load clinic schedule
+        dashboardLoadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val schedRes = apiService.getClinicSchedule()
-                if (schedRes.isSuccessful && schedRes.body()?.success == true && schedRes.body()?.data != null) {
-                    val schedData = schedRes.body()!!.data!!
-                    sessionManager.saveString("cached_sec_schedule", com.google.gson.Gson().toJson(schedData))
-                    updateScheduleCard(schedData)
+                // Load cached schedule off the UI thread, then show it immediately.
+                val cachedScheduleJson = withContext(Dispatchers.IO) {
+                    sessionManager.getString("cached_sec_schedule")
                 }
-            } catch (_: Exception) {}
+                val cachedSchedule = if (cachedScheduleJson.isNullOrBlank()) {
+                    null
+                } else {
+                    withContext(Dispatchers.Default) {
+                        runCatching {
+                            com.google.gson.Gson().fromJson(
+                                cachedScheduleJson,
+                                com.medical.clinic.staff.data.models.ClinicScheduleData::class.java
+                            )
+                        }.getOrNull()
+                    }
+                }
+                cachedSchedule?.let { if (_binding != null) updateScheduleCard(it) }
 
-            // Load pending doctor requests, clinic appointments and financial stats
-            loadPendingDoctors()
-            loadAppointments()
-            loadFinancialStats()
-            binding.swipeRefreshDashboard.isRefreshing = false
+                // Load doctors.
+                val docRes = secretaryRepository.getSecretaryDoctors()
+                if (docRes is Resource.Success && docRes.data != null) {
+                    doctorsList = docRes.data
+                    val doctorsJson = withContext(Dispatchers.Default) {
+                        com.google.gson.Gson().toJson(doctorsList)
+                    }
+                    withContext(Dispatchers.IO) {
+                        sessionManager.saveString("cached_sec_doctors", doctorsJson)
+                    }
+
+                    _binding?.let { currentBinding ->
+                        currentBinding.tvSecDocCount.text = "${doctorsList.size}"
+                        val names = doctorsList.map { "${it.fullName} (${it.specialty ?: ""})" }
+                        val adapter = ArrayAdapter(
+                            currentBinding.root.context,
+                            android.R.layout.simple_spinner_dropdown_item,
+                            names
+                        )
+                        currentBinding.spWalkInDoctor.adapter = adapter
+                    }
+                }
+
+                // Load offers.
+                val offersRes = secretaryRepository.getOffers()
+                if (offersRes is Resource.Success && offersRes.data != null) {
+                    _binding?.tvSecOffersCount?.text = "${offersRes.data.size}"
+                }
+
+                // Load clinic schedule from the server. A schedule failure must not
+                // prevent appointments, financials, or pending requests from loading.
+                try {
+                    val schedRes = apiService.getClinicSchedule()
+                    if (schedRes.isSuccessful && schedRes.body()?.success == true) {
+                        val schedData = schedRes.body()?.data
+                        if (schedData != null) {
+                            val scheduleJson = withContext(Dispatchers.Default) {
+                                com.google.gson.Gson().toJson(schedData)
+                            }
+                            withContext(Dispatchers.IO) {
+                                sessionManager.saveString("cached_sec_schedule", scheduleJson)
+                            }
+                            if (_binding != null) updateScheduleCard(schedData)
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Continue loading the other dashboard sections.
+                }
+
+                // These sections have their own jobs to avoid duplicate requests.
+                loadPendingDoctors()
+                loadAppointments()
+                loadFinancialStats()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep already displayed cached data if a request fails.
+            } finally {
+                _binding?.swipeRefreshDashboard?.isRefreshing = false
+            }
         }
     }
 
     private fun updateScheduleCard(data: com.medical.clinic.staff.data.models.ClinicScheduleData) {
         if (data.is24Hours == 1) {
-            binding.tvSecScheduleStatusBadge.text = "🟢 مفتوح الآن (دوام متواصل 24 ساعة)"
-            binding.tvSecScheduleDetails.text = "دوام متواصل طوال اليوم بدون إغلاق. متاح للحجز واستقبال المرضى 24/7."
+            binding.tvSecScheduleStatusBadge.text = "مفتوح الآن · دوام متواصل 24 ساعة"
+            binding.tvSecScheduleDetails.text = "استقبال المرضى والحجوزات متاح على مدار الساعة."
         } else {
-            val status = data.statusLabel ?: if (data.isOpen == true) "مفتوح الآن 🟢" else "مغلق حالياً 🔴"
+            val status = data.statusLabel ?: if (data.isOpen == true) "مفتوح الآن" else "مغلق حالياً"
             val rawHours = data.workingHoursDisplay ?: "من ${data.openTime ?: "08:00"} إلى ${data.closeTime ?: "22:00"}"
             val hours = if (rawHours.contains("NaN")) "من 08:00 ص إلى 11:00 م" else rawHours
             binding.tvSecScheduleStatusBadge.text = "$status ($hours)"
@@ -132,22 +203,28 @@ class SecretaryDashboardFragment : Fragment() {
             loadData()
         }
 
+        binding.btnLoadMoreAppointments.setOnClickListener {
+            visibleAppointmentsCount =
+                (visibleAppointmentsCount + appointmentsPageSize).coerceAtMost(filteredAppointments.size)
+            renderNextAppointmentsPage()
+        }
+
         val toggleWalkInForm = {
             if (binding.layoutWalkInForm.visibility == View.VISIBLE) {
                 binding.layoutWalkInForm.visibility = View.GONE
-                binding.tvWalkInHeaderIcon.text = "➕"
-                binding.tvWalkInToggleArrow.text = "فتح ❯"
-                binding.tvWalkInHeaderSubtitle.text = "انقر هنا لإظهار نموذج تسجيل المريض مباشرة 🔽"
+                binding.tvWalkInHeaderIcon.text = "+"
+                binding.tvWalkInToggleArrow.text = "فتح"
+                binding.tvWalkInHeaderSubtitle.text = "عرض نموذج تسجيل مريض حضوري"
             } else {
                 binding.layoutWalkInForm.visibility = View.VISIBLE
-                binding.tvWalkInHeaderIcon.text = "➖"
-                binding.tvWalkInToggleArrow.text = "إغلاق ❮"
-                binding.tvWalkInHeaderSubtitle.text = "خاص بالمرضى الحاضرين مباشرة بدون تطبيق 🔼"
+                binding.tvWalkInHeaderIcon.text = "−"
+                binding.tvWalkInToggleArrow.text = "إغلاق"
+                binding.tvWalkInHeaderSubtitle.text = "تسجيل مريض حضوري دون حجز مسبق"
             }
         }
         binding.layoutToggleWalkInHeader.setOnClickListener { toggleWalkInForm() }
 
-        // 🔍 النقر على بطاقة المواعيد لعرض تفاصيل المرضى والعدد والمقاعد المتبقية
+        // فتح تفاصيل الحجوزات والسعة المتاحة عند الضغط على البطاقة
         binding.cardAppointmentsSection.setOnClickListener {
             AppointmentDetailsDialogHelper.showBookingsAndCapacityDialog(requireContext(), allAppointments)
         }
@@ -243,27 +320,49 @@ class SecretaryDashboardFragment : Fragment() {
     // ═══════════════════════════════════════════
 
     private fun loadFinancialStats(range: String = "all") {
-        // قراءة الكاش المحلي أولاً للكل فقط
-        if (range == "all") {
-            sessionManager.getString("cached_sec_financials")?.let { cachedJson ->
-                try {
-                    val cached = com.google.gson.Gson().fromJson(cachedJson, com.medical.clinic.staff.data.models.ClinicFinancialStats::class.java)
-                    if (cached != null) displayFinancialStats(cached)
-                } catch (_: Exception) {}
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
+        financialStatsLoadJob?.cancel()
+        financialStatsLoadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val res = apiService.getClinicFinancialStats(range)
-                if (res.isSuccessful && res.body()?.success == true && res.body()?.data != null) {
-                    val stats = res.body()!!.data!!
-                    if (range == "all") {
-                        sessionManager.saveString("cached_sec_financials", com.google.gson.Gson().toJson(stats))
+                // Show cached totals first, but decode JSON away from the main thread.
+                if (range == "all") {
+                    val cachedJson = withContext(Dispatchers.IO) {
+                        sessionManager.getString("cached_sec_financials")
                     }
-                    displayFinancialStats(stats)
+                    if (!cachedJson.isNullOrBlank()) {
+                        val cachedStats = withContext(Dispatchers.Default) {
+                            runCatching {
+                                com.google.gson.Gson().fromJson(
+                                    cachedJson,
+                                    com.medical.clinic.staff.data.models.ClinicFinancialStats::class.java
+                                )
+                            }.getOrNull()
+                        }
+                        if (cachedStats != null && _binding != null) {
+                            displayFinancialStats(cachedStats)
+                        }
+                    }
                 }
-            } catch (_: Exception) {}
+
+                val res = apiService.getClinicFinancialStats(range)
+                if (res.isSuccessful && res.body()?.success == true) {
+                    val stats = res.body()?.data
+                    if (stats != null) {
+                        if (range == "all") {
+                            val statsJson = withContext(Dispatchers.Default) {
+                                com.google.gson.Gson().toJson(stats)
+                            }
+                            withContext(Dispatchers.IO) {
+                                sessionManager.saveString("cached_sec_financials", statsJson)
+                            }
+                        }
+                        if (_binding != null) displayFinancialStats(stats)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Cached figures remain visible if the network is unavailable.
+            }
         }
     }
 
@@ -301,8 +400,8 @@ class SecretaryDashboardFragment : Fragment() {
             radius = 14f * resources.displayMetrics.density
             cardElevation = 1.5f * resources.displayMetrics.density
             strokeWidth = (1 * resources.displayMetrics.density).toInt()
-            setStrokeColor(android.graphics.Color.parseColor("#E2E8F0"))
-            setCardBackgroundColor(android.graphics.Color.parseColor("#F8FAFC"))
+            setStrokeColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.divider))
+            setCardBackgroundColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.surface_deep))
         }
 
         val content = LinearLayout(context).apply {
@@ -318,7 +417,7 @@ class SecretaryDashboardFragment : Fragment() {
 
         val tvName = TextView(context).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            text = "👨‍⚕️ د. ${doc.doctorName}"
+            text = "د. ${doc.doctorName}"
             textSize = 14.5f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.on_surface_dark))
@@ -377,24 +476,33 @@ class SecretaryDashboardFragment : Fragment() {
     // ═══════════════════════════════════════════
 
     private fun loadPendingDoctors() {
-        viewLifecycleOwner.lifecycleScope.launch {
+        pendingDoctorsLoadJob?.cancel()
+        pendingDoctorsLoadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val res = apiService.getPendingDoctors()
                 if (res.isSuccessful && res.body()?.success == true) {
                     val list = res.body()?.data ?: emptyList()
-                    binding.tvPendingCountBadge.text = "${list.size} طلب"
-                    binding.layoutPendingDoctorsContainer.removeAllViews()
+                    _binding?.let { currentBinding ->
+                        currentBinding.tvPendingCountBadge.text = "${list.size} طلب"
+                        currentBinding.layoutPendingDoctorsContainer.removeAllViews()
 
-                    if (list.isEmpty()) {
-                        binding.tvNoPendingDoctors.visibility = View.VISIBLE
-                    } else {
-                        binding.tvNoPendingDoctors.visibility = View.GONE
-                        for (doc in list) {
-                            binding.layoutPendingDoctorsContainer.addView(createPendingDoctorCard(doc))
+                        if (list.isEmpty()) {
+                            currentBinding.tvNoPendingDoctors.visibility = View.VISIBLE
+                        } else {
+                            currentBinding.tvNoPendingDoctors.visibility = View.GONE
+                            for (doc in list) {
+                                currentBinding.layoutPendingDoctorsContainer.addView(
+                                    createPendingDoctorCard(doc)
+                                )
+                            }
                         }
                     }
                 }
-            } catch (_: Exception) {}
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep the current pending-doctors view if the request fails.
+            }
         }
     }
 
@@ -410,8 +518,8 @@ class SecretaryDashboardFragment : Fragment() {
             radius = 16f * resources.displayMetrics.density
             cardElevation = 2f * resources.displayMetrics.density
             strokeWidth = (1 * resources.displayMetrics.density).toInt()
-            setStrokeColor(android.graphics.Color.parseColor("#E2E8F0"))
-            setCardBackgroundColor(android.graphics.Color.WHITE)
+            setStrokeColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.divider))
+            setCardBackgroundColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.surface_dark_elevated))
         }
 
         val contentLayout = LinearLayout(context).apply {
@@ -424,10 +532,24 @@ class SecretaryDashboardFragment : Fragment() {
             gravity = android.view.Gravity.CENTER_VERTICAL
         }
 
+        val iconSize = (40 * resources.displayMetrics.density).toInt()
         val tvIcon = TextView(context).apply {
-            text = "👨‍⚕️"
-            textSize = 24f
-            setPadding(0, 0, 16, 0)
+            layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
+                marginEnd = (12 * resources.displayMetrics.density).toInt()
+            }
+            text = "د."
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = android.view.Gravity.CENTER
+            setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    com.medical.clinic.staff.R.color.brand_primary
+                )
+            )
+            setBackgroundResource(
+                com.medical.clinic.staff.R.drawable.bg_circle_primary_soft
+            )
         }
         infoRow.addView(tvIcon)
 
@@ -463,7 +585,7 @@ class SecretaryDashboardFragment : Fragment() {
             layoutParams = LinearLayout.LayoutParams(0, (40 * resources.displayMetrics.density).toInt(), 1f).apply {
                 marginEnd = 8
             }
-            text = "قبول وتوثيق ✅"
+            text = "اعتماد الطبيب"
             textSize = 12f
             setBackgroundColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary))
             setOnClickListener {
@@ -480,7 +602,7 @@ class SecretaryDashboardFragment : Fragment() {
             com.google.android.material.R.attr.materialButtonOutlinedStyle
         ).apply {
             layoutParams = LinearLayout.LayoutParams(0, (40 * resources.displayMetrics.density).toInt(), 1f)
-            text = "رفض ❌"
+            text = "رفض الطلب"
             textSize = 12f
             setTextColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_danger))
             strokeColor = android.content.res.ColorStateList.valueOf(
@@ -504,7 +626,7 @@ class SecretaryDashboardFragment : Fragment() {
             try {
                 val res = apiService.approveDoctor(doctorId)
                 if (res.isSuccessful && res.body()?.success == true) {
-                    Toast.makeText(requireContext(), "تم توثيق واعتماد الطبيب $name بنجاح 🎉", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "تم اعتماد الطبيب $name بنجاح", Toast.LENGTH_SHORT).show()
                     loadData()
                 } else {
                     Toast.makeText(requireContext(), res.body()?.message ?: "فشل اعتماد الطبيب", Toast.LENGTH_SHORT).show()
@@ -543,40 +665,79 @@ class SecretaryDashboardFragment : Fragment() {
     // ═══════════════════════════════════════════
 
     private fun loadAppointments() {
-        // ⚡ قراءة الحجوزات من الكاش المحلي أولاً
-        sessionManager.getString("cached_sec_appointments")?.let { cachedJson ->
+        appointmentLoadJob?.cancel()
+        appointmentLoadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val listType = object : com.google.gson.reflect.TypeToken<List<StaffAppointmentItem>>() {}.type
-                val cachedList = com.google.gson.Gson().fromJson<List<StaffAppointmentItem>>(cachedJson, listType)
-                if (!cachedList.isNullOrEmpty()) {
+                // Read cache on IO and parse the potentially large JSON on Default.
+                val cachedJson = withContext(Dispatchers.IO) {
+                    sessionManager.getString("cached_sec_appointments")
+                }
+
+                if (!cachedJson.isNullOrBlank()) {
+                    val cachedList = withContext(Dispatchers.Default) {
+                        runCatching {
+                            val listType = object :
+                                com.google.gson.reflect.TypeToken<List<StaffAppointmentItem>>() {}.type
+                            com.google.gson.Gson().fromJson<List<StaffAppointmentItem>>(
+                                cachedJson,
+                                listType
+                            ) ?: emptyList()
+                        }.getOrDefault(emptyList())
+                    }
                     allAppointments = cachedList
                     applyAppointmentFilter()
                 }
-            } catch (_: Exception) {}
-        }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
                 val res = apiService.getAppointments()
                 if (res.isSuccessful && res.body()?.success == true) {
                     val list = res.body()?.data ?: emptyList()
-                    sessionManager.saveString("cached_sec_appointments", com.google.gson.Gson().toJson(list))
                     allAppointments = list
                     applyAppointmentFilter()
+
+                    // Serialize large appointment lists away from the UI thread.
+                    val cacheJson = withContext(Dispatchers.Default) {
+                        com.google.gson.Gson().toJson(list)
+                    }
+                    withContext(Dispatchers.IO) {
+                        sessionManager.saveString("cached_sec_appointments", cacheJson)
+                    }
                 }
-            } catch (_: Exception) {}
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep cached appointments visible if the network request fails.
+            }
         }
     }
 
     private fun applyAppointmentFilter() {
+        val source = allAppointments
+        val selectedFilter = currentAppointmentFilter
+
+        appointmentFilterJob?.cancel()
+        appointmentFilterJob = viewLifecycleOwner.lifecycleScope.launch {
+            val filtered = withContext(Dispatchers.Default) {
+                buildFilteredAppointments(source, selectedFilter)
+            }
+            if (_binding != null) {
+                displayAppointments(filtered)
+            }
+        }
+    }
+
+    private fun buildFilteredAppointments(
+        source: List<StaffAppointmentItem>,
+        selectedFilter: String
+    ): List<StaffAppointmentItem> {
         val yemenTz = java.util.TimeZone.getTimeZone("GMT+3")
         val nowCal = java.util.Calendar.getInstance(yemenTz)
         val todayStr = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
             timeZone = yemenTz
         }.format(nowCal.time)
-        val currentMinutes = nowCal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + nowCal.get(java.util.Calendar.MINUTE)
+        val currentMinutes = nowCal.get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                nowCal.get(java.util.Calendar.MINUTE)
 
-        val filtered = allAppointments.filter { appt ->
+        return source.filter { appt ->
             val apptDate = appt.periodDate?.take(10) ?: ""
             val endMin = if (!appt.periodEndTime.isNullOrBlank()) {
                 val parts = appt.periodEndTime.split(":")
@@ -591,53 +752,58 @@ class SecretaryDashboardFragment : Fragment() {
             } else {
                 1440
             }
+
             val isPastDateTime = (apptDate.isNotEmpty() && apptDate < todayStr) ||
                     (apptDate == todayStr && endMin <= currentMinutes)
 
-            when (currentAppointmentFilter) {
-                "upcoming" -> {
-                    // قادمة: لم تنتهِ بعد وغير ملغية وليست no_show
-                    appt.status != "cancelled" && appt.status != "no_show" && appt.status != "completed" && !isPastDateTime
-                }
-                "completed" -> {
-                    // منتهية / مكتملة
-                    appt.status == "completed"
-                }
-                "past" -> {
-                    // السابقة: تواريخ أو أوقات سابقة
-                    isPastDateTime || appt.status == "completed"
-                }
-                "no_show" -> {
-                    // لم يحضر
-                    appt.status == "no_show"
-                }
-                "cancelled" -> {
-                    // ملغي
-                    appt.status == "cancelled"
-                }
-                else -> true // الكل
+            when (selectedFilter) {
+                "upcoming" -> appt.status != "cancelled" && appt.status != "no_show" &&
+                        appt.status != "completed" && !isPastDateTime
+                "completed" -> appt.status == "completed"
+                "past" -> isPastDateTime || appt.status == "completed"
+                "no_show" -> appt.status == "no_show"
+                "cancelled" -> appt.status == "cancelled"
+                else -> true
             }
         }.sortedWith(
-            // جدولة حسب التاريخ والوقت تنازلياً أو تصاعدياً
-            compareByDescending<StaffAppointmentItem> { it.periodDate ?: "" }
-                .thenByDescending { it.slotTime ?: it.periodStartTime ?: "" }
+            // Keep the original booking order: oldest created_at first.
+            // When created_at is equal, use ID for stable ordering; missing dates go last.
+            compareBy<StaffAppointmentItem> { it.createdAt.isNullOrBlank() }
+                .thenBy { it.createdAt.orEmpty() }
+                .thenBy { it.id }
         )
-
-        displayAppointments(filtered)
     }
 
     private fun displayAppointments(list: List<StaffAppointmentItem>) {
-        binding.tvAppointmentsCountBadge.text = "${list.size} حجز"
+        filteredAppointments = list
+        visibleAppointmentsCount = minOf(appointmentsPageSize, filteredAppointments.size)
+        binding.tvAppointmentsCountBadge.text = "${filteredAppointments.size} حجز"
         binding.layoutAppointmentsContainer.removeAllViews()
 
-        if (list.isEmpty()) {
+        if (filteredAppointments.isEmpty()) {
             binding.tvNoAppointments.visibility = View.VISIBLE
-        } else {
-            binding.tvNoAppointments.visibility = View.GONE
-            for (appt in list) {
-                binding.layoutAppointmentsContainer.addView(createAppointmentCard(appt))
-            }
+            binding.btnLoadMoreAppointments.visibility = View.GONE
+            return
         }
+
+        binding.tvNoAppointments.visibility = View.GONE
+        renderNextAppointmentsPage()
+    }
+
+    private fun renderNextAppointmentsPage() {
+        val currentBinding = _binding ?: return
+        val container = currentBinding.layoutAppointmentsContainer
+        val endIndex = visibleAppointmentsCount.coerceAtMost(filteredAppointments.size)
+
+        // Only inflate the next batch, not the complete appointment history.
+        for (index in container.childCount until endIndex) {
+            container.addView(createAppointmentCard(filteredAppointments[index]))
+        }
+
+        val remaining = filteredAppointments.size - endIndex
+        currentBinding.btnLoadMoreAppointments.visibility =
+            if (remaining > 0) View.VISIBLE else View.GONE
+        currentBinding.btnLoadMoreAppointments.text = "عرض المزيد ($remaining)"
     }
 
     private fun createAppointmentCard(appt: StaffAppointmentItem): View {
@@ -652,8 +818,8 @@ class SecretaryDashboardFragment : Fragment() {
             radius = 16f * resources.displayMetrics.density
             cardElevation = 2f * resources.displayMetrics.density
             strokeWidth = (1 * resources.displayMetrics.density).toInt()
-            setStrokeColor(android.graphics.Color.parseColor("#E2E8F0"))
-            setCardBackgroundColor(android.graphics.Color.WHITE)
+            setStrokeColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.divider))
+            setCardBackgroundColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.surface_dark_elevated))
         }
 
         val contentLayout = LinearLayout(context).apply {
@@ -669,7 +835,7 @@ class SecretaryDashboardFragment : Fragment() {
 
         val tvPatName = TextView(context).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            text = "👤 ${appt.patientName ?: "مريض (بدون اسم)"}"
+            text = appt.patientName?.takeIf { it.isNotBlank() } ?: "اسم المريض غير متوفر"
             textSize = 15f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.on_surface_dark))
@@ -678,11 +844,11 @@ class SecretaryDashboardFragment : Fragment() {
 
         val tvStatus = TextView(context).apply {
             val (statusText, bgRes, colorRes) = when (appt.status) {
-                "confirmed" -> Triple("مؤكد ✅", com.medical.clinic.staff.R.drawable.bg_status_accepted, com.medical.clinic.staff.R.color.brand_primary)
-                "completed" -> Triple("مكتمل / منتهي 🟢", com.medical.clinic.staff.R.drawable.bg_status_accepted, com.medical.clinic.staff.R.color.brand_primary)
-                "cancelled" -> Triple("ملغي ❌", com.medical.clinic.staff.R.drawable.bg_status_cancelled, com.medical.clinic.staff.R.color.brand_danger)
-                "no_show" -> Triple("لم يحضر 🚫", com.medical.clinic.staff.R.drawable.bg_status_cancelled, com.medical.clinic.staff.R.color.brand_danger)
-                else -> Triple("قيد الانتظار ⏳", com.medical.clinic.staff.R.drawable.bg_status_pending, com.medical.clinic.staff.R.color.status_waiting)
+                "confirmed" -> Triple("مؤكد", com.medical.clinic.staff.R.drawable.bg_status_accepted, com.medical.clinic.staff.R.color.brand_primary)
+                "completed" -> Triple("مكتمل", com.medical.clinic.staff.R.drawable.bg_status_accepted, com.medical.clinic.staff.R.color.brand_primary)
+                "cancelled" -> Triple("ملغي", com.medical.clinic.staff.R.drawable.bg_status_cancelled, com.medical.clinic.staff.R.color.brand_danger)
+                "no_show" -> Triple("لم يحضر", com.medical.clinic.staff.R.drawable.bg_status_cancelled, com.medical.clinic.staff.R.color.brand_danger)
+                else -> Triple("قيد الانتظار", com.medical.clinic.staff.R.drawable.bg_status_pending, com.medical.clinic.staff.R.color.status_waiting)
             }
             text = statusText
             textSize = 11f
@@ -705,15 +871,18 @@ class SecretaryDashboardFragment : Fragment() {
         val queueDisplay = if (appt.queueNumber != null && appt.queueNumber > 0) "• دور: #${appt.queueNumber}" else ""
 
         val tvSub = TextView(context).apply {
-            text = "مع د. $doctorDisplay | 📅 $dateDisplay $timeDisplay $queueDisplay"
+            text = "الطبيب: د. $doctorDisplay  •  $dateDisplay  •  $timeDisplay  $queueDisplay"
             textSize = 12f
             setTextColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.on_surface_dark_secondary))
             setPadding(0, 6, 0, 0)
         }
         contentLayout.addView(tvSub)
 
-        // If status is pending, show Confirm Appointment button
+        // If status is pending, show a confirmation button.
+        // Disable it when a request for this appointment is already in progress.
         if (appt.status == "pending") {
+            val isConfirming = appt.id in confirmingAppointmentIds
+
             val btnConfirm = com.google.android.material.button.MaterialButton(context).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -721,15 +890,23 @@ class SecretaryDashboardFragment : Fragment() {
                 ).apply {
                     topMargin = 14
                 }
-                text = "تأكيد الحجز للمريض ✅"
+                text = if (isConfirming) "جارٍ تأكيد الحجز..." else "تأكيد الحجز"
                 textSize = 12f
-                setBackgroundColor(ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary))
-                setOnClickListener {
-                    ProfileGuard.checkOrPrompt(context, sessionManager) {
-                        performConfirmAppointment(appt.id)
-                    }
+                isEnabled = !isConfirming
+                setBackgroundColor(
+                    ContextCompat.getColor(
+                        context,
+                        com.medical.clinic.staff.R.color.brand_primary
+                    )
+                )
+            }
+
+            btnConfirm.setOnClickListener {
+                ProfileGuard.checkOrPrompt(context, sessionManager) {
+                    performConfirmAppointment(appt.id, btnConfirm)
                 }
             }
+
             contentLayout.addView(btnConfirm)
         }
 
@@ -737,23 +914,102 @@ class SecretaryDashboardFragment : Fragment() {
         return card
     }
 
-    private fun performConfirmAppointment(appointmentId: Int) {
+    private fun performConfirmAppointment(
+        appointmentId: Int,
+        confirmButton: com.google.android.material.button.MaterialButton
+    ) {
+        // Prevent duplicate requests for the same appointment.
+        if (!confirmingAppointmentIds.add(appointmentId)) {
+            return
+        }
+
+        confirmButton.isEnabled = false
+        confirmButton.text = "جارٍ تأكيد الحجز..."
+
         viewLifecycleOwner.lifecycleScope.launch {
+            var confirmationSucceeded = false
+
             try {
                 val res = apiService.confirmAppointment(appointmentId)
+
                 if (res.isSuccessful && res.body()?.success == true) {
-                    Toast.makeText(requireContext(), "تم تأكيد واعتماد الحجز وإشعار المريض بنجاح ✅", Toast.LENGTH_SHORT).show()
+                    confirmationSucceeded = true
+
+                    // Update the local list immediately so the UI reflects
+                    // the successful operation without waiting for the next API fetch.
+                    allAppointments = withContext(Dispatchers.Default) {
+                        allAppointments.map { appointment ->
+                            if (appointment.id == appointmentId) {
+                                appointment.copy(status = "confirmed")
+                            } else {
+                                appointment
+                            }
+                        }
+                    }
+
+                    val updatedCacheJson = withContext(Dispatchers.Default) {
+                        com.google.gson.Gson().toJson(allAppointments)
+                    }
+                    withContext(Dispatchers.IO) {
+                        sessionManager.saveString(
+                            "cached_sec_appointments",
+                            updatedCacheJson
+                        )
+                    }
+
+                    applyAppointmentFilter()
+
+                    context?.let { ctx ->
+                        Toast.makeText(
+                            ctx,
+                            "تم تأكيد الحجز وإشعار المريض بنجاح",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+
+                    // Re-fetch from the server to keep the local cache in sync.
                     loadAppointments()
                 } else {
-                    Toast.makeText(requireContext(), res.body()?.message ?: "فشل تأكيد الحجز", Toast.LENGTH_SHORT).show()
+                    val message = res.body()?.message ?: "فشل تأكيد الحجز"
+
+                    context?.let { ctx ->
+                        Toast.makeText(
+                            ctx,
+                            message,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
+            } catch (e: CancellationException) {
+                // Preserve coroutine cancellation when the screen is destroyed.
+                throw e
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), "خطأ: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                context?.let { ctx ->
+                    Toast.makeText(
+                        ctx,
+                        "تعذر تأكيد الحجز: ${e.localizedMessage ?: "خطأ غير معروف"}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } finally {
+                confirmingAppointmentIds.remove(appointmentId)
+
+                // On failure, restore the button so the user can retry.
+                // On success the appointment card has already been refreshed.
+                if (!confirmationSucceeded && _binding != null) {
+                    confirmButton.isEnabled = true
+                    confirmButton.text = "تأكيد الحجز"
+                }
             }
         }
     }
 
     override fun onDestroyView() {
+        dashboardLoadJob?.cancel()
+        pendingDoctorsLoadJob?.cancel()
+        financialStatsLoadJob?.cancel()
+        appointmentLoadJob?.cancel()
+        appointmentFilterJob?.cancel()
         super.onDestroyView()
         _binding = null
     }
