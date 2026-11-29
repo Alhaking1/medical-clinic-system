@@ -79,7 +79,7 @@
                 android:text="@string/dialog_doctor_profile_text_3"
                 android:fontFamily="@font/font_cairo"
                 android:textColor="@color/brand_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -90,7 +90,7 @@
                 android:text="@string/dialog_doctor_profile_text_4"
                 android:fontFamily="@font/font_cairo"
                 android:textColor="@color/on_surface_dark_tertiary"
-                android:textSize="11.5sp" />
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -125,7 +125,7 @@
                     android:text="@string/dialog_doctor_profile_text_5"
                     android:fontFamily="@font/font_cairo"
                     android:textColor="@color/on_surface_dark_tertiary"
-                    android:textSize="10.5sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvSheetDocExp"
@@ -162,7 +162,7 @@
                     android:text="@string/dialog_doctor_profile_text_7"
                     android:fontFamily="@font/font_cairo"
                     android:textColor="@color/on_surface_dark_tertiary"
-                    android:textSize="10.5sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvSheetDocRating"
@@ -199,7 +199,7 @@
                     android:text="@string/dialog_doctor_profile_text_9"
                     android:fontFamily="@font/font_cairo"
                     android:textColor="@color/on_surface_dark_tertiary"
-                    android:textSize="10.5sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvSheetDocFee"
@@ -259,7 +259,7 @@
                 android:text="@string/dialog_doctor_profile_text_13"
                 android:fontFamily="@font/font_cairo"
                 android:textColor="@color/brand_primary"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

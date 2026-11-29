@@ -197,7 +197,7 @@
         android:layout_height="wrap_content"
         android:text="@string/activity_role_selection_text_10"
         android:textColor="#94A3B8"
-        android:textSize="11.5sp"
+        android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

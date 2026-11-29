@@ -166,7 +166,7 @@ fun AuraLoginScreen(
                 color = SereneEmerald,
                 fontFamily = Cairo,
                 fontWeight = FontWeight.Bold,
-                fontSize = 10.5.sp,
+                fontSize = 12.sp,
                 letterSpacing = 2.4.sp,
                 textAlign = TextAlign.Center
             )
@@ -213,7 +213,7 @@ fun AuraLoginScreen(
                                 "بوابة المراجعين الآمنة",
                                 color = palette.teal,
                                 fontFamily = Cairo,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(Modifier.weight(1f))
@@ -376,7 +376,7 @@ fun AuraLoginScreen(
                     "أو المتابعة السريعة",
                     color = palette.textMuted,
                     fontFamily = Cairo,
-                    fontSize = 10.5.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
                 Box(
@@ -443,7 +443,7 @@ fun AuraLoginScreen(
                     "بياناتك الطبية مشفرة ومحمية وفق معايير الخصوصية الصحية AES-256",
                     color = palette.textMuted,
                     fontFamily = Cairo,
-                    fontSize = 9.5.sp
+                    fontSize = 12.sp
                 )
             }
         }

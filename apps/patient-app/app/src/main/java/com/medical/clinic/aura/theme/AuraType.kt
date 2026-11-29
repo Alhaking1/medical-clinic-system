@@ -120,7 +120,7 @@ val AuraTypography = Typography(
     labelSmall = TextStyle(
         fontFamily = Cairo,
         fontWeight = FontWeight.Medium,
-        fontSize = 10.5.sp,
+        fontSize = 12.sp,
         lineHeight = 15.sp
     )
 )

@@ -85,7 +85,7 @@
                 android:paddingVertical="4dp"
                 android:text="@string/item_delegation_text_4"
                 android:textColor="@color/status_waiting"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -241,7 +241,7 @@
             android:layout_marginTop="8dp"
             android:text="@string/item_delegation_text_14"
             android:textColor="@color/on_surface_dark_tertiary"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
     </LinearLayout>
 </androidx.cardview.widget.CardView>

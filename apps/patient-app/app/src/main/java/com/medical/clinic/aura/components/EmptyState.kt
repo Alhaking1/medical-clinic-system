@@ -138,7 +138,7 @@ fun AuraEmptyState(
             message,
             color = palette.textSecondary,
             fontFamily = Cairo,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             textAlign = TextAlign.Center,
             lineHeight = 19.sp,
             modifier = Modifier.fillMaxWidth(0.86f)

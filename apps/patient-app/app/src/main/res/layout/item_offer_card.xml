@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/item_offer_card_text_2"
                 android:textColor="@color/on_surface_dark_tertiary"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- عنوان العرض والوصف -->

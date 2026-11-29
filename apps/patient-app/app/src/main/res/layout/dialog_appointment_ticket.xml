@@ -178,7 +178,7 @@
                     android:paddingBottom="2dp"
                     android:text="@string/dialog_appointment_ticket_text_11"
                     android:textColor="@color/banner_warning_text"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
             </LinearLayout>

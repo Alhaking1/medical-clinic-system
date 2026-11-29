@@ -217,7 +217,7 @@
             android:layout_marginTop="20dp"
             android:text="طبيبك • منصة الرعاية الطبية في اليمن v1.0.0"
             android:textColor="@color/on_surface_dark_disabled"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

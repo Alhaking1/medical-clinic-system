@@ -154,7 +154,6 @@ fun AuraHomeScreen(
     onOpenOffers: () -> Unit,
     onSearchDoctors: (String) -> Unit = {}
 ) {
-    val palette = LocalAuraPalette.current
     val haptics = rememberAuraHaptics()
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
@@ -169,14 +168,8 @@ fun AuraHomeScreen(
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val morning = hour in 5..11
     val greeting = if (morning) "صباح الخير" else "مساء الخير"
-    val emoji = when {
-        morning -> "☀️"
-        hour in 12..17 -> "🌤️"
-        else -> "🌙"
-    }
     val shortName = userName?.trim()?.split(" ")?.firstOrNull()?.takeIf { it.isNotBlank() } ?: "أحمد"
 
-    val specialties = listOf("الكل", "القلب", "الجلدية", "الأطفال", "العظام", "الباطنية")
     val filteredDoctors = AuraDemoData.doctors.filter { doctor ->
         val matchesQuery = query.isBlank() ||
             doctor.name.contains(query, true) ||
@@ -345,7 +338,7 @@ fun AuraHomeScreen(
                     confetti++
                     haptics.success()
                     scope.launch {
-                        snackbarHostState.showSnackbar("تم التحقق من موقعك — نراك قريباً في العيادة 🚗")
+                        snackbarHostState.showSnackbar("تم التحقق من موقعك — نراك قريباً في العيادة")
                     }
                 }
             )
@@ -370,7 +363,7 @@ private fun HomeHeader(
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                text = "أهلاً بك، $name",
+                text = "$greeting، $name",
                 color = palette.textPrimary,
                 fontFamily = Cairo,
                 fontWeight = FontWeight.Bold,
@@ -465,7 +458,7 @@ private fun HeroAppointmentWidget(
 
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "موعد قادم مؤكد 🗓️",
+                        text = "موعد قادم مؤكد",
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
@@ -518,17 +511,6 @@ private fun HeroAppointmentWidget(
             }
         }
     }
-}
-
-// Compatibility wrapper
-@Composable
-private fun SmartAppointmentCard(
-    appointment: AuraAppointment,
-    modifier: Modifier = Modifier,
-    onRoute: () -> Unit = {},
-    onOpen: () -> Unit = {}
-) {
-    HeroAppointmentWidget(appointment = appointment, modifier = modifier, onOpen = onOpen)
 }
 
 @Composable
@@ -789,7 +771,7 @@ private fun HolographicOffers(
                             offer.eyebrow,
                             color = Color.White.copy(alpha = 0.8f),
                             fontFamily = Cairo,
-                            fontSize = 8.5.sp,
+                            fontSize = 12.sp,
                             letterSpacing = 2.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -799,7 +781,7 @@ private fun HolographicOffers(
                                 offer.badge,
                                 color = Color.White,
                                 fontFamily = Cairo,
-                                fontSize = 9.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -825,7 +807,7 @@ private fun HolographicOffers(
                                 offer.glyphTag,
                                 color = Color.White.copy(alpha = 0.66f),
                                 fontFamily = Cairo,
-                                fontSize = 9.sp
+                                fontSize = 12.sp
                             )
                             Spacer(Modifier.width(8.dp))
                             Box(
@@ -839,7 +821,7 @@ private fun HolographicOffers(
                                         "اكتشف",
                                         color = Color.White,
                                         fontFamily = Cairo,
-                                        fontSize = 9.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Spacer(Modifier.width(3.dp))
@@ -1113,7 +1095,7 @@ private fun StatCell(
             label,
             color = LocalAuraPalette.current.textSecondary,
             fontFamily = Cairo,
-            fontSize = 8.5.sp
+            fontSize = 12.sp
         )
     }
 }
@@ -1155,7 +1137,7 @@ private fun AuraInsightCard(
                     "اسأل عن أعراضك، أدويتك، أو حضّر أسئلتك للطبيب.",
                     color = palette.textSecondary,
                     fontFamily = Cairo,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
             }
             AuraIcon(AuraGlyph.ChevronEnd, null, size = 18.dp, tint = palette.teal)
@@ -1220,7 +1202,7 @@ private fun ChatBubble(unread: Int, onClick: () -> Unit) {
                     "${unread}",
                     color = Color.White,
                     fontFamily = Cairo,
-                    fontSize = 8.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -1330,7 +1312,7 @@ private fun GpsVerificationDialog(
                         "AURA GPS · دقة عالية",
                         color = palette.teal,
                         fontFamily = Cairo,
-                        fontSize = 9.sp,
+                        fontSize = 12.sp,
                         letterSpacing = 1.sp
                     )
                 }
@@ -1386,7 +1368,7 @@ private fun GpsVerificationDialog(
                     "أنت على بعد ١.٢ كم من العيادة",
                     color = palette.textSecondary,
                     fontFamily = Cairo,
-                    fontSize = 9.5.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)
                 )
             }

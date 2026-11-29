@@ -125,7 +125,7 @@ fun AuraAppointmentsScreen(
                             "كل موعد خطوة نحو نسخة أكثر صحة منك.",
                             color = palette.textSecondary,
                             fontFamily = Cairo,
-                            fontSize = 11.5.sp
+                            fontSize = 12.sp
                         )
                         Spacer(Modifier.height(18.dp))
                         TabSwitcher(
@@ -170,7 +170,7 @@ fun AuraAppointmentsScreen(
                                 attended = attended + appointment.id
                                 haptics.success()
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("تم تسجيل حضورك — مكانك في الطابور محفوظ ✨")
+                                    snackbarHostState.showSnackbar("تم تسجيل حضورك — مكانك في الطابور محفوظ")
                                 }
                             },
                             onTicket = { ticket = appointment },
@@ -482,7 +482,7 @@ private fun AppointmentTicketDialog(appointment: AuraAppointment, onDismiss: () 
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 GlassPill(color = palette.teal) {
-                    Text("AURA PASS", color = palette.teal, fontFamily = Cairo, fontSize = 8.5.sp, letterSpacing = 1.5.sp)
+                    Text("AURA PASS", color = palette.teal, fontFamily = Cairo, fontSize = 12.sp, letterSpacing = 1.5.sp)
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(
@@ -530,7 +530,7 @@ private fun AppointmentTicketDialog(appointment: AuraAppointment, onDismiss: () 
 private fun TicketMeta(label: String, value: String) {
     val palette = LocalAuraPalette.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = palette.textMuted, fontFamily = Cairo, fontSize = 8.5.sp)
+        Text(label, color = palette.textMuted, fontFamily = Cairo, fontSize = 12.sp)
         Text(value, color = palette.textPrimary, fontFamily = Cairo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -628,7 +628,7 @@ fun AuraRecordsScreen(
                         "تاريخك الصحي، مشفّراً ومرتباً في مكان واحد.",
                         color = palette.textSecondary,
                         fontFamily = Cairo,
-                        fontSize = 11.5.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -700,7 +700,7 @@ fun AuraRecordsScreen(
                                 )
                             }
                             GlassPill(color = record.color) {
-                                Text(record.type, color = record.color, fontFamily = Cairo, fontSize = 8.5.sp)
+                                Text(record.type, color = record.color, fontFamily = Cairo, fontSize = 12.sp)
                             }
                         }
                     }
@@ -758,7 +758,7 @@ private fun VitalsCard(modifier: Modifier = Modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LiveDot(palette.success, Modifier.size(5.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("حي", color = palette.success, fontFamily = Cairo, fontSize = 8.5.sp)
+                    Text("حي", color = palette.success, fontFamily = Cairo, fontSize = 12.sp)
                 }
             }
         }
@@ -805,7 +805,7 @@ private fun VitalRing(value: String, label: String, fraction: Float, color: Colo
             )
         }
         Spacer(Modifier.height(5.dp))
-        Text(label, color = palette.textMuted, fontFamily = Cairo, fontSize = 8.5.sp)
+        Text(label, color = palette.textMuted, fontFamily = Cairo, fontSize = 12.sp)
     }
 }
 
@@ -1032,7 +1032,7 @@ fun AuraProfileScreen(
                         "AURA v2.0 · طبيبك",
                         color = palette.textMuted,
                         fontFamily = Cairo,
-                        fontSize = 8.5.sp
+                        fontSize = 12.sp
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
@@ -1130,7 +1130,7 @@ private fun ProfileRow(
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = palette.textPrimary, fontFamily = Cairo, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = palette.textPrimary, fontFamily = Cairo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Text(subtitle, color = palette.textMuted, fontFamily = Cairo, fontSize = 12.sp)
         }
         AuraIcon(AuraGlyph.ChevronEnd, null, size = 14.dp, tint = palette.textMuted)
@@ -1206,7 +1206,7 @@ private fun DigitalHealthCard(name: String, phone: String?, modifier: Modifier =
                             "HEALTH ID CARD",
                             color = Color.White.copy(alpha = 0.75f),
                             fontFamily = Cairo,
-                            fontSize = 8.5.sp,
+                            fontSize = 12.sp,
                             letterSpacing = 1.sp
                         )
                     }

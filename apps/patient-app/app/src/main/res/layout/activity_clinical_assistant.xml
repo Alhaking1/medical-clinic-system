@@ -61,7 +61,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/activity_clinical_assistant_text_2"
                 android:textColor="#CCFBF1"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -125,7 +125,7 @@
                 android:background="@drawable/bg_pill_status_upcoming"
                 android:backgroundTint="#FEE2E2"
                 android:textColor="#B91C1C"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:singleLine="true"
                 android:lines="1"
@@ -141,7 +141,7 @@
                 android:background="@drawable/bg_pill_status_upcoming"
                 android:backgroundTint="#EFF6FF"
                 android:textColor="#1D4ED8"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:singleLine="true"
                 android:lines="1"
@@ -157,7 +157,7 @@
                 android:background="@drawable/bg_pill_status_upcoming"
                 android:backgroundTint="#F0FDF4"
                 android:textColor="#15803D"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:singleLine="true"
                 android:lines="1"
@@ -173,7 +173,7 @@
                 android:background="@drawable/bg_pill_status_upcoming"
                 android:backgroundTint="#F3E8FF"
                 android:textColor="#7E22CE"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:singleLine="true"
                 android:lines="1"

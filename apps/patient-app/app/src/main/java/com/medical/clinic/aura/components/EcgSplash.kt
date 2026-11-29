@@ -177,7 +177,7 @@ fun EcgSplashScreen(
                     color = SereneEmerald,
                     fontFamily = Cairo,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     letterSpacing = 3.sp,
                     textAlign = TextAlign.Center
                 )
@@ -228,7 +228,7 @@ fun EcgSplashScreen(
                 text = "جارٍ تهيئة الجلسة الطبية الآمنة…",
                 color = palette.textMuted,
                 fontFamily = Cairo,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 textAlign = TextAlign.Center
             )
         }
@@ -251,7 +251,7 @@ fun EcgSplashScreen(
                 text = "نظام طبي مشفّر ومعتمد · AES-256",
                 color = palette.textMuted,
                 fontFamily = Cairo,
-                fontSize = 10.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -269,7 +269,6 @@ fun TabeebakLogoMark(
     size: Int = 96,
     modifier: Modifier = Modifier
 ) {
-    val palette = LocalAuraPalette.current
     val transition = rememberInfiniteTransition(label = "crest-loop")
 
     val breathe by transition.animateFloat(

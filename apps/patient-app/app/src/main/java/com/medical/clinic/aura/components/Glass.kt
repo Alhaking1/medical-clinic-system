@@ -327,7 +327,7 @@ fun AuraTextField(
                         text = if (revealed) "إخفاء" else "إظهار",
                         color = if (focused) SereneEmerald else palette.textMuted,
                         fontFamily = Cairo,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier
                             .clickable { revealed = !revealed }
                             .padding(4.dp)
@@ -360,7 +360,7 @@ fun AuraTextField(
                 error,
                 color = palette.danger,
                 fontFamily = Cairo,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 6.dp)
             )
         }
@@ -411,7 +411,7 @@ fun GlassIconButton(
                 Text(
                     badge,
                     color = Color.White,
-                    fontSize = 8.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = Cairo
                 )

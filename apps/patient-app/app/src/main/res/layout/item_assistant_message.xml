@@ -39,7 +39,7 @@
                 android:layout_gravity="start"
                 android:layout_marginTop="4dp"
                 android:textColor="#CCFBF1"
-                android:textSize="10.5sp" />
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -78,7 +78,7 @@
                 android:background="@drawable/bg_pill_status_upcoming"
                 android:backgroundTint="#CCFBF1"
                 android:textColor="#00695C"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
@@ -118,7 +118,7 @@
                 android:layout_gravity="end"
                 android:layout_marginTop="6dp"
                 android:textColor="#94A3B8"
-                android:textSize="10sp" />
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

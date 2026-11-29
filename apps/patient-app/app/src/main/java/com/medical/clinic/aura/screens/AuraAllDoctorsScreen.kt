@@ -81,7 +81,7 @@ fun AuraAllDoctorsScreen(
                                     "${AuraDemoData.doctors.size} طبيب متاح",
                                     color = palette.teal,
                                     fontFamily = Cairo,
-                                    fontSize = 8.5.sp
+                                    fontSize = 12.sp
                                 )
                             }
                         }
@@ -144,7 +144,7 @@ fun AuraAllDoctorsScreen(
                                 "${doctor.specialty} · ${doctor.clinic}",
                                 color = palette.textSecondary,
                                 fontFamily = Cairo,
-                                fontSize = 9.5.sp,
+                                fontSize = 12.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -156,7 +156,7 @@ fun AuraAllDoctorsScreen(
                                     "${doctor.rating} · ${doctor.reviews} مراجعة",
                                     color = palette.textSecondary,
                                     fontFamily = Cairo,
-                                    fontSize = 8.5.sp
+                                    fontSize = 12.sp
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 AuraIcon(AuraGlyph.Clock, null, size = 10.dp, tint = palette.violet)
@@ -165,7 +165,7 @@ fun AuraAllDoctorsScreen(
                                     doctor.nextSlot,
                                     color = palette.textSecondary,
                                     fontFamily = Cairo,
-                                    fontSize = 8.5.sp
+                                    fontSize = 12.sp
                                 )
                             }
                         }
@@ -177,7 +177,7 @@ fun AuraAllDoctorsScreen(
                                 fontWeight = FontWeight.Black,
                                 fontSize = 15.sp
                             )
-                            Text("ر.ي", color = palette.textMuted, fontFamily = Cairo, fontSize = 8.sp)
+                            Text("ر.ي", color = palette.textMuted, fontFamily = Cairo, fontSize = 12.sp)
                             Spacer(Modifier.height(6.dp))
                             Box(
                                 Modifier
@@ -212,7 +212,7 @@ fun AuraAllDoctorsScreen(
                             "لا تجد تخصصك؟ اسأل مساعد AURA وسنقترح الأقرب لك.",
                             color = palette.textSecondary,
                             fontFamily = Cairo,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                 }

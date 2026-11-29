@@ -15,9 +15,9 @@ object ThemeManager {
     private const val KEY_THEME_MODE = "theme_mode"
 
     enum class ThemeMode(val value: String, val titleAr: String) {
-        LIGHT("light", "الوضع الفاتح ☀️"),
-        DARK("dark", "الوضع الليلي 🌙"),
-        SYSTEM("system", "تلقائي (حسب النظام) ⚙️")
+        LIGHT("light", "الوضع الفاتح"),
+        DARK("dark", "الوضع الليلي"),
+        SYSTEM("system", "تلقائي (حسب النظام)")
     }
 
     fun getThemeMode(context: Context): ThemeMode {

@@ -39,7 +39,7 @@
             android:layout_gravity="start"
             android:layout_marginTop="4dp"
             android:textColor="#D1FAE5"
-            android:textSize="10sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <!-- الفقاعة المستقبلة (الطبيب أو السكرتيرة) - إلى اليسار -->
@@ -81,7 +81,7 @@
             android:layout_gravity="end"
             android:layout_marginTop="4dp"
             android:textColor="@color/on_surface_dark_tertiary"
-            android:textSize="10sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
 </LinearLayout>

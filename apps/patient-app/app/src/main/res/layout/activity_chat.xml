@@ -107,7 +107,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/banner_warning_text"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:lineSpacingExtra="2dp"
             android:text="@string/activity_chat_text_3" />
     </LinearLayout>
@@ -139,7 +139,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="#047857"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:text="@string/activity_chat_text_5" />
     </LinearLayout>
 
@@ -170,7 +170,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="#991B1B"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             tools:text="الرسالة تحتوي على رقم أو كلمة محظورة" />
     </LinearLayout>

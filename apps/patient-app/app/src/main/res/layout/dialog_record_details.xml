@@ -75,7 +75,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/dialog_record_details_text_3"
                     android:textColor="#047857"
-                    android:textSize="11.5sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:background="#D1FAE5"
                     android:paddingHorizontal="8dp"

@@ -128,7 +128,7 @@ fun FloatingCapsuleNav(
                             text = tab.label,
                             fontFamily = Cairo,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = SereneEmerald,
                             modifier = Modifier.graphicsLayer {
                                 alpha = animProgress

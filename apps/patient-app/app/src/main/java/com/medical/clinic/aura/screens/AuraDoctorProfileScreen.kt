@@ -217,7 +217,7 @@ fun AuraDoctorProfileScreen(
                             doctor.bio,
                             color = palette.textSecondary,
                             fontFamily = Cairo,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             lineHeight = 21.sp
                         )
                         Spacer(Modifier.height(14.dp))
@@ -441,7 +441,7 @@ private fun ClinicRow(glyph: AuraGlyph, title: String, subtitle: String, color: 
         }
         Spacer(Modifier.width(10.dp))
         Column {
-            Text(title, color = palette.textPrimary, fontFamily = Cairo, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp)
+            Text(title, color = palette.textPrimary, fontFamily = Cairo, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Text(subtitle, color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp)
         }
     }

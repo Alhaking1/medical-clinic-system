@@ -460,7 +460,7 @@ fun AuraSnackbarHost(
                 "تم",
                 color = palette.teal,
                 fontFamily = Cairo,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 modifier = Modifier
                     .clip(CircleShape)
                     .clickable {
@@ -492,7 +492,7 @@ fun StatusPill(
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Box(Modifier.size(5.dp).clip(CircleShape).background(color))
-        Text(text, color = color, fontFamily = Cairo, fontSize = 9.5.sp)
+        Text(text, color = color, fontFamily = Cairo, fontSize = 12.sp)
     }
 }
 

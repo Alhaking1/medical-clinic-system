@@ -260,7 +260,7 @@
                         android:text="@string/fragment_patient_profile_text_8"
                         android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="10.5sp"
+                        android:textSize="12sp"
                         android:maxLines="1"
                         android:ellipsize="end" />
 
@@ -304,7 +304,7 @@
                         android:text="@string/fragment_patient_profile_text_10"
                         android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="10.5sp"
+                        android:textSize="12sp"
                         android:maxLines="1"
                         android:ellipsize="end" />
 
@@ -348,7 +348,7 @@
                         android:text="@string/fragment_patient_profile_text_12"
                         android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="10.5sp"
+                        android:textSize="12sp"
                         android:maxLines="1"
                         android:ellipsize="end" />
 
@@ -654,7 +654,7 @@
                         android:text="@string/fragment_patient_profile_text_21"
                         android:fontFamily="@font/font_cairo"
                         android:textColor="@color/brand_primary"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -698,7 +698,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/fragment_patient_profile_text_23"
                 android:textColor="@color/on_surface_dark_tertiary"
-                android:textSize="10.5sp"
+                android:textSize="12sp"
                 android:layout_marginEnd="6dp" />
 
             <TextView

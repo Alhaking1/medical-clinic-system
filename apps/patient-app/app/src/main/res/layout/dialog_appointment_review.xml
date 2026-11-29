@@ -89,7 +89,7 @@
                 android:layout_weight="1"
                 android:text="@string/dialog_appointment_review_text_5"
                 android:textColor="#047857"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
