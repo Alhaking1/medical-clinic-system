@@ -41,8 +41,10 @@
                     android:id="@+id/tvDoctorEmoji"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:background="@drawable/bg_avatar_doctor"
                     android:gravity="center"
                     android:text="@string/item_doctor_card_text_1"
+                    android:textColor="#FFFFFF"
                     android:textSize="26sp" />
 
                 <com.google.android.material.imageview.ShapeableImageView
@@ -60,15 +62,14 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|center_horizontal"
                 android:layout_marginTop="-10dp"
-                android:background="@drawable/bg_pill_status_confirmed"
-                android:backgroundTint="@color/gold_star_soft"
+                android:background="@drawable/bg_rating_gold"
                 android:ellipsize="end"
                 android:fontFamily="@font/font_cairo"
                 android:maxLines="1"
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
                 android:text="@string/item_doctor_card_text_3"
-                android:textColor="@color/gold_star"
+                android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -196,7 +197,8 @@
             android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold"
-            app:backgroundTint="@color/brand_primary"
+            android:background="@drawable/bg_button_doctor"
+            app:backgroundTint="@null"
             app:cornerRadius="16dp"
             app:elevation="4dp" />
     </LinearLayout>
