@@ -34,6 +34,8 @@
                 android:paddingEnd="14dp"
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
+                android:maxLines="1"
+                android:singleLine="true"
                 android:text="@string/item_offer_card_text_1"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"

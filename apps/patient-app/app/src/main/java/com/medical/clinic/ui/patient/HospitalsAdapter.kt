@@ -80,7 +80,7 @@ class HospitalsAdapter(
             tvCount.text = "عرض الأطباء ‹"
 
             val isOpen = hospital.isOpen ?: true
-            tvStatusBadge?.text = if (isOpen) "🟢 مفتوح" else "🔴 مغلق"
+            tvStatusBadge?.text = hospital.statusLabel ?: if (isOpen) "🟢 مفتوح" else "🔴 مغلق"
             tvStatusBadge?.setTextColor(
                 ContextCompat.getColor(itemView.context, if (isOpen) R.color.brand_primary else R.color.brand_danger)
             )

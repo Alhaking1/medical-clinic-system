@@ -184,6 +184,7 @@
                             android:layout_height="52dp"
                             android:fontFamily="@font/font_cairo"
                             android:inputType="textPassword"
+                            android:paddingStart="48dp"
                             android:maxLines="1"
                             android:maxLength="32"
                             android:textColor="@color/on_surface_dark"

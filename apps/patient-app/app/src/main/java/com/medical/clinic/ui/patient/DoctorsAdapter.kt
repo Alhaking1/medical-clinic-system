@@ -62,7 +62,10 @@ class DoctorsAdapter(
         private val ivDoctorAvatar: android.widget.ImageView = itemView.findViewById(R.id.ivDoctorAvatar)
 
         fun bind(doc: DoctorItem) {
-            tvName.text = doc.displayName
+            val cleanName = doc.fullName.trim().removePrefix("د.").trim()
+            val nameParts = cleanName.split("\\s+".toRegex()).filter { it.isNotBlank() }
+            val shortName = if (nameParts.size >= 2) "${nameParts.first()} ${nameParts.last()}" else cleanName
+            tvName.text = "د. $shortName"
             tvSpecialty.text = doc.specialty
             tvClinic.text = doc.clinicName ?: "عيادة تخصصية"
 
@@ -70,12 +73,12 @@ class DoctorsAdapter(
             if (!avatarUrl.isNullOrBlank()) {
                 val fullUrl = if (avatarUrl.startsWith("http")) avatarUrl
                 else "${com.medical.clinic.utils.Constants.BASE_URL_LOCAL.removeSuffix("api/v1/")}${avatarUrl.removePrefix("/")}"
+                ivDoctorAvatar.visibility = View.VISIBLE
+                tvDoctorEmoji.visibility = View.GONE
                 com.bumptech.glide.Glide.with(itemView.context)
                     .load(fullUrl)
                     .circleCrop()
                     .into(ivDoctorAvatar)
-                ivDoctorAvatar.visibility = View.VISIBLE
-                tvDoctorEmoji.visibility = View.GONE
             } else {
                 ivDoctorAvatar.visibility = View.GONE
                 tvDoctorEmoji.visibility = View.VISIBLE

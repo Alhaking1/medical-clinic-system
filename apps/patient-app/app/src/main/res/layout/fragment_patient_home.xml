@@ -306,6 +306,8 @@
                                 android:text="@string/fragment_patient_home_text_6"
                                 android:fontFamily="@font/font_cairo"
                                 android:textColor="#FFFFFF"
+                                android:maxLines="1"
+                                android:singleLine="true"
                                 android:textSize="12.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -531,7 +533,7 @@
                         <!-- الكل -->
                         <LinearLayout
                             android:id="@+id/specCategoryAll"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -542,8 +544,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecAll"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_specialty_active">
 
                                 <TextView
@@ -551,7 +553,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_20"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -569,7 +571,7 @@
                         <!-- باطنية -->
                         <LinearLayout
                             android:id="@+id/specCategoryInternal"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -580,8 +582,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecInternal"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_teal">
 
                                 <TextView
@@ -589,7 +591,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_22"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -607,7 +609,7 @@
                         <!-- أطفال -->
                         <LinearLayout
                             android:id="@+id/specCategoryPediatric"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -618,8 +620,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecPediatric"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_amber">
 
                                 <TextView
@@ -627,7 +629,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_24"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -645,7 +647,7 @@
                         <!-- قلب -->
                         <LinearLayout
                             android:id="@+id/specCategoryCardio"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -656,8 +658,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecCardio"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_pink">
 
                                 <TextView
@@ -665,7 +667,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_26"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -683,7 +685,7 @@
                         <!-- عظام -->
                         <LinearLayout
                             android:id="@+id/specCategoryOrtho"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -694,8 +696,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecOrtho"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_cyan">
 
                                 <TextView
@@ -703,7 +705,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_28"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -721,7 +723,7 @@
                         <!-- عيون -->
                         <LinearLayout
                             android:id="@+id/specCategoryOphthal"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -732,8 +734,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecOphthal"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_teal">
 
                                 <TextView
@@ -741,7 +743,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_30"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -759,7 +761,7 @@
                         <!-- جلدية -->
                         <LinearLayout
                             android:id="@+id/specCategoryDerma"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -770,8 +772,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecDerma"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_purple">
 
                                 <TextView
@@ -779,7 +781,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_32"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -797,7 +799,7 @@
                         <!-- نساء وتوليد -->
                         <LinearLayout
                             android:id="@+id/specCategoryGyne"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -808,8 +810,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecGyne"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_pink">
 
                                 <TextView
@@ -817,7 +819,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_34"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -835,7 +837,7 @@
                         <!-- أسنان -->
                         <LinearLayout
                             android:id="@+id/specCategoryDental"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -846,8 +848,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecDental"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_cyan">
 
                                 <TextView
@@ -855,7 +857,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_36"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -873,7 +875,7 @@
                         <!-- مخ وأعصاب -->
                         <LinearLayout
                             android:id="@+id/specCategoryNeuro"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -884,8 +886,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecNeuro"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_purple">
 
                                 <TextView
@@ -893,7 +895,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_38"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -911,7 +913,7 @@
                         <!-- أنف وأذن وحنجرة -->
                         <LinearLayout
                             android:id="@+id/specCategoryENT"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -922,8 +924,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecENT"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_amber">
 
                                 <TextView
@@ -931,7 +933,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_40"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -949,7 +951,7 @@
                         <!-- مسالك بولية -->
                         <LinearLayout
                             android:id="@+id/specCategoryUrology"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -960,8 +962,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecUrology"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_teal">
 
                                 <TextView
@@ -969,7 +971,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_42"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
@@ -987,7 +989,7 @@
                         <!-- نفسية -->
                         <LinearLayout
                             android:id="@+id/specCategoryPsych"
-                            android:layout_width="72dp"
+                            android:layout_width="66dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
@@ -998,8 +1000,8 @@
 
                             <FrameLayout
                                 android:id="@+id/frameSpecPsych"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
+                                android:layout_width="54dp"
+                                android:layout_height="54dp"
                                 android:background="@drawable/bg_circle_pastel_amber">
 
                                 <TextView
@@ -1007,7 +1009,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
                                     android:text="@string/fragment_patient_home_text_44"
-                                    android:textSize="26sp" />
+                                    android:textSize="22sp" />
                             </FrameLayout>
 
                             <TextView
