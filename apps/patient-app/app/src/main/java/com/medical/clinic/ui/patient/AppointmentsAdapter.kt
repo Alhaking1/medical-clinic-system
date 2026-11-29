@@ -17,6 +17,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.medical.clinic.R
@@ -34,16 +36,27 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class AppointmentsAdapter(
-    private var items: List<Appointment> = emptyList(),
+    items: List<Appointment> = emptyList(),
     private val onAppointmentClick: (Appointment) -> Unit = {},
     private val onRateClick: (Appointment) -> Unit = {},
     private val onAttendanceClick: (Appointment, (Boolean, String?) -> Unit) -> Unit = { _, _ -> },
     private val apiService: com.medical.clinic.data.api.ApiService? = null
-) : RecyclerView.Adapter<AppointmentsAdapter.ViewHolder>() {
+) : ListAdapter<Appointment, AppointmentsAdapter.ViewHolder>(Diff) {
+
+    init {
+        submitList(items)
+    }
+
+    object Diff : DiffUtil.ItemCallback<Appointment>() {
+        override fun areItemsTheSame(oldItem: Appointment, newItem: Appointment): Boolean =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: Appointment, newItem: Appointment): Boolean =
+            oldItem == newItem
+    }
 
     fun updateList(newList: List<Appointment>) {
-        items = newList
-        notifyDataSetChanged()
+        submitList(newList)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -52,11 +65,8 @@ class AppointmentsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = items[position]
-        holder.bind(item)
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount() = items.size
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvDoctor: TextView = itemView.findViewById(R.id.tvApptDoctor)
@@ -126,7 +136,7 @@ class AppointmentsAdapter(
                 }
                 "cancelled" -> {
                     tvStatus.text = "ملغاة"
-                    tvStatus.setTextColor(Color.parseColor("#DC2626"))
+                    tvStatus.setTextColor(Color.parseColor("#EF4444")) // matches @color/brand_danger
                     tvStatus.setBackgroundResource(R.drawable.bg_pill_status_cancelled)
                 }
                 else -> {

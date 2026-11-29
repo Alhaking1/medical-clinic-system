@@ -154,7 +154,7 @@ fun AuraDoctorProfileScreen(
                                 ) {
                                     Text(
                                         doctor.initial,
-                                        color = RichCharcoal,
+                                        color = palette.textPrimary,
                                         fontFamily = Cairo,
                                         fontWeight = FontWeight.Black,
                                         fontSize = 36.sp
@@ -165,7 +165,7 @@ fun AuraDoctorProfileScreen(
                             GradientHeading(
                                 text = doctor.name,
                                 style = androidx.compose.material3.MaterialTheme.typography.headlineLarge,
-                                colors = listOf(RichCharcoal, palette.teal)
+                                colors = listOf(palette.textPrimary, palette.teal)
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
@@ -183,7 +183,7 @@ fun AuraDoctorProfileScreen(
                                     if (doctor.isOnline) "متاح الآن · أقرب موعد ${doctor.nextSlot}" else "يحجز مسبقاً · ${doctor.nextSlot}",
                                     color = Color.White.copy(alpha = 0.78f),
                                     fontFamily = Cairo,
-                                    fontSize = 9.5.sp
+                                    fontSize = 12.sp
                                 )
                             }
                         }
@@ -223,10 +223,10 @@ fun AuraDoctorProfileScreen(
                         Spacer(Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             GlassPill(color = palette.teal) {
-                                Text(doctor.specialty, color = palette.teal, fontFamily = Cairo, fontSize = 9.sp)
+                                Text(doctor.specialty, color = palette.teal, fontFamily = Cairo, fontSize = 12.sp)
                             }
                             GlassPill(color = palette.violet) {
-                                Text("استشارة ${doctor.fee} ر.ي", color = palette.violet, fontFamily = Cairo, fontSize = 9.sp)
+                                Text("استشارة ${doctor.fee} ر.ي", color = palette.violet, fontFamily = Cairo, fontSize = 12.sp)
                             }
                         }
                     }
@@ -276,7 +276,7 @@ fun AuraDoctorProfileScreen(
                                         slot,
                                         color = if (isFirst) Color.White else palette.textPrimary,
                                         fontFamily = Cairo,
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -376,7 +376,7 @@ fun AuraDoctorProfileScreen(
                         "تشمل الاستشارة والتقرير الطبي",
                         color = palette.textSecondary,
                         fontFamily = Cairo,
-                        fontSize = 9.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -415,14 +415,14 @@ private fun ProfileStat(value: String, label: String, color: Color, modifier: Mo
     Column(
         modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(16.dp))
+            .background(palette.cardBackground)
+            .border(1.dp, palette.canvasBorder, RoundedCornerShape(16.dp))
             .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, color = color, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 16.sp)
         Spacer(Modifier.height(2.dp))
-        Text(label, color = palette.textSecondary, fontFamily = Cairo, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -442,7 +442,7 @@ private fun ClinicRow(glyph: AuraGlyph, title: String, subtitle: String, color: 
         Spacer(Modifier.width(10.dp))
         Column {
             Text(title, color = palette.textPrimary, fontFamily = Cairo, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp)
-            Text(subtitle, color = palette.textSecondary, fontFamily = Cairo, fontSize = 9.5.sp)
+            Text(subtitle, color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp)
         }
     }
 }
@@ -465,17 +465,17 @@ private fun ReviewRow(name: String, body: String, stars: Int) {
                     .background(Brush.linearGradient(listOf(palette.purple, palette.teal))),
                 contentAlignment = Alignment.Center
             ) {
-                Text(name.takeLast(1), color = Color.White, fontFamily = Cairo, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(name.takeLast(1), color = Color.White, fontFamily = Cairo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(8.dp))
-            Text(name, color = palette.textPrimary, fontFamily = Cairo, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+            Text(name, color = palette.textPrimary, fontFamily = Cairo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             repeat(stars) {
                 AuraIcon(AuraGlyph.Star, null, size = 10.dp, tint = palette.gold)
             }
         }
         Spacer(Modifier.height(7.dp))
-        Text(body, color = palette.textSecondary, fontFamily = Cairo, fontSize = 10.5.sp, lineHeight = 18.sp)
+        Text(body, color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp, lineHeight = 18.sp)
     }
 }
 
@@ -510,11 +510,11 @@ private fun BookingDialog(
                 Spacer(Modifier.width(11.dp))
                 Column {
                     Text("تأكيد الحجز", color = palette.textPrimary, fontFamily = Cairo, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text(doctor.name, color = palette.textSecondary, fontFamily = Cairo, fontSize = 10.sp)
+                    Text(doctor.name, color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(18.dp))
-            Text("اختر اليوم", color = palette.textSecondary, fontFamily = Cairo, fontSize = 10.sp)
+            Text("اختر اليوم", color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 days.forEach { item ->
@@ -525,7 +525,7 @@ private fun BookingDialog(
                             .clip(RoundedCornerShape(12.dp))
                             .background(
                                 if (active) palette.teal
-                                else Color(0xFFF8FAFC)
+                                else palette.canvasBackground
                             )
                             .border(
                                 1.dp,
@@ -540,7 +540,7 @@ private fun BookingDialog(
                             item,
                             color = if (active) Color.White else palette.textPrimary,
                             fontFamily = Cairo,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
@@ -548,7 +548,7 @@ private fun BookingDialog(
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Text("اختر الوقت", color = palette.textSecondary, fontFamily = Cairo, fontSize = 10.sp)
+            Text("اختر الوقت", color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 times.chunked(3).forEach { row ->
@@ -561,7 +561,7 @@ private fun BookingDialog(
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(
                                         if (active) palette.teal.copy(alpha = 0.14f)
-                                        else Color(0xFFF8FAFC)
+                                        else palette.canvasBackground
                                     )
                                     .border(
                                         1.dp,
@@ -576,7 +576,7 @@ private fun BookingDialog(
                                     item,
                                     color = if (active) palette.teal else palette.textPrimary,
                                     fontFamily = Cairo,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }

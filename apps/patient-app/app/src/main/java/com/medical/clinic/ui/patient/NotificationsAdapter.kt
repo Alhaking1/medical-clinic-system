@@ -4,18 +4,31 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.medical.clinic.R
 import com.medical.clinic.data.api.NotificationItem
 
 class NotificationsAdapter(
-    private var items: List<NotificationItem> = emptyList(),
+    items: List<NotificationItem> = emptyList(),
     private val onItemClick: (NotificationItem) -> Unit = {}
-) : RecyclerView.Adapter<NotificationsAdapter.ViewHolder>() {
+) : ListAdapter<NotificationItem, NotificationsAdapter.ViewHolder>(Diff) {
+
+    init {
+        submitList(items)
+    }
+
+    object Diff : DiffUtil.ItemCallback<NotificationItem>() {
+        override fun areItemsTheSame(oldItem: NotificationItem, newItem: NotificationItem): Boolean =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: NotificationItem, newItem: NotificationItem): Boolean =
+            oldItem == newItem
+    }
 
     fun updateList(newList: List<NotificationItem>) {
-        items = newList
-        notifyDataSetChanged()
+        submitList(newList)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -24,10 +37,8 @@ class NotificationsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount() = items.size
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvIcon: TextView = itemView.findViewById(R.id.tvNotifIcon)

@@ -24,7 +24,7 @@
             android:layout_height="48dp"
             android:background="@drawable/bg_circle_primary_soft"
             android:gravity="center"
-            android:text="👨‍⚕️"
+            android:text="@string/item_doctor_text_1"
             android:textSize="22sp" />
 
         <LinearLayout
@@ -38,7 +38,7 @@
                 android:id="@+id/tvDoctorName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="د. أحمد"
+                android:text="@string/item_doctor_text_2"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -48,7 +48,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="قلب"
+                android:text="@string/item_doctor_text_3"
                 android:textColor="@color/on_surface_dark_tertiary"
                 android:textSize="12sp" />
 
@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="✅ معتمد"
+                android:text="@string/item_doctor_text_4"
                 android:textColor="@color/status_done"
                 android:textSize="11sp"
                 android:textStyle="bold" />

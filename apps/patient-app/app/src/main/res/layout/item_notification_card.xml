@@ -26,7 +26,7 @@
             android:gravity="center"
             android:background="@drawable/bg_dot_unread_pulse"
             android:backgroundTint="@color/brand_primary_soft"
-            android:text="🔔"
+            android:text="@string/item_notification_card_text_1"
             android:textSize="20sp" />
 
         <LinearLayout
@@ -48,7 +48,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="تنبيه بموعد الحجز"
+                    android:text="@string/item_notification_card_text_2"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -65,7 +65,7 @@
                 android:id="@+id/tvNotifBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="موعدك القادم مع د. أحمد سالم بعد ساعة واحدة. يرجى الحضور في الموعد."
+                android:text="@string/item_notification_card_text_3"
                 android:textColor="@color/on_surface_dark_secondary"
                 android:textSize="12sp"
                 android:layout_marginTop="4dp"
@@ -75,7 +75,7 @@
                 android:id="@+id/tvNotifDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="منذ 15 دقيقة"
+                android:text="@string/item_notification_card_text_4"
                 android:textColor="@color/on_surface_dark_disabled"
                 android:textSize="10sp"
                 android:layout_marginTop="6dp" />

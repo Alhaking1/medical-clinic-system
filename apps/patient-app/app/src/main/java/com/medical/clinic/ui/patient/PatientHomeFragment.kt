@@ -26,7 +26,9 @@ import com.medical.clinic.data.local.SessionManager
 import com.medical.clinic.data.models.Clinic
 import com.medical.clinic.data.models.DoctorItem
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -56,6 +58,7 @@ class PatientHomeFragment : Fragment() {
 
     private var allHospitals: List<Clinic> = emptyList()
     private var allDoctors: List<DoctorItem> = emptyList()
+    private var isLoadingData = false
     private var selectedCity: String? = null
     private var selectedSpecialty: String? = null
 
@@ -73,8 +76,7 @@ class PatientHomeFragment : Fragment() {
         initViews(view)
         setupRecyclerViews()
         setupListeners(view)
-        loadUserData()
-        loadDataFromBackend()
+        // onResume() immediately follows and performs the initial load once.
     }
 
     override fun onResume() {
@@ -311,7 +313,11 @@ class PatientHomeFragment : Fragment() {
         val user = sessionManager.getUser()
         val fullName = user?.fullName?.trim()?.takeIf { it.isNotBlank() }
         val firstName = fullName?.split(" ")?.firstOrNull()?.takeIf { it.isNotBlank() }
-        val greetingText = if (!firstName.isNullOrBlank()) "أهلاً بك يا $firstName • نتمنى لك يوماً صحياً ✨" else "أهلاً بك • نتمنى لك يوماً صحياً ✨"
+        val greetingText = if (!firstName.isNullOrBlank()) {
+            getString(R.string.home_greeting_named, firstName)
+        } else {
+            getString(R.string.home_greeting_fallback)
+        }
         view?.findViewById<TextView>(R.id.tvWelcomeGreeting)?.text = greetingText
 
         val tvBalance = view?.findViewById<TextView>(R.id.tvHomePatientBalance)
@@ -354,65 +360,88 @@ class PatientHomeFragment : Fragment() {
     }
 
     private fun loadDataFromBackend() {
-        // ⚡ كاش محلي فوري للأطباء والعيادات لتسريع الاستجابة أثناء ضعف الإنترنت في اليمن
-        if (allHospitals.isEmpty()) {
-            sessionManager.getString("cached_patient_hospitals")?.let { cachedJson ->
-                try {
-                    val listType = object : com.google.gson.reflect.TypeToken<List<Clinic>>() {}.type
-                    val list = com.google.gson.Gson().fromJson<List<Clinic>>(cachedJson, listType)
-                    if (!list.isNullOrEmpty()) {
-                        allHospitals = list
-                        filterData(etSearch.text?.toString())
-                    }
-                } catch (_: Exception) {}
-            }
-        }
-        if (allDoctors.isEmpty()) {
-            sessionManager.getString("cached_patient_doctors")?.let { cachedJson ->
-                try {
-                    val listType = object : com.google.gson.reflect.TypeToken<List<DoctorItem>>() {}.type
-                    val list = com.google.gson.Gson().fromJson<List<DoctorItem>>(cachedJson, listType)
-                    if (!list.isNullOrEmpty()) {
-                        allDoctors = list
-                        filterData(etSearch.text?.toString())
-                    }
-                } catch (_: Exception) {}
-            }
-        }
+        if (isLoadingData) return
+        isLoadingData = true
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
-                // جلب المستشفيات من السيرفر
-                val clinicsResponse = apiClient.apiService.getClinics()
-                if (clinicsResponse.success && clinicsResponse.data != null) {
-                    allHospitals = clinicsResponse.data
-                    sessionManager.saveString("cached_patient_hospitals", com.google.gson.Gson().toJson(allHospitals))
-                    filterData(etSearch.text?.toString())
-                } else if (allHospitals.isEmpty()) {
-                    useDefaultHospitals()
+                // ⚡ قراءة الكاش وتحليل JSON خارج الخيط الرئيسي
+                val cached = withContext(Dispatchers.IO) {
+                    val gson = com.google.gson.Gson()
+                    val cachedHospitals = sessionManager.getString("cached_patient_hospitals")?.let { json ->
+                        try {
+                            val type = object : com.google.gson.reflect.TypeToken<List<Clinic>>() {}.type
+                            gson.fromJson<List<Clinic>>(json, type)
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                    val cachedDoctors = sessionManager.getString("cached_patient_doctors")?.let { json ->
+                        try {
+                            val type = object : com.google.gson.reflect.TypeToken<List<DoctorItem>>() {}.type
+                            gson.fromJson<List<DoctorItem>>(json, type)
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                    Pair(cachedHospitals, cachedDoctors)
                 }
-            } catch (e: Exception) {
-                if (allHospitals.isEmpty()) {
-                    useDefaultHospitals()
-                }
-            }
 
-            try {
-                // جلب الأطباء من السيرفر
-                val doctorsResponse = apiClient.apiService.getDoctors()
-                if (doctorsResponse.success && doctorsResponse.data != null) {
-                    allDoctors = doctorsResponse.data
-                    sessionManager.saveString("cached_patient_doctors", com.google.gson.Gson().toJson(allDoctors))
-                    filterData(etSearch.text?.toString())
-                } else if (allDoctors.isEmpty()) {
-                    useDefaultDoctors()
+                var usedCache = false
+                if (allHospitals.isEmpty() && !cached.first.isNullOrEmpty()) {
+                    allHospitals = cached.first!!
+                    usedCache = true
                 }
-            } catch (e: Exception) {
-                if (allDoctors.isEmpty()) {
-                    useDefaultDoctors()
+                if (allDoctors.isEmpty() && !cached.second.isNullOrEmpty()) {
+                    allDoctors = cached.second!!
+                    usedCache = true
+                }
+                if (usedCache) filterData(etSearch.text?.toString())
+
+                try {
+                    // جلب المستشفيات من السيرفر
+                    val clinicsResponse = apiClient.apiService.getClinics()
+                    if (clinicsResponse.success && clinicsResponse.data != null) {
+                        allHospitals = clinicsResponse.data
+                        withContext(Dispatchers.IO) {
+                            sessionManager.saveString(
+                                "cached_patient_hospitals",
+                                com.google.gson.Gson().toJson(allHospitals)
+                            )
+                        }
+                        filterData(etSearch.text?.toString())
+                    } else if (allHospitals.isEmpty()) {
+                        useDefaultHospitals()
+                    }
+                } catch (_: Exception) {
+                    if (allHospitals.isEmpty()) {
+                        useDefaultHospitals()
+                    }
+                }
+
+                try {
+                    // جلب الأطباء من السيرفر
+                    val doctorsResponse = apiClient.apiService.getDoctors()
+                    if (doctorsResponse.success && doctorsResponse.data != null) {
+                        allDoctors = doctorsResponse.data
+                        withContext(Dispatchers.IO) {
+                            sessionManager.saveString(
+                                "cached_patient_doctors",
+                                com.google.gson.Gson().toJson(allDoctors)
+                            )
+                        }
+                        filterData(etSearch.text?.toString())
+                    } else if (allDoctors.isEmpty()) {
+                        useDefaultDoctors()
+                    }
+                } catch (_: Exception) {
+                    if (allDoctors.isEmpty()) {
+                        useDefaultDoctors()
+                    }
                 }
             } finally {
                 swipeRefreshLayout.isRefreshing = false
+                isLoadingData = false
             }
         }
     }

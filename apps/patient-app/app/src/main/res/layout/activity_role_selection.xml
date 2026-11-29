@@ -34,7 +34,7 @@
         android:id="@+id/tvWelcome"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="مرحباً بك في طبيبك"
+        android:text="@string/activity_role_selection_text_1"
         android:textColor="@color/on_surface_dark"
         android:textSize="26sp"
         android:textStyle="bold"
@@ -47,7 +47,7 @@
         android:id="@+id/tvSubtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="حدد نوع حسابك الطبي للمتابعة وتسيير العيادة"
+        android:text="@string/activity_role_selection_text_2"
         android:textColor="@color/on_surface_dark_secondary"
         android:textSize="13.5sp"
         android:layout_marginTop="6dp"
@@ -82,7 +82,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="🩺"
+                android:text="@string/activity_role_selection_text_3"
                 android:textSize="28sp" />
         </FrameLayout>
 
@@ -97,7 +97,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="طبيب معالج / استشاري"
+                android:text="@string/activity_role_selection_text_4"
                 android:textColor="#0F172A"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -105,7 +105,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="إدارة طابور الكشف، كتابة الروشتات، ومتابعة المرضى"
+                android:text="@string/activity_role_selection_text_5"
                 android:textColor="#64748B"
                 android:textSize="12sp"
                 android:layout_marginTop="4dp" />
@@ -117,7 +117,7 @@
             android:layout_height="32dp"
             android:background="#F1F5F9"
             android:gravity="center"
-            android:text="←"
+            android:text="@string/activity_role_selection_text_6"
             android:textColor="@color/brand_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -150,7 +150,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="👩‍💼"
+                android:text="@string/activity_role_selection_text_7"
                 android:textSize="28sp" />
         </FrameLayout>
 
@@ -165,7 +165,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="سكرتارية واستقبال العيادة"
+                android:text="@string/activity_role_selection_text_8"
                 android:textColor="#0F172A"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -173,7 +173,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="تنظيم جدول المواعيد، تأكيد الحضور، وإدارة العيادات"
+                android:text="@string/activity_role_selection_text_9"
                 android:textColor="#64748B"
                 android:textSize="12sp"
                 android:layout_marginTop="4dp" />
@@ -185,7 +185,7 @@
             android:layout_height="32dp"
             android:background="#F1F5F9"
             android:gravity="center"
-            android:text="←"
+            android:text="@string/activity_role_selection_text_6"
             android:textColor="#2563EB"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -195,7 +195,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="منظومة طبيبك لإدارة العيادات الطبية • الإصدار 2.0"
+        android:text="@string/activity_role_selection_text_10"
         android:textColor="#94A3B8"
         android:textSize="11.5sp"
         app:layout_constraintBottom_toBottomOf="parent"

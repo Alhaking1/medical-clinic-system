@@ -43,7 +43,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="مواعيدي الطبية"
+                        android:text="@string/fragment_patient_appointments_text_1"
                         android:textColor="#FFFFFF"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -51,7 +51,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="كل مواعيدك في مكان واحد"
+                        android:text="@string/fragment_patient_appointments_text_2"
                         android:textColor="#CCFBF1"
                         android:textSize="13sp"
                         android:layout_marginTop="2dp" />
@@ -100,7 +100,7 @@
                 android:layout_weight="1"
                 android:textAlignment="center"
                 android:checked="true"
-                android:text="القادمة" />
+                android:text="@string/fragment_patient_appointments_text_3" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCompleted"
@@ -109,7 +109,7 @@
                 android:layout_height="44dp"
                 android:layout_weight="1"
                 android:textAlignment="center"
-                android:text="المكتملة" />
+                android:text="@string/fragment_patient_appointments_text_4" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCancelled"
@@ -118,7 +118,7 @@
                 android:layout_height="44dp"
                 android:layout_weight="1"
                 android:textAlignment="center"
-                android:text="الملغاة" />
+                android:text="@string/fragment_patient_appointments_text_5" />
         </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
 
@@ -155,13 +155,13 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🗓️"
+                    android:text="@string/fragment_patient_appointments_text_6"
                     android:textSize="54sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="لا توجد مواعيد مسجلة هنا"
+                    android:text="@string/fragment_patient_appointments_text_7"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="17sp"
                     android:textStyle="bold"
@@ -170,7 +170,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="يمكنك حجز موعد جديد مع نخبة من أطباء اليمن عبر الرئيسية"
+                    android:text="@string/fragment_patient_appointments_text_8"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="13sp"
                     android:gravity="center"
@@ -181,7 +181,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="46dp"
                     android:layout_marginTop="18dp"
-                    android:text="احجز موعد جديد الآن 🗓️"
+                    android:text="@string/fragment_patient_appointments_text_9"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF"

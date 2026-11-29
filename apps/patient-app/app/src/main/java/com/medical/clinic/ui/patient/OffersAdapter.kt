@@ -6,18 +6,31 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.medical.clinic.R
 import com.medical.clinic.data.models.OfferItem
 
 class OffersAdapter(
-    private var offers: List<OfferItem>,
+    offers: List<OfferItem>,
     private val onOfferClick: (OfferItem) -> Unit
-) : RecyclerView.Adapter<OffersAdapter.OfferViewHolder>() {
+) : ListAdapter<OfferItem, OffersAdapter.OfferViewHolder>(Diff) {
+
+    init {
+        submitList(offers)
+    }
+
+    object Diff : DiffUtil.ItemCallback<OfferItem>() {
+        override fun areItemsTheSame(oldItem: OfferItem, newItem: OfferItem): Boolean =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: OfferItem, newItem: OfferItem): Boolean =
+            oldItem == newItem
+    }
 
     fun updateData(newOffers: List<OfferItem>) {
-        offers = newOffers
-        notifyDataSetChanged()
+        submitList(newOffers)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): OfferViewHolder {
@@ -26,10 +39,8 @@ class OffersAdapter(
     }
 
     override fun onBindViewHolder(holder: OfferViewHolder, position: Int) {
-        holder.bind(offers[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = offers.size
 
     inner class OfferViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvBadge: TextView = itemView.findViewById(R.id.tvOfferDiscountBadge)

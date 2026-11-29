@@ -5,20 +5,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface_dark"
-    android:fillViewport="true">
+    android:layoutDirection="rtl"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
 
-        <!-- بطاقة الملف الشخصي الفاخرة المدمجة والأنيقة -->
+        <!-- بطاقة الملف الشخصي -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="18dp"
-            app:cardElevation="2dp"
+            app:cardElevation="1.5dp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/brand_stroke_alpha"
             app:cardBackgroundColor="@color/surface_dark_elevated">
@@ -28,10 +32,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="@drawable/bg_card_3d_glass"
                 android:padding="14dp">
 
-                <!-- صورة البروفايل المدمجة مع شارة الكاميرا -->
                 <FrameLayout
                     android:id="@+id/layoutAvatarContainer"
                     android:layout_width="60dp"
@@ -54,7 +56,7 @@
                             android:layout_height="match_parent"
                             android:scaleType="centerCrop"
                             android:src="@drawable/ic_avatar_patient_luxury"
-                            android:contentDescription="Profile Photo" />
+                            android:contentDescription="صورة المريض" />
                     </androidx.cardview.widget.CardView>
 
                     <androidx.cardview.widget.CardView
@@ -64,7 +66,7 @@
                         android:layout_gravity="bottom|end"
                         app:cardCornerRadius="11dp"
                         app:cardBackgroundColor="@color/brand_primary"
-                        app:cardElevation="3dp">
+                        app:cardElevation="2dp">
 
                         <ImageView
                             android:layout_width="12dp"
@@ -72,7 +74,7 @@
                             android:layout_gravity="center"
                             android:src="@drawable/ic_camera"
                             app:tint="@android:color/white"
-                            android:contentDescription="تغيير الصورة الشخصية" />
+                            android:contentDescription="تغيير الصورة" />
                     </androidx.cardview.widget.CardView>
 
                     <ProgressBar
@@ -84,7 +86,6 @@
                         android:indeterminateTint="@color/brand_primary" />
                 </FrameLayout>
 
-                <!-- بيانات المستخدم: الاسم ورقم الهاتف والشارة مرتبة أفقياً بأناقة -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -97,9 +98,10 @@
                         android:id="@+id/tvProfileName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="عبدالله محمد الحميري"
+                        android:text="@string/fragment_patient_profile_text_1"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark"
-                        android:textSize="16sp"
+                        android:textSize="15.5sp"
                         android:textStyle="bold"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -108,9 +110,10 @@
                         android:id="@+id/tvProfilePhone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="+967 771 234 567"
+                        android:text="@string/fragment_patient_profile_text_2"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark_secondary"
-                        android:textSize="12.5sp"
+                        android:textSize="12sp"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:layout_marginTop="2dp" />
@@ -121,27 +124,26 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_pill_status_confirmed"
                         android:backgroundTint="@color/brand_primary_soft"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:paddingTop="2dp"
-                        android:paddingBottom="2dp"
-                        android:text="عضوية طبيبك الذهبية ⭐"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:text="@string/fragment_patient_profile_text_3"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/brand_primary"
-                        android:textSize="10.5sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
                         android:layout_marginTop="6dp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 💳 بطاقة رصيد المحفظة الإلكترونية للمريض -->
+        <!-- بطاقة المحفظة الإلكترونية المختصرة والأنيقة -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardPatientProfileWallet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
+            app:cardElevation="1.5dp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/brand_stroke_alpha"
             app:cardBackgroundColor="@color/surface_dark_elevated">
@@ -150,7 +152,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@drawable/bg_card_3d_glass"
                 android:padding="14dp">
 
                 <LinearLayout
@@ -160,570 +161,525 @@
                     android:gravity="center_vertical">
 
                     <FrameLayout
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:background="@drawable/bg_circle_primary"
                         android:backgroundTint="@color/brand_primary_soft">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
                             android:layout_gravity="center"
-                            android:text="💳"
-                            android:textSize="18sp" />
+                            android:src="@drawable/ic_wallet"
+                            app:tint="@color/brand_primary"
+                            android:contentDescription="المحفظة" />
                     </FrameLayout>
 
-                    <LinearLayout
+                    <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="10dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="محفظتي الطبية"
-                            android:textColor="@color/on_surface_dark"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="استخدم رصيدك لدفع الحجوزات أو استرجاعها"
-                            android:textColor="@color/on_surface_dark_tertiary"
-                            android:textSize="11sp"
-                            android:layout_marginTop="1dp" />
-                    </LinearLayout>
+                        android:layout_marginStart="10dp"
+                        android:text="@string/fragment_patient_profile_text_4"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvProfileWalletBalance"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0.00 ر.ي"
-                        android:textColor="@color/brand_success"
-                        android:textSize="15sp"
+                        android:text="@string/fragment_patient_profile_text_5"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_primary"
+                        android:textSize="14.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewWalletTransactions"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="10dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnViewWalletTransactions"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:text="سجل العمليات وشحن المحفظة 📋"
-                        android:textColor="@color/brand_primary"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        app:strokeColor="@color/brand_stroke_alpha"
-                        app:strokeWidth="1dp"
-                        app:cornerRadius="10dp" />
-                </LinearLayout>
+                    android:layout_height="38dp"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/fragment_patient_profile_text_6"
+                    android:fontFamily="@font/font_cairo"
+                    android:textColor="@color/brand_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    app:strokeColor="@color/brand_stroke_alpha"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="10dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- شبكة البيانات الصحية الأساسية الفاخرة والمنسقة -->
+        <!-- عنوان البيانات الصحية -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/fragment_patient_profile_text_7"
+            android:fontFamily="@font/font_cairo"
+            android:textColor="@color/on_surface_dark"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+
+        <!-- 3 مربعات متساوية تماماً في الارتفاع والعرض والمحاذاة -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="البيانات الصحية الأساسية 🩺"
-                android:textColor="@color/on_surface_dark"
-                android:textSize="14.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:baselineAligned="false">
 
             <!-- فصيلة الدم -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="76dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="4dp"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="1.5dp"
+                app:cardElevation="1dp"
                 app:strokeWidth="1dp"
                 app:strokeColor="@color/brand_stroke_alpha"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_card_3d_glass"
-                    android:padding="10dp"
+                    android:paddingHorizontal="6dp"
                     android:gravity="center">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🩸 فصيلة الدم"
+                        android:text="@string/fragment_patient_profile_text_8"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="11sp" />
+                        android:textSize="10.5sp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:id="@+id/tvProfileBlood"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="O+"
+                        android:text="@string/fragment_patient_profile_text_9"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/brand_primary"
-                        android:textSize="16sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"
-                        android:layout_marginTop="2dp" />
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:layout_marginTop="3dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- المحافظة -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="76dp"
                 android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_marginHorizontal="4dp"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="1.5dp"
+                app:cardElevation="1dp"
                 app:strokeWidth="1dp"
                 app:strokeColor="@color/brand_stroke_alpha"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_card_3d_glass"
-                    android:padding="10dp"
+                    android:paddingHorizontal="6dp"
                     android:gravity="center">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="📍 المحافظة"
+                        android:text="@string/fragment_patient_profile_text_10"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="11sp" />
+                        android:textSize="10.5sp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:id="@+id/tvProfileGovernorate"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="صنعاء"
+                        android:text="@string/fragment_patient_profile_text_11"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:maxLines="1"
                         android:ellipsize="end"
-                        android:layout_marginTop="2dp" />
+                        android:layout_marginTop="3dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- العمر -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="76dp"
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 app:cardCornerRadius="14dp"
-                app:cardElevation="1.5dp"
+                app:cardElevation="1dp"
                 app:strokeWidth="1dp"
                 app:strokeColor="@color/brand_stroke_alpha"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_card_3d_glass"
-                    android:padding="10dp"
+                    android:paddingHorizontal="6dp"
                     android:gravity="center">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🎂 العمر"
+                        android:text="@string/fragment_patient_profile_text_12"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="11sp" />
+                        android:textSize="10.5sp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:id="@+id/tvProfileAge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="28 سنة"
+                        android:text="@string/fragment_patient_profile_text_13"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:maxLines="1"
                         android:ellipsize="end"
-                        android:layout_marginTop="2dp" />
+                        android:layout_marginTop="3dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- 3D Actions Cards List -->
+        <!-- أزرار الإجراءات المتناسقة والموحدة بالكامل (بدون نصوص فرعية طويلة) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="20dp">
+            android:layout_marginTop="16dp">
 
-            <!-- 1. بطاقة تعديل واستكمال الملف الطبي -->
-            <androidx.cardview.widget.CardView
+            <!-- 1. تعديل الملف الطبي -->
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardEditProfile"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="2dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
+                android:layout_height="56dp"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="1dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_field"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:id="@+id/rowEditProfile"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_circle_primary"
+                        android:backgroundTint="@color/pastel_teal_bg"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_edit"
+                        app:tint="@color/brand_primary"
+                        android:contentDescription="تعديل" />
 
                     <TextView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_circle_primary"
-                        android:backgroundTint="@color/brand_primary_soft"
-                        android:text="✏️"
-                        android:textSize="20sp" />
-
-                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="تعديل بيانات الملف الطبي وكلمة المرور"
-                            android:textColor="@color/on_surface_dark"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="الاسم، المحافظة، العمر، فصيلة الدم، كلمة مرور الاستعادة"
-                            android:textColor="@color/brand_primary_light"
-                            android:textSize="11sp"
-                            android:layout_marginTop="2dp" />
-                    </LinearLayout>
+                        android:layout_marginStart="12dp"
+                        android:text="@string/fragment_patient_profile_text_14"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="←"
-                        android:textColor="@color/brand_primary_light"
+                        android:text="@string/fragment_patient_profile_text_15"
+                        android:textColor="@color/brand_primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            
-            <!-- بطاقة أفراد العائلة والتابعين -->
-            <androidx.cardview.widget.CardView
+            <!-- 2. أفراد العائلة -->
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardFamilyMembers"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="2dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
+                android:layout_height="56dp"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="1dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_field"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:id="@+id/rowFamilyMembers"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_circle_primary"
+                        android:backgroundTint="@color/pastel_cyan_bg"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_family"
+                        app:tint="@color/brand_primary"
+                        android:contentDescription="الأسرة" />
 
                     <TextView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_circle_primary"
-                        android:backgroundTint="@color/brand_primary_soft"
-                        android:text="👨‍👩‍👧‍👦"
-                        android:textSize="20sp" />
-
-                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="أفراد العائلة والتابعين"
-                            android:textColor="@color/on_surface_dark"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="إدارة ملفات الأبناء والوالدين والزوجة لحجز المواعيد لهم"
-                            android:textColor="@color/brand_primary_light"
-                            android:textSize="11sp"
-                            android:layout_marginTop="2dp" />
-                    </LinearLayout>
+                        android:layout_marginStart="12dp"
+                        android:text="@string/fragment_patient_profile_text_16"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="←"
-                        android:textColor="@color/brand_primary_light"
+                        android:text="@string/fragment_patient_profile_text_15"
+                        android:textColor="@color/brand_primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <!-- 2. بطاقة الدعم الفني وخدمة العملاء -->
-            <androidx.cardview.widget.CardView
+            <!-- 3. الدعم الفني -->
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardSupport"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="2dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
+                android:layout_height="56dp"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="1dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_field"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:id="@+id/rowSupport"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp">
 
                     <TextView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
                         android:gravity="center"
                         android:background="@drawable/bg_circle_primary"
-                        android:backgroundTint="@color/brand_primary_soft"
-                        android:text="💬"
-                        android:textSize="20sp" />
+                        android:backgroundTint="@color/brand_secondary_soft"
+                        android:text="@string/fragment_patient_profile_text_17"
+                        android:textSize="16sp" />
 
-                    <LinearLayout
+                    <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="الدعم الفني وخدمة المرضى (واتساب)"
-                            android:textColor="@color/on_surface_dark"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="مراسلة سريعة ومباشرة على الرقم 781238648"
-                            android:textColor="@color/on_surface_dark_secondary"
-                            android:textSize="11sp"
-                            android:layout_marginTop="2dp" />
-                    </LinearLayout>
+                        android:layout_marginStart="12dp"
+                        android:text="@string/fragment_patient_profile_text_18"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="←"
+                        android:text="@string/fragment_patient_profile_text_15"
                         android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="18sp" />
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <!-- 4. بطاقة الأمان وسياسة الخصوصية -->
-            <androidx.cardview.widget.CardView
+            <!-- 4. سياسة الخصوصية -->
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardPrivacyPolicy"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="2dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
+                android:layout_height="56dp"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="1dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_field"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:id="@+id/rowPrivacyPolicy"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_circle_primary"
+                        android:backgroundTint="@color/pastel_amber_bg"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_shield"
+                        app:tint="@color/brand_primary"
+                        android:contentDescription="الحماية" />
 
                     <TextView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_circle_primary"
-                        android:backgroundTint="@color/brand_primary_soft"
-                        android:text="🛡️"
-                        android:textSize="20sp" />
-
-                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="سياسة الخصوصية وأمان البيانات"
-                            android:textColor="@color/on_surface_dark"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="تشفير طبي معتمد وفق معايير متجر Google Play"
-                            android:textColor="@color/on_surface_dark_secondary"
-                            android:textSize="11sp"
-                            android:layout_marginTop="2dp" />
-                    </LinearLayout>
+                        android:layout_marginStart="12dp"
+                        android:text="@string/fragment_patient_profile_text_19"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="←"
+                        android:text="@string/fragment_patient_profile_text_15"
                         android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="18sp" />
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-
-            <!-- 6. بطاقة عن التطبيق والنسخة v2.0 -->
-            <androidx.cardview.widget.CardView
+            <!-- 5. عن التطبيق -->
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAbout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="18dp"
+                android:layout_height="56dp"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="14dp"
                 app:cardElevation="1dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_field"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:id="@+id/rowAbout"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_circle_primary"
+                        android:backgroundTint="@color/pastel_purple_bg"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_info"
+                        app:tint="@color/brand_primary"
+                        android:contentDescription="معلومات" />
 
                     <TextView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_circle_primary"
-                        android:backgroundTint="@color/brand_primary_soft"
-                        android:text="ℹ️"
-                        android:textSize="20sp" />
-
-                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="عن تطبيق طبيبك v2.0"
-                            android:textColor="@color/on_surface_dark"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="المنظومة الطبية والعيادات الذكية في الجمهورية اليمنية"
-                            android:textColor="@color/on_surface_dark_secondary"
-                            android:textSize="11sp"
-                            android:layout_marginTop="2dp" />
-                    </LinearLayout>
+                        android:layout_marginStart="12dp"
+                        android:text="@string/fragment_patient_profile_text_20"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="v2.0"
-                        android:textColor="@color/on_surface_dark_tertiary"
-                        android:textSize="12sp"
+                        android:background="@drawable/bg_pill_status_confirmed"
+                        android:backgroundTint="@color/brand_primary_soft"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="2dp"
+                        android:text="@string/fragment_patient_profile_text_21"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_primary"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- Logout Button -->
+        <!-- زر تسجيل الخروج -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="تسجيل الخروج"
+            android:layout_height="48dp"
+            android:text="@string/fragment_patient_profile_text_22"
+            android:fontFamily="@font/font_cairo"
             android:textColor="@color/brand_danger"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:textStyle="bold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             app:cornerRadius="14dp"
-            app:strokeColor="#EF4444"
+            app:strokeColor="@color/brand_danger"
             app:strokeWidth="1dp"
             app:backgroundTint="@android:color/transparent"
-            android:layout_marginTop="28dp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="10dp" />
 
-        <!-- خيارات متقدمة — مخفية بسهم صغير عند الضغط عليه يظهر خيار حذف الحساب -->
+        <!-- خيارات متقدمة -->
         <LinearLayout
             android:id="@+id/layoutAdvancedOptionsHeader"
             android:layout_width="wrap_content"
@@ -731,10 +687,8 @@
             android:layout_gravity="center"
             android:orientation="horizontal"
             android:gravity="center"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="12dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
             android:clickable="true"
             android:focusable="true">
 
@@ -742,17 +696,18 @@
                 android:id="@+id/tvAdvancedArrow"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="▼"
+                android:text="@string/fragment_patient_profile_text_23"
                 android:textColor="@color/on_surface_dark_tertiary"
-                android:textSize="11sp"
+                android:textSize="10.5sp"
                 android:layout_marginEnd="6dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="خيارات متقدمة"
+                android:text="@string/fragment_patient_profile_text_24"
+                android:fontFamily="@font/font_cairo"
                 android:textColor="@color/on_surface_dark_tertiary"
-                android:textSize="13sp" />
+                android:textSize="12.5sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -762,70 +717,59 @@
             android:orientation="vertical"
             android:visibility="gone"
             android:layout_marginTop="6dp"
-            android:layout_marginBottom="32dp">
+            android:layout_marginBottom="20dp">
 
-            <!-- بطاقة حذف الحساب نهائياً -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDeleteAccount"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="2dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
+                android:layout_height="56dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="1dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/brand_danger"
                 app:cardBackgroundColor="@color/danger_soft">
 
                 <LinearLayout
                     android:id="@+id/rowDeleteAccount"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_delete"
+                        app:tint="@color/brand_danger"
+                        android:contentDescription="حذف الحساب" />
 
                     <TextView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_circle_primary"
-                        android:backgroundTint="@color/danger_soft"
-                        android:text="🗑️"
-                        android:textSize="18sp" />
-
-                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="حذف الحساب وجميع البيانات نهائياً"
-                            android:textColor="@color/brand_danger"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="حذف السجلات الطبية والحجوزات نهائياً من الخادم"
-                            android:textColor="@color/brand_danger"
-                            android:textSize="11sp"
-                            android:layout_marginTop="2dp" />
-                    </LinearLayout>
+                        android:layout_marginStart="10dp"
+                        android:text="@string/fragment_patient_profile_text_25"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_danger"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="←"
+                        android:text="@string/fragment_patient_profile_text_15"
                         android:textColor="@color/brand_danger"
-                        android:textSize="16sp"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
     </LinearLayout>

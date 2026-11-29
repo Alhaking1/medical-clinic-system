@@ -54,14 +54,14 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🎁"
+                    android:text="@string/activity_offers_text_1"
                     android:textSize="56sp" />
 
                 <TextView
                     android:id="@+id/tvEmptyOffers"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="لا توجد عروض أو باقات حالياً"
+                    android:text="@string/activity_offers_text_2"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="18sp"
                     android:textStyle="bold"
@@ -70,7 +70,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="تابعنا دائماً للاستفادة من أحدث العروض والخصومات الطبية الحصرية من نخبة المراكز والعيادات."
+                    android:text="@string/activity_offers_text_3"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="13sp"
                     android:gravity="center"
@@ -81,7 +81,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="44dp"
                     android:layout_marginTop="20dp"
-                    android:text="تحديث العروض 🔄"
+                    android:text="@string/activity_offers_text_4"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF"

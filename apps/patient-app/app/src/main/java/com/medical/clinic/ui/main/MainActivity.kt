@@ -169,6 +169,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         NotificationAlarmReceiver.scheduleNext(this)
+        findViewById<View>(R.id.fabAiBubble)?.let { startBubbleGlow(it) }
+    }
+
+    override fun onPause() {
+        pauseBubbleGlow()
+        super.onPause()
     }
 
     private fun loadFragment(fragment: Fragment, containerId: Int = R.id.fragmentContainer) {
@@ -192,13 +198,13 @@ class MainActivity : AppCompatActivity() {
             val targetView = iconContainer ?: iconView ?: itemView
 
             targetView.animate().cancel()
-            targetView.scaleX = 0.82f
-            targetView.scaleY = 0.82f
+            targetView.scaleX = 0.88f
+            targetView.scaleY = 0.88f
             targetView.animate()
-                .scaleX(1.24f)
-                .scaleY(1.24f)
-                .translationY(-12f)
-                .setDuration(180)
+                .scaleX(1.12f)
+                .scaleY(1.12f)
+                .translationY(-4f)
+                .setDuration(150)
                 .setInterpolator(android.view.animation.OvershootInterpolator(3.8f))
                 .withEndAction {
                     targetView.animate()
@@ -237,6 +243,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun startBubbleGlow(bubble: View) {
         bubbleGlowAnimator?.cancel()
+        // Respect system "Remove animations" / reduced-motion setting
+        if (android.provider.Settings.Global.getFloat(
+                contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) == 0f
+        ) return
         val halo = findViewById<View>(R.id.vBubbleGlowHalo) ?: bubble
 
         val scaleX = android.animation.ObjectAnimator.ofFloat(halo, "scaleX", 1.0f, 1.25f, 1.0f).apply {

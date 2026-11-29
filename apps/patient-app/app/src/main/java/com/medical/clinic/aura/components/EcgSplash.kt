@@ -108,7 +108,7 @@ fun EcgSplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SilkWhite)
+            .background(palette.canvasBackground)
             .statusBarsPadding()
             .navigationBarsPadding(),
         contentAlignment = Alignment.Center

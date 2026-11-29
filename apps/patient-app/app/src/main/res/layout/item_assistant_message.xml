@@ -58,7 +58,7 @@
             android:gravity="center"
             android:background="@drawable/bg_circle_primary"
             android:backgroundTint="#E0F2F1"
-            android:text="🩺"
+            android:text="@string/item_assistant_message_text_1"
             android:textSize="20sp"
             android:layout_marginEnd="8dp" />
 

@@ -5,49 +5,90 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F8FAFC">
+    android:background="@color/surface_dark"
+    android:layoutDirection="rtl">
 
-    <!-- شريط العنوان العلوي الأنيق والمختصر -->
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbarDoctor"
+    <!-- شريط علوي فاخر متناسق مع بقية الشاشات -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:background="#FFFFFF"
-        android:elevation="1dp"
-        app:titleTextColor="#0F172A"
-        app:title="حجز موعد"
-        app:titleTextAppearance="@style/TextAppearance.MaterialComponents.Headline6"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="#0F172A" />
+        android:layout_height="58dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/surface_dark_elevated"
+        android:paddingHorizontal="14dp"
+        android:elevation="2dp">
+
+        <ImageButton
+            android:id="@+id/btnBackBooking"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_circle_primary"
+            android:backgroundTint="@color/brand_primary_soft"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/brand_primary"
+            android:contentDescription="رجوع" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:text="@string/activity_doctor_details_text_1"
+            android:fontFamily="@font/font_cairo"
+            android:textColor="@color/on_surface_dark"
+            android:textSize="15.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_status_confirmed"
+            android:backgroundTint="@color/brand_primary_soft"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:text="@string/activity_doctor_details_text_2"
+            android:fontFamily="@font/font_cairo"
+            android:textColor="@color/brand_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border_field" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp">
+            android:paddingVertical="14dp">
 
-            <!-- 1. بطاقة ملخص الطبيب المصغرة والمرتبة -->
+            <!-- 1. بطاقة الطبيب المنسقة والمختصرة -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="1dp"
-                app:strokeWidth="1.2dp"
-                app:strokeColor="#E2E8F0"
-                app:cardBackgroundColor="#FFFFFF">
+                app:cardElevation="1.5dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/brand_stroke_alpha"
+                app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="13dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -56,34 +97,27 @@
                         android:gravity="center_vertical">
 
                         <FrameLayout
-                            android:layout_width="48dp"
-                            android:layout_height="48dp">
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
+                            android:background="@drawable/bg_circle_primary"
+                            android:backgroundTint="@color/brand_primary_soft">
 
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                app:cardCornerRadius="24dp"
-                                app:cardElevation="0dp"
-                                app:strokeWidth="1dp"
-                                app:strokeColor="#CCFBF1"
-                                app:cardBackgroundColor="#F0FDFA">
+                            <ImageView
+                                android:id="@+id/tvBookingDoctorEmoji"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:padding="11dp"
+                                android:src="@drawable/ic_doctor"
+                                app:tint="@color/brand_primary"
+                                android:contentDescription="الطبيب" />
 
-                                <ImageView
-                                    android:id="@+id/ivBookingDoctorAvatar"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:scaleType="centerCrop"
-                                    android:visibility="gone"
-                                    android:contentDescription="صورة الطبيب" />
-
-                                <TextView
-                                    android:id="@+id/tvBookingDoctorEmoji"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="center"
-                                    android:text="👨‍⚕️"
-                                    android:textSize="22sp" />
-                            </com.google.android.material.card.MaterialCardView>
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/ivBookingDoctorAvatar"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -91,85 +125,107 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="8dp">
+                            android:paddingStart="12dp">
 
-                            <TextView
-                                android:id="@+id/tvBookingDoctorName"
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="د. أحمد خالد"
-                                android:textColor="#0F172A"
-                                android:textSize="15sp"
-                                android:textStyle="bold"
-                                android:singleLine="true"
-                                android:ellipsize="end" />
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical">
+
+                                <TextView
+                                    android:id="@+id/tvBookingDoctorName"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/activity_doctor_details_text_3"
+                                    android:fontFamily="@font/font_cairo"
+                                    android:textColor="@color/on_surface_dark"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold"
+                                    android:maxLines="1"
+                                    android:ellipsize="end" />
+
+                                <TextView
+                                    android:id="@+id/tvBookingDoctorRatingPill"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/activity_doctor_details_text_4"
+                                    android:fontFamily="@font/font_cairo"
+                                    android:textColor="@color/gold_star"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
 
                             <TextView
                                 android:id="@+id/tvBookingDoctorSpecialty"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="استشاري طب وجراحة العيون"
-                                android:textColor="#0D9488"
-                                android:textSize="11.5sp"
+                                android:text="@string/activity_doctor_details_text_5"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/brand_primary"
+                                android:textSize="12sp"
                                 android:textStyle="bold"
-                                android:singleLine="true"
-                                android:ellipsize="end"
-                                android:layout_marginTop="1dp" />
+                                android:maxLines="1"
+                                android:ellipsize="end" />
 
                             <TextView
                                 android:id="@+id/tvBookingDoctorHospital"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="مستشفى الأمل - صنعاء"
-                                android:textColor="#64748B"
-                                android:textSize="11sp"
-                                android:singleLine="true"
+                                android:text="@string/activity_doctor_details_text_6"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark_tertiary"
+                                android:textSize="12sp"
+                                android:maxLines="1"
                                 android:ellipsize="end"
                                 android:layout_marginTop="1dp" />
-
-                            <TextView
-                                android:id="@+id/tvBookingDoctorExperience"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="⭐ خبرة 12 عاماً • تقييم 4.9"
-                                android:textColor="#D97706"
-                                android:textSize="10.5sp"
-                                android:textStyle="bold"
-                                android:layout_marginTop="2dp" />
                         </LinearLayout>
                     </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tvBookingDoctorBio"
+                    <!-- صفا أزرار ملف الطبيب والمراسلة متوازنان -->
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="استشاري متميز معتمد في منظومة طبيبك لتقديم أفضل رعاية صحية."
-                        android:textColor="#64748B"
-                        android:textSize="11sp"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        android:layout_marginTop="6dp" />
+                        android:orientation="horizontal"
+                        android:layout_marginTop="10dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnDoctorChat"
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:layout_marginTop="8dp"
-                        android:text="محادثة فورية مع العيادة 💬"
-                        android:textColor="#0D9488"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        app:strokeColor="#CCFBF1"
-                        app:strokeWidth="1dp"
-                        app:cornerRadius="10dp"
-                        app:backgroundTint="#F0FDFA"
-                        app:icon="@drawable/ic_chat"
-                        app:iconTint="#0D9488"
-                        app:iconSize="14dp"
-                        app:iconGravity="textStart" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnViewDoctorProfile"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="36dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="4dp"
+                            android:text="@string/activity_doctor_details_text_7"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/on_surface_dark_secondary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            app:strokeColor="@color/border_field"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="10dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnDoctorChat"
+                            android:layout_width="0dp"
+                            android:layout_height="36dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/activity_doctor_details_text_8"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            app:strokeColor="@color/brand_stroke_alpha"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="10dp"
+                            app:backgroundTint="@color/brand_primary_soft" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -177,21 +233,22 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="تاريخ الحجز والفترة المتاحة"
-                android:textColor="#0F172A"
-                android:textSize="13.5sp"
+                android:layout_marginTop="14dp"
+                android:text="@string/activity_doctor_details_text_9"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                app:cardCornerRadius="14dp"
+                app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="#E2E8F0"
-                app:cardBackgroundColor="#FFFFFF">
+                app:strokeColor="@color/border_field"
+                app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -209,7 +266,7 @@
                             android:layout_width="18dp"
                             android:layout_height="18dp"
                             android:src="@drawable/ic_nav_calendar"
-                            app:tint="#0D9488"
+                            app:tint="@color/brand_primary"
                             android:layout_marginEnd="8dp"
                             android:contentDescription="التاريخ" />
 
@@ -218,8 +275,9 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="اليوم"
-                            android:textColor="#0F172A"
+                            android:text="@string/activity_doctor_details_text_10"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/on_surface_dark"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -228,7 +286,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginTop="8dp">
+                        android:layout_marginTop="10dp">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnChangeBookingDate"
@@ -237,10 +295,12 @@
                             android:layout_height="38dp"
                             android:layout_weight="1"
                             android:layout_marginEnd="4dp"
-                            android:text="📅 اختيار تاريخ"
-                            android:textSize="11.5sp"
-                            android:textColor="#0D9488"
-                            app:strokeColor="#0D9488"
+                            android:text="@string/activity_doctor_details_text_11"
+                            android:fontFamily="@font/font_cairo"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/brand_primary"
+                            app:strokeColor="@color/brand_stroke_alpha"
                             app:strokeWidth="1dp"
                             app:cornerRadius="10dp"
                             android:insetTop="0dp"
@@ -252,10 +312,12 @@
                             android:layout_height="38dp"
                             android:layout_weight="1"
                             android:layout_marginStart="4dp"
-                            android:text="اليوم التالي ❯"
-                            android:textSize="11.5sp"
-                            android:textColor="#0D9488"
-                            app:backgroundTint="#F0FDFA"
+                            android:text="@string/activity_doctor_details_text_12"
+                            android:fontFamily="@font/font_cairo"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/brand_primary"
+                            app:backgroundTint="@color/brand_primary_soft"
                             app:cornerRadius="10dp"
                             android:insetTop="0dp"
                             android:insetBottom="0dp" />
@@ -263,151 +325,166 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- مؤشر التحميل للفترات -->
             <ProgressBar
                 android:id="@+id/pbLoadingPeriods"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="10dp"
-                android:indeterminateTint="#0D9488"
+                android:indeterminateTint="@color/brand_primary"
                 android:visibility="gone" />
 
-            <!-- الفترات المتاحة -->
             <RadioGroup
                 android:id="@+id/rgPeriods"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical" />
 
-            <!-- بطاقة التنبيه عند عدم وجود فترات -->
+            <!-- بطاقة مختصرة وجميلة عند عدم وجود فترات -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/layoutNoPeriodsForDate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
                 android:visibility="gone"
-                app:cardCornerRadius="14dp"
+                app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFBEB"
-                app:strokeColor="#FDE68A"
+                app:cardBackgroundColor="@color/banner_warning_bg"
+                app:strokeColor="@color/amber_warning"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="14dp">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="12dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="📅 لا توجد فترات عمل متاحة في هذا اليوم"
-                        android:textColor="#92400E"
-                        android:textSize="12.5sp"
+                        android:layout_weight="1"
+                        android:text="@string/activity_doctor_details_text_13"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/banner_warning_text"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:text="يمكنك الانتقال لليوم التالي للاطلاع على الفترات المفتوحة."
-                        android:textColor="#B45309"
-                        android:textSize="11sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnEmptyNextDay"
-                        android:layout_width="match_parent"
-                        android:layout_height="38dp"
-                        android:layout_marginTop="8dp"
-                        android:text="الانتقال لليوم التالي ❯"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:text="@string/activity_doctor_details_text_12"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="#FFFFFF"
                         android:textSize="12sp"
                         android:textStyle="bold"
-                        app:backgroundTint="#D97706"
+                        app:backgroundTint="@color/amber_warning"
                         app:cornerRadius="10dp"
+                        android:paddingHorizontal="12dp"
                         android:insetTop="0dp"
                         android:insetBottom="0dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 3. نوع الكشف (أزرار منسقة ومرتبة) -->
+            <!-- 3. نوع الكشف (بطاقتان منسقتان تماماً بدون تزاحم) -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="نوع الكشف"
-                android:textColor="#0F172A"
-                android:textSize="13.5sp"
+                android:layout_marginTop="14dp"
+                android:text="@string/activity_doctor_details_text_14"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <RadioGroup
+            <LinearLayout
                 android:id="@+id/rgConsultationType"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:baselineAligned="false">
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTypeClinic"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="5dp"
-                    app:cardCornerRadius="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="13dp"
                     app:cardElevation="0dp"
-                    app:strokeWidth="1dp"
-                    app:strokeColor="#E2E8F0"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:strokeWidth="1.5dp"
+                    app:strokeColor="@color/brand_primary"
+                    app:cardBackgroundColor="@color/brand_primary_soft">
 
-                    <RadioButton
-                        android:id="@+id/rbTypeClinic"
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:checked="true"
-                        android:paddingStart="4dp"
-                        android:paddingEnd="8dp"
-                        android:buttonTint="#0D9488"
-                        android:text="🏥 كشف بالعيادة"
-                        android:textColor="#0F172A"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:gravity="center"
+                        android:paddingHorizontal="8dp">
+
+                        <TextView
+                            android:id="@+id/tvTypeClinicCheck"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/activity_doctor_details_text_15"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:maxLines="1" />
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTypeOnline"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_weight="1"
                     android:layout_marginStart="5dp"
-                    app:cardCornerRadius="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="13dp"
                     app:cardElevation="0dp"
                     app:strokeWidth="1dp"
-                    app:strokeColor="#E2E8F0"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:strokeColor="@color/border_field"
+                    app:cardBackgroundColor="@color/surface_dark_elevated">
 
-                    <RadioButton
-                        android:id="@+id/rbTypeOnline"
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:paddingStart="4dp"
-                        android:paddingEnd="8dp"
-                        android:buttonTint="#0D9488"
-                        android:text="📱 استشارة عن بُعد"
-                        android:textColor="#0F172A"
-                        android:textSize="12.5sp" />
-                </com.google.android.material.card.MaterialCardView>
-            </RadioGroup>
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:gravity="center"
+                        android:paddingHorizontal="8dp">
 
-            <!-- 4. خيارات الدفع المرتبة والمنسقة مع شارة خصم 5% -->
+                        <TextView
+                            android:id="@+id/tvTypeOnlineCheck"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/activity_doctor_details_text_16"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/on_surface_dark_secondary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- 4. خيارات الدفع المنسقة -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="طريقة الدفع"
-                android:textColor="#0F172A"
-                android:textSize="13.5sp"
+                android:layout_marginTop="14dp"
+                android:text="@string/activity_doctor_details_text_17"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <RadioGroup
@@ -417,94 +494,101 @@
                 android:layout_marginTop="6dp"
                 android:orientation="vertical">
 
-                <!-- الخيار الأول: دفع في المستشفى -->
+                <!-- 1. دفع في المستشفى -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardPayCash"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="7dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
-                    app:strokeWidth="1.2dp"
-                    app:strokeColor="#E2E8F0"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:strokeWidth="1.6dp"
+                    app:strokeColor="@color/brand_primary"
+                    app:cardBackgroundColor="@color/surface_dark_elevated">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:padding="10dp">
+                        android:padding="11dp">
 
                         <RadioButton
                             android:id="@+id/rbPayCash"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="true"
-                            android:buttonTint="#0D9488" />
+                            android:buttonTint="@color/brand_primary" />
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical"
-                            android:paddingStart="6dp"
-                            android:paddingEnd="6dp">
+                            android:paddingHorizontal="6dp">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="دفع في المستشفى"
-                                android:textColor="#0F172A"
+                                android:text="@string/activity_doctor_details_text_18"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="سداد الرسوم نقداً عند الحضور للعيادة"
-                                android:textColor="#64748B"
-                                android:textSize="11sp" />
+                                android:text="@string/activity_doctor_details_text_19"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark_tertiary"
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- الخيار الثاني: دفع من رصيدي (مع شارة خصم 5% على الحافة) -->
+                <!-- 2. دفع من رصيدي (خصم 5%) -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardPayWallet"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="7dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
-                    app:strokeWidth="1.2dp"
-                    app:strokeColor="#CCFBF1"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:strokeWidth="1dp"
+                    app:strokeColor="@color/border_field"
+                    app:cardBackgroundColor="@color/surface_dark_elevated">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:padding="10dp">
+                        android:padding="11dp">
 
                         <RadioButton
                             android:id="@+id/rbPayWallet"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:buttonTint="#0D9488" />
+                            android:buttonTint="@color/brand_primary" />
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical"
-                            android:paddingStart="6dp"
-                            android:paddingEnd="6dp">
+                            android:paddingHorizontal="6dp">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="دفع من رصيدي"
-                                android:textColor="#0F172A"
+                                android:text="@string/activity_doctor_details_text_20"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
 
@@ -512,146 +596,148 @@
                                 android:id="@+id/tvWalletBalanceSub"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="خصم فوري من رصيد المحفظة المتاح"
-                                android:textColor="#0D9488"
-                                android:textSize="11sp"
+                                android:text="@string/activity_doctor_details_text_21"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/brand_primary"
+                                android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
-                        <!-- شارة خصم 5% على الحافة -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_badge_green_soft"
-                            android:paddingHorizontal="8dp"
+                            android:paddingHorizontal="9dp"
                             android:paddingVertical="3dp"
-                            android:text="خصم 5%"
-                            android:textColor="#0D9488"
-                            android:textSize="10.5sp"
+                            android:text="@string/activity_doctor_details_text_22"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- الخيار الثالث: دفع عبر محفظة (مع شارة خصم 5% على الحافة) -->
+                <!-- 3. دفع عبر محفظة (خصم 5%) -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardPayOnline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
-                    app:strokeWidth="1.2dp"
-                    app:strokeColor="#CCFBF1"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:strokeWidth="1dp"
+                    app:strokeColor="@color/border_field"
+                    app:cardBackgroundColor="@color/surface_dark_elevated">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:padding="10dp">
+                        android:padding="11dp">
 
                         <RadioButton
                             android:id="@+id/rbPayOnline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:buttonTint="#0D9488" />
+                            android:buttonTint="@color/brand_primary" />
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical"
-                            android:paddingStart="6dp"
-                            android:paddingEnd="6dp">
+                            android:paddingHorizontal="6dp">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="دفع عبر محفظة إلكترونية"
-                                android:textColor="#0F172A"
+                                android:text="@string/activity_doctor_details_text_23"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="جوالي • ون كاش • فلوسك • جيب • كاش"
-                                android:textColor="#64748B"
-                                android:textSize="11sp" />
+                                android:text="@string/activity_doctor_details_text_24"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark_tertiary"
+                                android:textSize="12sp" />
                         </LinearLayout>
 
-                        <!-- شارة خصم 5% على الحافة -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_badge_green_soft"
-                            android:paddingHorizontal="8dp"
+                            android:paddingHorizontal="9dp"
                             android:paddingVertical="3dp"
-                            android:text="خصم 5%"
-                            android:textColor="#0D9488"
-                            android:textSize="10.5sp"
+                            android:text="@string/activity_doctor_details_text_22"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </RadioGroup>
 
-            <Spacer
+            <Space
                 android:layout_width="match_parent"
                 android:layout_height="12dp" />
-
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- 5. شريط التأكيد السفلي الأنيق والمختصر -->
-    <com.google.android.material.card.MaterialCardView
+    <!-- 5. شريط التأكيد السفلي المنحني والأنيق -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardElevation="6dp"
-        app:cardCornerRadius="0dp"
-        app:strokeWidth="1dp"
-        app:strokeColor="#E2E8F0"
-        app:cardBackgroundColor="#FFFFFF">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_patient_bottom_nav"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        android:elevation="12dp">
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="18dp"
-            android:paddingVertical="12dp">
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:text="@string/activity_doctor_details_text_25"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark_tertiary"
+                android:textSize="12sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="إجمالي الرسوم"
-                    android:textColor="#64748B"
-                    android:textSize="10.5sp" />
-
-                <TextView
-                    android:id="@+id/tvTotalPrice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="5,000 ر.ي"
-                    android:textColor="#0D9488"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnConfirmBooking"
-                android:layout_width="160dp"
-                android:layout_height="46dp"
-                android:text="تأكيد الحجز"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                app:cornerRadius="12dp"
-                app:backgroundTint="#0D9488" />
+            <TextView
+                android:id="@+id/tvTotalPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/activity_doctor_details_text_26"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/brand_primary"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnConfirmBooking"
+            android:layout_width="165dp"
+            android:layout_height="46dp"
+            android:text="@string/confirm_booking"
+            android:fontFamily="@font/font_cairo"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:textColor="@color/on_primary"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            app:cornerRadius="14dp"
+            app:elevation="2dp"
+            app:backgroundTint="@color/brand_primary" />
+    </LinearLayout>
 </LinearLayout>

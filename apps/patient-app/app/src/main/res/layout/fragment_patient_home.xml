@@ -68,7 +68,7 @@
                                 android:id="@+id/tvWelcomeGreeting"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="أهلاً بك يا عبود • نتمنى لك يوماً صحياً ✨"
+                                android:text="@string/home_greeting_fallback"
                                 android:textColor="#FFFFFF"
                                 android:textSize="13.5sp"
                                 android:textStyle="bold"
@@ -86,8 +86,8 @@
                         <!-- زر تبديل الوضع الليلي والنهاري الفوري -->
                         <FrameLayout
                             android:id="@+id/btnHeaderThemeToggle"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:layout_marginEnd="6dp"
                             android:background="@drawable/bg_circle_primary"
                             android:backgroundTint="#33FFFFFF"
@@ -99,20 +99,18 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_gravity="center"
-                                android:text="🌙"
+                                android:text="@string/fragment_patient_home_text_1"
                                 android:textSize="16sp" />
                         </FrameLayout>
 
                         <!-- زر المحادثات المباشرة -->
                         <FrameLayout
                             android:id="@+id/btnHeaderChat"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:layout_marginEnd="6dp"
                             android:background="@drawable/bg_circle_primary"
                             android:backgroundTint="#33FFFFFF"
-                            android:clickable="true"
-                            android:focusable="true">
                             android:clickable="true"
                             android:focusable="true">
 
@@ -142,8 +140,8 @@
                         <!-- زر التنبيهات والإشعارات -->
                         <FrameLayout
                             android:id="@+id/btnNotifications"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:background="@drawable/bg_circle_primary"
                             android:backgroundTint="#33FFFFFF"
                             android:clickable="true"
@@ -176,7 +174,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="💳 رصيد محفظتي:"
+                            android:text="@string/fragment_patient_home_text_2"
                             android:textColor="#CCFBF1"
                             android:textSize="13sp"
                             android:textStyle="bold"
@@ -187,7 +185,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="0.00 ر.ي"
+                            android:text="@string/fragment_patient_home_text_3"
                             android:textColor="#FFFFFF"
                             android:textSize="14sp"
                             android:textStyle="bold"
@@ -205,7 +203,7 @@
                             android:backgroundTint="#33FFFFFF"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
-                            android:text="سجل المحفظة ❯"
+                            android:text="@string/fragment_patient_home_text_4"
                             android:textColor="#FFFFFF"
                             android:textSize="12sp"
                             android:textStyle="bold"
@@ -255,90 +253,86 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- 4. بنر العروض الحصرية الفخم (Offers Banner) -->
+            <!-- 4. بنر العروض الحصرية المدمج والأنيق (Compact Offers Banner) -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardExclusiveOffers"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="20dp"
                 android:layout_marginEnd="20dp"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="4dp"
+                android:layout_marginTop="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="3dp"
                 app:cardBackgroundColor="@color/transparent">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
                     android:background="@drawable/bg_card_offers_teal"
-                    android:padding="18dp">
-
-                    <!-- شارة الخصم -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_tab_pill_active"
-                            android:backgroundTint="#F59E0B"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
-                            android:paddingTop="3dp"
-                            android:paddingBottom="3dp"
-                            android:text="خصم حتى 40% 🔥"
-                            android:textColor="#FFFFFF"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="11dp">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginTop="10dp">
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingEnd="8dp">
 
                         <LinearLayout
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="عروض الفحوصات الطبية"
+                                android:text="@string/fragment_patient_home_text_5"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="#FFFFFF"
-                                android:textSize="15sp"
+                                android:textSize="13.5sp"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="خصومات حصرية تصل إلى 40%"
-                                android:textColor="#CCFBF1"
-                                android:textSize="11.5sp"
-                                android:layout_marginTop="2dp" />
+                                android:layout_marginStart="6dp"
+                                android:background="@drawable/bg_tab_pill_active"
+                                android:backgroundTint="#F59E0B"
+                                android:paddingHorizontal="7dp"
+                                android:paddingVertical="1dp"
+                                android:text="@string/fragment_patient_home_text_6"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="#FFFFFF"
+                                android:textSize="9.5sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
-                            android:layout_height="34dp"
-                            android:background="@drawable/bg_circle_primary"
-                            android:backgroundTint="#FFFFFF"
-                            android:gravity="center"
-                            android:paddingStart="14dp"
-                            android:paddingEnd="14dp"
-                            android:text="تصفح العروض ❯"
-                            android:textColor="#0F766E"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
+                            android:layout_height="wrap_content"
+                            android:text="@string/fragment_patient_home_text_7"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="#CCFBF1"
+                            android:textSize="11sp"
+                            android:layout_marginTop="2dp" />
                     </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:background="@drawable/bg_circle_primary"
+                        android:backgroundTint="#FFFFFF"
+                        android:gravity="center"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/fragment_patient_home_text_8"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="#0F766E"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -356,7 +350,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="اختر محافظتك 📍"
+                    android:text="@string/fragment_patient_home_text_9"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -365,7 +359,7 @@
                     android:id="@+id/tvViewAllCities"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="عرض الكل ❯"
+                    android:text="@string/fragment_patient_home_text_10"
                     android:textColor="@color/brand_primary"
                     android:textSize="12sp"
                     android:textStyle="bold"
@@ -392,7 +386,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
                         android:checked="true"
-                        android:text="كل المحافظات 🇾🇪"
+                        android:text="@string/fragment_patient_home_text_11"
                         android:textColor="@color/on_surface_dark" />
 
                     <com.google.android.material.chip.Chip
@@ -400,7 +394,7 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
-                        android:text="صنعاء"
+                        android:text="@string/fragment_patient_home_text_12"
                         android:textColor="@color/on_surface_dark" />
 
                     <com.google.android.material.chip.Chip
@@ -408,7 +402,7 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
-                        android:text="عدن"
+                        android:text="@string/fragment_patient_home_text_13"
                         android:textColor="@color/on_surface_dark" />
 
                     <com.google.android.material.chip.Chip
@@ -416,7 +410,7 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
-                        android:text="تعز"
+                        android:text="@string/fragment_patient_home_text_14"
                         android:textColor="@color/on_surface_dark" />
 
                     <com.google.android.material.chip.Chip
@@ -424,7 +418,7 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
-                        android:text="حضرموت"
+                        android:text="@string/fragment_patient_home_text_15"
                         android:textColor="@color/on_surface_dark" />
 
                     <com.google.android.material.chip.Chip
@@ -432,7 +426,7 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
-                        android:text="إب"
+                        android:text="@string/fragment_patient_home_text_16"
                         android:textColor="@color/on_surface_dark" />
 
                     <com.google.android.material.chip.Chip
@@ -440,7 +434,7 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
-                        android:text="الحديدة"
+                        android:text="@string/fragment_patient_home_text_17"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
@@ -459,7 +453,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="المستشفيات والمراكز 🏥"
+                    android:text="@string/fragment_patient_home_text_18"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
@@ -468,7 +462,7 @@
                     android:id="@+id/tvViewAllHospitals"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="عرض الكل ❯"
+                    android:text="@string/fragment_patient_home_text_10"
                     android:textColor="@color/brand_primary"
                     android:textSize="12sp"
                     android:textStyle="bold"
@@ -504,7 +498,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="التخصص الطبي 🩺"
+                        android:text="@string/fragment_patient_home_text_19"
                         android:textColor="@color/on_surface_dark"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -512,7 +506,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="عرض الكل ❯"
+                        android:text="@string/fragment_patient_home_text_10"
                         android:textColor="@color/brand_primary"
                         android:textSize="12sp"
                         android:textStyle="bold"
@@ -557,7 +551,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="🌟"
+                                    android:text="@string/fragment_patient_home_text_20"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -566,7 +560,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="الكل"
+                                android:text="@string/fragment_patient_home_text_21"
                                 android:textColor="@color/brand_primary"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -595,7 +589,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="🩺"
+                                    android:text="@string/fragment_patient_home_text_22"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -604,7 +598,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="باطنية"
+                                android:text="@string/fragment_patient_home_text_23"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -633,7 +627,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="👶"
+                                    android:text="@string/fragment_patient_home_text_24"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -642,7 +636,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="أطفال"
+                                android:text="@string/fragment_patient_home_text_25"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -671,7 +665,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="❤️"
+                                    android:text="@string/fragment_patient_home_text_26"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -680,7 +674,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="قلب"
+                                android:text="@string/fragment_patient_home_text_27"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -709,7 +703,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="🦴"
+                                    android:text="@string/fragment_patient_home_text_28"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -718,7 +712,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="عظام"
+                                android:text="@string/fragment_patient_home_text_29"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -747,7 +741,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="👁️"
+                                    android:text="@string/fragment_patient_home_text_30"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -756,7 +750,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="عيون"
+                                android:text="@string/fragment_patient_home_text_31"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -785,7 +779,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="✨"
+                                    android:text="@string/fragment_patient_home_text_32"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -794,7 +788,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="جلدية"
+                                android:text="@string/fragment_patient_home_text_33"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -823,7 +817,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="🌸"
+                                    android:text="@string/fragment_patient_home_text_34"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -832,7 +826,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="نساء وولادة"
+                                android:text="@string/fragment_patient_home_text_35"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -861,7 +855,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="🦷"
+                                    android:text="@string/fragment_patient_home_text_36"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -870,7 +864,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="أسنان"
+                                android:text="@string/fragment_patient_home_text_37"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -899,7 +893,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="🧠"
+                                    android:text="@string/fragment_patient_home_text_38"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -908,7 +902,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="مخ وأعصاب"
+                                android:text="@string/fragment_patient_home_text_39"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -937,7 +931,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="👂"
+                                    android:text="@string/fragment_patient_home_text_40"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -946,7 +940,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="أنف وأذن"
+                                android:text="@string/fragment_patient_home_text_41"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -975,7 +969,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="💧"
+                                    android:text="@string/fragment_patient_home_text_42"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -984,7 +978,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="مسالك بولية"
+                                android:text="@string/fragment_patient_home_text_43"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -1013,7 +1007,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:text="🌱"
+                                    android:text="@string/fragment_patient_home_text_44"
                                     android:textSize="26sp" />
                             </FrameLayout>
 
@@ -1022,7 +1016,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
-                                android:text="نفسية"
+                                android:text="@string/fragment_patient_home_text_45"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -1047,7 +1041,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="أطباء متاحون اليوم 👨‍⚕️"
+                    android:text="@string/fragment_patient_home_text_46"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -1056,7 +1050,7 @@
                     android:id="@+id/tvViewAllDoctors"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="عرض الكل ❯"
+                    android:text="@string/fragment_patient_home_text_10"
                     android:textColor="@color/brand_primary"
                     android:textSize="12sp"
                     android:textStyle="bold"

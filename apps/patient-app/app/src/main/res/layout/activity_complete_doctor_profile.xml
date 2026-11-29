@@ -26,7 +26,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="🩺"
+                android:text="@string/activity_complete_doctor_profile_text_1"
                 android:textSize="44sp" />
 
         </FrameLayout>
@@ -35,7 +35,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="إكمال بيانات الطبيب"
+            android:text="@string/activity_complete_doctor_profile_text_2"
             android:textColor="@color/on_surface_dark"
             android:textSize="26sp"
             android:textStyle="bold"
@@ -45,7 +45,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="الحقول المُعلَّمة بـ * إلزامية"
+            android:text="@string/activity_complete_doctor_profile_text_3"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="13sp"
             android:layout_marginTop="6dp"
@@ -59,7 +59,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="* الاسم الكامل"
+            android:text="@string/activity_complete_doctor_profile_text_4"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -86,7 +86,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="* التخصص"
+            android:text="@string/activity_complete_doctor_profile_text_5"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -107,7 +107,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="* رقم الهاتف"
+            android:text="@string/activity_complete_doctor_profile_text_6"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -136,7 +136,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="* كلمة المرور (للدخول لاحقاً)"
+            android:text="@string/activity_complete_doctor_profile_text_7"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -163,7 +163,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="العيادة (اختياري)"
+            android:text="@string/activity_complete_doctor_profile_text_8"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -194,7 +194,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="المحافظة"
+            android:text="@string/activity_complete_doctor_profile_text_9"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -215,7 +215,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="العنوان"
+            android:text="@string/activity_complete_doctor_profile_text_10"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -242,7 +242,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="سنوات الخبرة"
+            android:text="@string/activity_complete_doctor_profile_text_11"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -269,7 +269,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="سعر الاستشارة (ريال)"
+            android:text="@string/activity_complete_doctor_profile_text_12"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -296,7 +296,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="نبذة مختصرة"
+            android:text="@string/activity_complete_doctor_profile_text_13"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginBottom="8dp" />
@@ -329,7 +329,7 @@
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:text="حفظ البيانات"
+            android:text="@string/activity_complete_doctor_profile_text_14"
             android:textSize="17sp"
             android:textStyle="bold"
             app:cornerRadius="16dp"

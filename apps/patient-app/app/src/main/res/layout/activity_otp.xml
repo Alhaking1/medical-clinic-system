@@ -27,7 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="📲"
+                android:text="@string/activity_otp_text_1"
                 android:textSize="40sp" />
         </FrameLayout>
 
@@ -75,7 +75,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="أدخل الرمز المكون من 6 أرقام"
+                    android:text="@string/activity_otp_text_2"
                     android:textColor="#64748B"
                     android:textSize="12sp"
                     android:layout_marginBottom="8dp" />
@@ -132,7 +132,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="🛡️ منظومة التحقق المشفرة والآمنة 100%"
+            android:text="@string/activity_otp_text_3"
             android:textColor="#94A3B8"
             android:textSize="11.5sp" />
 

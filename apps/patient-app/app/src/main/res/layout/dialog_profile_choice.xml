@@ -27,7 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="👋"
+                android:text="@string/dialog_profile_choice_text_1"
                 android:textSize="32sp" />
         </FrameLayout>
 
@@ -35,7 +35,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="مرحباً بك في طبيبك!"
+            android:text="@string/dialog_profile_choice_text_2"
             android:textColor="#0F172A"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -47,7 +47,7 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:lineSpacingExtra="3dp"
-            android:text="أكمل بياناتك الصحية لتسهيل حجز المواعيد والحصول على تجربة استشارية متكاملة"
+            android:text="@string/dialog_profile_choice_text_3"
             android:textColor="#64748B"
             android:textSize="13.5sp" />
 
@@ -57,7 +57,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="24dp"
-            android:text="✏️ إكمال البيانات الآن"
+            android:text="@string/dialog_profile_choice_text_4"
             android:textColor="@color/white"
             android:textSize="14.5sp"
             android:textStyle="bold"
@@ -71,7 +71,7 @@
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="10dp"
-            android:text="⏭️ تذكيري لاحقاً"
+            android:text="@string/dialog_profile_choice_text_5"
             android:textColor="#64748B"
             android:textSize="14sp"
             app:cornerRadius="14dp"

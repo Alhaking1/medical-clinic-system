@@ -30,7 +30,7 @@
                 android:layout_height="40dp"
                 android:background="@drawable/bg_circle_primary_soft"
                 android:gravity="center"
-                android:text="🩺"
+                android:text="@string/item_pending_doctor_text_1"
                 android:textSize="18sp" />
 
             <LinearLayout
@@ -44,7 +44,7 @@
                     android:id="@+id/tvDoctorName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="د. أحمد"
+                    android:text="@string/item_pending_doctor_text_2"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -54,7 +54,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="قلب"
+                    android:text="@string/item_pending_doctor_text_3"
                     android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="12sp" />
 
@@ -63,7 +63,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="📱 7XXXXXXXX"
+                    android:text="@string/item_pending_doctor_text_4"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -83,7 +83,7 @@
                 android:layout_weight="1"
                 android:layout_marginEnd="4dp"
                 android:backgroundTint="@color/status_done"
-                android:text="✓ اعتماد"
+                android:text="@string/item_pending_doctor_text_5"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -96,7 +96,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:backgroundTint="@color/status_cancelled"
-                android:text="✕ رفض"
+                android:text="@string/item_pending_doctor_text_6"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold" />

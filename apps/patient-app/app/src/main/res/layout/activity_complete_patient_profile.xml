@@ -1,319 +1,551 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/surface_dark"
     android:layoutDirection="rtl">
 
-    <com.google.android.material.appbar.AppBarLayout
+    <!-- شريط علوي فاخر ومرتب مع زر رجوع متمركز في مكانه الصحيح يمين الشاشة -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="58dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:background="@color/surface_dark_elevated"
-        app:elevation="2dp">
+        android:paddingHorizontal="14dp"
+        android:elevation="2dp">
 
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize">
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_circle_primary"
+            android:backgroundTint="@color/brand_primary_soft"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/brand_primary"
+            android:contentDescription="رجوع" />
 
-            <ImageButton
-                android:id="@+id/btnBack"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_arrow_back"
-                app:tint="@color/on_surface_dark"
-                android:contentDescription="رجوع" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:text="@string/activity_complete_patient_profile_text_1"
+            android:fontFamily="@font/font_cairo"
+            android:textColor="@color/on_surface_dark"
+            android:textSize="15.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="إكمال الملف الطبي"
-                android:textColor="@color/on_surface_dark"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-        </androidx.appcompat.widget.Toolbar>
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <androidx.core.widget.NestedScrollView
+    <View
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border_field" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="24dp">
 
-            <!-- حقل الاسم الرباعي أو الثلاثي -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilFullName"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="الاسم الكامل *"
-                app:errorIconDrawable="@null"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp"
-                android:layout_marginBottom="12dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etFullName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPersonName"
-                    android:maxLength="60"
-                    android:maxLines="1"
-                    android:textColor="@color/on_surface_dark" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- حقل رقم الهاتف -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilPhone"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="رقم الهاتف *"
-                app:errorIconDrawable="@null"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:prefixText="+967 "
-                android:layout_marginBottom="12dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etPhone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:maxLength="9"
-                    android:maxLines="1"
-                    android:textColor="@color/on_surface_dark" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- صف العمر وفصيلة الدم (نصفين متساويين لمنع أي التفاف عمودي للأخطاء) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:baselineAligned="false"
-                android:layout_marginBottom="12dp">
-
-                <!-- العمر -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilAge"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:hint="العمر *"
-                    app:errorIconDrawable="@null"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etAge"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:maxLength="3"
-                        android:textColor="@color/on_surface_dark" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <!-- فصيلة الدم -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilBlood"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:hint="فصيلة الدم *"
-                    app:errorIconDrawable="@null"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp">
-
-                    <AutoCompleteTextView
-                        android:id="@+id/actvBlood"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="none"
-                        android:text="O+"
-                        android:textColor="@color/on_surface_dark" />
-                </com.google.android.material.textfield.TextInputLayout>
-            </LinearLayout>
-
-            <!-- المحافظة (سطر كامل مستقل لجمالية العرض وسهولة الاختيار) -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilGovernorate"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="المحافظة *"
-                app:errorIconDrawable="@null"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp"
-                android:layout_marginBottom="12dp">
-
-                <AutoCompleteTextView
-                    android:id="@+id/actvGovernorate"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none"
-                    android:text="صنعاء"
-                    android:textColor="@color/on_surface_dark" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- ربط حساب Google والبريد الإلكتروني -->
+            <!-- البطاقة الأولى: البيانات الأساسية -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
-                app:cardBackgroundColor="@color/surface_dark_elevated"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="1.5dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/brand_stroke_alpha">
+                app:strokeColor="@color/brand_stroke_alpha"
+                app:cardBackgroundColor="@color/surface_dark_elevated"
+                android:layout_marginBottom="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_card_3d_glass"
-                    android:padding="12dp">
+                    android:padding="14dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="البريد الإلكتروني"
+                        android:text="@string/activity_complete_patient_profile_text_2"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_primary"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="10dp" />
+
+                    <!-- الاسم الكامل -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/activity_complete_patient_profile_text_3"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark_secondary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="4dp" />
+
+                    <EditText
+                        android:id="@+id/etFullName"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_input_field_luxury"
+                        android:hint="الاسم ثلاثي أو رباعي"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark"
+                        android:textColorHint="@color/on_surface_dark_tertiary"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:paddingHorizontal="12dp"
+                        android:inputType="textPersonName"
+                        android:maxLength="60"
+                        android:maxLines="1"
+                        android:singleLine="true" />
+
+                    <TextView
+                        android:id="@+id/tvErrFullName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_danger"
+                        android:textSize="12sp"
+                        android:layout_marginTop="3dp"
+                        android:visibility="gone" />
+
+                    <!-- رقم الهاتف -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/activity_complete_patient_profile_text_4"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark_secondary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="4dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_input_field_luxury"
+                        android:paddingHorizontal="10dp">
+
+                        <EditText
+                            android:id="@+id/etPhone"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="7XXXXXXXX"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/on_surface_dark"
+                            android:textColorHint="@color/on_surface_dark_tertiary"
+                            android:textSize="13sp"
+                            android:gravity="center_vertical|start"
+                            android:inputType="number"
+                            android:maxLength="9"
+                            android:maxLines="1"
+                            android:singleLine="true" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_status_confirmed"
+                            android:backgroundTint="@color/brand_primary_soft"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="3dp"
+                            android:text="@string/activity_complete_patient_profile_text_5"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvErrPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_danger"
+                        android:textSize="12sp"
+                        android:layout_marginTop="3dp"
+                        android:visibility="gone" />
+
+                    <!-- صف العمر وفصيلة الدم متساويان 50% / 50% -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:baselineAligned="false"
+                        android:layout_marginTop="10dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:layout_marginEnd="6dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/activity_complete_patient_profile_text_6"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark_secondary"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold"
+                                android:layout_marginBottom="4dp" />
+
+                            <EditText
+                                android:id="@+id/etAge"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_input_field_luxury"
+                                android:hint="مثال: 25"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark"
+                                android:textColorHint="@color/on_surface_dark_tertiary"
+                                android:textSize="13sp"
+                                android:paddingHorizontal="12dp"
+                                android:inputType="number"
+                                android:maxLength="3"
+                                android:singleLine="true" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:layout_marginStart="6dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/activity_complete_patient_profile_text_7"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/on_surface_dark_secondary"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold"
+                                android:layout_marginBottom="4dp" />
+
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:background="@drawable/bg_input_field_luxury">
+
+                                <AutoCompleteTextView
+                                    android:id="@+id/actvBlood"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@android:color/transparent"
+                                    android:fontFamily="@font/font_cairo"
+                                    android:inputType="none"
+                                    android:focusable="false"
+                                    android:clickable="true"
+                                    android:paddingHorizontal="12dp"
+                                    android:text="@string/activity_complete_patient_profile_text_8"
+                                    android:textColor="@color/on_surface_dark"
+                                    android:textSize="13sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="end|center_vertical"
+                                    android:layout_marginEnd="10dp"
+                                    android:text="@string/activity_complete_patient_profile_text_9"
+                                    android:textColor="@color/brand_primary"
+                                    android:textSize="10sp" />
+                            </FrameLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvErrAge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_danger"
+                        android:textSize="12sp"
+                        android:layout_marginTop="3dp"
+                        android:visibility="gone" />
+
+                    <!-- المحافظة -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/activity_complete_patient_profile_text_10"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark_secondary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="4dp" />
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_input_field_luxury">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/actvGovernorate"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@android:color/transparent"
+                            android:fontFamily="@font/font_cairo"
+                            android:inputType="none"
+                            android:focusable="false"
+                            android:clickable="true"
+                            android:paddingHorizontal="12dp"
+                            android:text="@string/activity_complete_patient_profile_text_11"
+                            android:textColor="@color/on_surface_dark"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end|center_vertical"
+                            android:layout_marginEnd="12dp"
+                            android:text="@string/activity_complete_patient_profile_text_9"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="10sp" />
+                    </FrameLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- البطاقة الثانية: البريد الإلكتروني وكلمة المرور -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="1.5dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/brand_stroke_alpha"
+                app:cardBackgroundColor="@color/surface_dark_elevated"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/activity_complete_patient_profile_text_12"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_primary"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="10dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnConnectGoogle"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="42dp"
-                        android:layout_marginTop="8dp"
-                        android:layout_marginBottom="8dp"
-                        android:text="ربط الحساب عبر Google"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/activity_complete_patient_profile_text_13"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark"
-                        android:textSize="12sp"
+                        android:textSize="12.5sp"
                         android:textStyle="bold"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        app:cornerRadius="10dp"
-                        app:strokeColor="@color/brand_stroke_alpha" />
+                        app:icon="@drawable/ic_google_logo"
+                        app:iconTint="@null"
+                        app:iconSize="16dp"
+                        app:iconGravity="textStart"
+                        app:cornerRadius="12dp"
+                        app:strokeColor="@color/border_field"
+                        app:backgroundTint="@color/google_btn_bg" />
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/tilEmail"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/activity_complete_patient_profile_text_14"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark_secondary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="4dp" />
+
+                    <EditText
+                        android:id="@+id/etEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_input_field_luxury"
+                        android:hint="example@gmail.com (اختياري)"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark"
+                        android:textColorHint="@color/on_surface_dark_tertiary"
+                        android:textSize="13sp"
+                        android:paddingHorizontal="12dp"
+                        android:inputType="textEmailAddress"
+                        android:singleLine="true" />
+
+                    <!-- كلمة المرور -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/activity_complete_patient_profile_text_15"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark_secondary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="4dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_input_field_luxury"
+                        android:paddingHorizontal="12dp">
+
+                        <EditText
+                            android:id="@+id/etPassword"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="6 خانات على الأقل"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="@color/on_surface_dark"
+                            android:textColorHint="@color/on_surface_dark_tertiary"
+                            android:textSize="13sp"
+                            android:gravity="center_vertical|start"
+                            android:includeFontPadding="false"
+                            android:paddingVertical="0dp"
+                            android:inputType="textPassword"
+                            android:singleLine="true" />
+
+                        <ImageButton
+                            android:id="@+id/btnTogglePassword"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_menu_view"
+                            app:tint="@color/on_surface_dark_tertiary"
+                            android:contentDescription="إظهار كلمة المرور" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvErrPassword"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="البريد الإلكتروني (اختياري)"
-                        app:errorIconDrawable="@null"
-                        app:boxCornerRadiusTopStart="10dp"
-                        app:boxCornerRadiusTopEnd="10dp"
-                        app:boxCornerRadiusBottomStart="10dp"
-                        app:boxCornerRadiusBottomEnd="10dp">
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_danger"
+                        android:textSize="12sp"
+                        android:layout_marginTop="3dp"
+                        android:visibility="gone" />
 
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etEmail"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="textEmailAddress"
+                    <!-- تأكيد كلمة المرور -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/activity_complete_patient_profile_text_16"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/on_surface_dark_secondary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="4dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_input_field_luxury"
+                        android:paddingHorizontal="12dp">
+
+                        <EditText
+                            android:id="@+id/etConfirmPassword"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="أعد كتابة كلمة المرور"
+                            android:fontFamily="@font/font_cairo"
                             android:textColor="@color/on_surface_dark"
-                            android:textSize="13sp" />
-                    </com.google.android.material.textfield.TextInputLayout>
+                            android:textColorHint="@color/on_surface_dark_tertiary"
+                            android:textSize="13sp"
+                            android:gravity="center_vertical|start"
+                            android:includeFontPadding="false"
+                            android:paddingVertical="0dp"
+                            android:inputType="textPassword"
+                            android:singleLine="true" />
+
+                        <ImageButton
+                            android:id="@+id/btnToggleConfirmPassword"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@android:drawable/ic_menu_view"
+                            app:tint="@color/on_surface_dark_tertiary"
+                            android:contentDescription="إظهار تأكيد كلمة المرور" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvErrConfirmPassword"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_danger"
+                        android:textSize="12sp"
+                        android:layout_marginTop="3dp"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- حقل كلمة المرور لاستعادة الحساب -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilPassword"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="كلمة المرور *"
-                app:errorIconDrawable="@null"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:passwordToggleEnabled="true"
-                android:layout_marginBottom="12dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etPassword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPassword"
-                    android:textColor="@color/on_surface_dark" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- حقل تأكيد كلمة المرور -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilConfirmPassword"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="تأكيد كلمة المرور *"
-                app:errorIconDrawable="@null"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:passwordToggleEnabled="true"
-                android:layout_marginBottom="20dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etConfirmPassword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPassword"
-                    android:textColor="@color/on_surface_dark" />
-            </com.google.android.material.textfield.TextInputLayout>
-
             <!-- زر الحفظ والإكمال -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSaveProfile"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:text="حفظ وتأكيد البيانات"
-                android:textColor="#FFFFFF"
-                android:textSize="14.5sp"
-                android:textStyle="bold"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                app:backgroundTint="@color/brand_primary"
-                app:cornerRadius="14dp"
-                android:layout_marginBottom="16dp" />
+                android:layout_height="wrap_content">
 
-            <ProgressBar
-                android:id="@+id/progressBar"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:visibility="gone" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSaveProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="@string/activity_complete_patient_profile_text_17"
+                    android:fontFamily="@font/font_cairo"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    app:backgroundTint="@color/brand_primary"
+                    app:cornerRadius="14dp"
+                    android:elevation="2dp" />
+
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/brand_primary"
+                    android:visibility="gone" />
+            </FrameLayout>
 
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </ScrollView>
+</LinearLayout>

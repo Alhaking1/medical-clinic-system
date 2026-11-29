@@ -42,7 +42,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="طبيبك"
+            android:text="@string/activity_login_text_1"
             android:textColor="#0F172A"
             android:textSize="34sp"
             android:textStyle="bold"
@@ -51,7 +51,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="TABEEBAK HEALTHCARE"
+            android:text="@string/activity_login_text_2"
             android:textColor="#0D9488"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="منظومة الرعاية وحجز المواعيد الطبية الذكية"
+            android:text="@string/activity_login_text_3"
             android:textColor="#64748B"
             android:textSize="13sp" />
 
@@ -100,7 +100,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🔒 دخول المريض الموحّد والمشفّر"
+                        android:text="@string/activity_login_text_4"
                         android:textColor="#0D9488"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
@@ -158,7 +158,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="start"
                     android:layout_marginTop="10dp"
-                    android:text="نسيت كلمة المرور؟"
+                    android:text="@string/activity_login_text_5"
                     android:textColor="#0D9488"
                     android:textSize="12sp"
                     android:textStyle="bold"
@@ -170,7 +170,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="54dp"
                     android:layout_marginTop="18dp"
-                    android:text="تسجيل الدخول"
+                    android:text="@string/activity_login_text_6"
                     android:textColor="#FFFFFF"
                     android:textSize="15sp"
                     android:textStyle="bold"
@@ -188,7 +188,7 @@
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="16dp"
-            android:text="تصفح الخدمات الطبية كزائر"
+            android:text="@string/activity_login_text_7"
             android:textColor="#0D9488"
             android:textSize="13.5sp"
             app:cornerRadius="16dp"
@@ -206,7 +206,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ليس لديك ملف طبي؟"
+                android:text="@string/activity_login_text_8"
                 android:textColor="#64748B"
                 android:textSize="13sp" />
 
@@ -215,7 +215,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:text="افتح ملفاً جديداً مجاناً"
+                android:text="@string/activity_login_text_9"
                 android:textColor="#0D9488"
                 android:textSize="13sp"
                 android:textStyle="bold"
@@ -227,7 +227,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="🔒 بياناتك الطبية مشفرة ومحمية وفق معايير AES-256"
+            android:text="@string/activity_login_text_10"
             android:textColor="#94A3B8"
             android:textSize="10.5sp" />
 

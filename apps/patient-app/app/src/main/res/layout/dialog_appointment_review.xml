@@ -27,7 +27,7 @@
                 android:layout_height="38dp"
                 android:background="#FEF3C7"
                 android:gravity="center"
-                android:text="⭐"
+                android:text="@string/dialog_appointment_review_text_1"
                 android:textSize="20sp"
                 android:layout_marginEnd="10dp" />
 
@@ -40,7 +40,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="تقييم الزيارة والخدمة الطبية"
+                    android:text="@string/dialog_appointment_review_text_2"
                     android:textColor="#0F172A"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -50,7 +50,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="رأيك يساعدنا في تحسين جودة الرعاية لجميع المرضى"
+                    android:text="@string/dialog_appointment_review_text_3"
                     android:textColor="#64748B"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -79,7 +79,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🛡️"
+                android:text="@string/dialog_appointment_review_text_4"
                 android:textSize="14sp"
                 android:layout_marginEnd="8dp" />
 
@@ -87,7 +87,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="تقييم موثق: تم التحقق من زيارتك وحضورك الفعلي للعيادة ✅"
+                android:text="@string/dialog_appointment_review_text_5"
                 android:textColor="#047857"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
@@ -125,7 +125,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🏥 العيادة ونظافة المرفق"
+                        android:text="@string/dialog_appointment_review_text_6"
                         android:textColor="#1E293B"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -158,7 +158,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="👨‍⚕️ الطبيب المعالج والاهتمام"
+                        android:text="@string/dialog_appointment_review_text_7"
                         android:textColor="#1E293B"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -191,7 +191,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="👩‍💼 الاستقبال وتنظيم الدور"
+                        android:text="@string/dialog_appointment_review_text_8"
                         android:textColor="#1E293B"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -224,7 +224,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="✨ سرعة الخدمة وتجربة الانتظار"
+                        android:text="@string/dialog_appointment_review_text_9"
                         android:textColor="#1E293B"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -246,7 +246,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ملاحظات أو مقترحات إضافية (اختياري):"
+                    android:text="@string/dialog_appointment_review_text_10"
                     android:textColor="#475569"
                     android:textSize="12.5sp"
                     android:textStyle="bold"
@@ -280,7 +280,7 @@
                 android:layout_height="50dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                android:text="إلغاء"
+                android:text="@string/dialog_appointment_review_text_11"
                 android:textColor="#64748B"
                 android:textSize="13.5sp"
                 app:cornerRadius="14dp"
@@ -294,7 +294,7 @@
                 android:layout_height="50dp"
                 android:layout_weight="2"
                 android:layout_marginStart="6dp"
-                android:text="إرسال التقييم ⭐"
+                android:text="@string/dialog_appointment_review_text_12"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold"

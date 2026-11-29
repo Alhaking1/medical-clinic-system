@@ -132,7 +132,7 @@ fun AuraLoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SilkWhite)
+            .background(palette.canvasBackground)
     ) {
         Column(
             Modifier
@@ -194,8 +194,8 @@ fun AuraLoginScreen(
                             spotColor = SereneEmerald.copy(alpha = 0.08f)
                         ),
                     shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = androidx.compose.foundation.BorderStroke(1.2.dp, Color(0xFFE2E8F0))
+                    colors = CardDefaults.cardColors(containerColor = palette.cardBackground),
+                    border = androidx.compose.foundation.BorderStroke(1.2.dp, palette.canvasBorder)
                 ) {
                     Column(Modifier.padding(22.dp)) {
                         // شريط أمان علوي للبطاقة
@@ -204,14 +204,14 @@ fun AuraLoginScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFFF0FDFA))
+                                .background(palette.teal.copy(alpha = 0.10f))
                                 .padding(horizontal = 12.dp, vertical = 7.dp)
                         ) {
-                            LiveDot(color = SereneEmerald)
+                            LiveDot(color = palette.teal)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "بوابة المراجعين الآمنة",
-                                color = SereneEmerald,
+                                color = palette.teal,
                                 fontFamily = Cairo,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -271,11 +271,11 @@ fun AuraLoginScreen(
                                         .size(20.dp)
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(
-                                            if (rememberMe) SereneEmerald else Color.White
+                                            if (rememberMe) palette.teal else palette.cardBackground
                                         )
                                         .border(
                                             width = 1.2.dp,
-                                            color = if (rememberMe) SereneEmerald else Color(0xFFCBD5E1),
+                                            color = if (rememberMe) palette.teal else palette.canvasBorder,
                                             shape = RoundedCornerShape(6.dp)
                                         ),
                                     contentAlignment = Alignment.Center
@@ -295,15 +295,15 @@ fun AuraLoginScreen(
                                     "تذكرني على هذا الجهاز",
                                     color = palette.textSecondary,
                                     fontFamily = Cairo,
-                                    fontSize = 11.5.sp
+                                    fontSize = 12.sp
                                 )
                             }
                             Spacer(Modifier.weight(1f))
                             Text(
                                 "نسيت كلمة المرور؟",
-                                color = SereneEmerald,
+                                color = palette.teal,
                                 fontFamily = Cairo,
-                                fontSize = 11.5.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .clip(CircleShape)
@@ -323,8 +323,8 @@ fun AuraLoginScreen(
                                     .fillMaxWidth()
                                     .padding(top = 16.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFFFEF2F2))
-                                    .border(1.dp, Color(0xFFFCA5A5), RoundedCornerShape(12.dp))
+                                    .background(palette.danger.copy(alpha = 0.10f))
+                                    .border(1.dp, palette.danger.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
                                     .padding(horizontal = 14.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -332,7 +332,7 @@ fun AuraLoginScreen(
                                     AuraGlyph.Close,
                                     null,
                                     size = 16.dp,
-                                    tint = Color(0xFFDC2626),
+                                    tint = palette.danger,
                                     stroke = 2.2f
                                 )
                                 Spacer(Modifier.width(10.dp))
@@ -340,7 +340,7 @@ fun AuraLoginScreen(
                                     serverError ?: "",
                                     color = Color(0xFFDC2626),
                                     fontFamily = Cairo,
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium
                                 )
                             }

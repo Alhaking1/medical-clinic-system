@@ -3,11 +3,13 @@ package com.medical.clinic.aura.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import java.util.Calendar
 
 /**
  * 👑 THE HEALING CANVAS THEME
@@ -16,11 +18,38 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun AuraTheme(
+    /** null = automatic hour-based choice via paletteForHour(hour). */
+    darkTheme: Boolean? = null,
     content: @Composable () -> Unit
 ) {
-    val palette = HealingCanvasPalette
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    val palette = when (darkTheme) {
+        null -> paletteForHour(hour)
+        true -> NightCanvasPalette
+        false -> HealingCanvasPalette
+    }
 
-    val scheme = lightColorScheme(
+    val scheme = if (palette.isNight) darkColorScheme(
+        primary = palette.teal,
+        onPrimary = MidnightCanvas,
+        primaryContainer = palette.tealDeep,
+        onPrimaryContainer = NightTextPrimary,
+        secondary = palette.teal,
+        onSecondary = MidnightCanvas,
+        secondaryContainer = MidnightSurface,
+        onSecondaryContainer = NightTextPrimary,
+        tertiary = Color(0xFF38BDF8),
+        onTertiary = MidnightCanvas,
+        background = palette.canvasBackground,
+        onBackground = palette.textPrimary,
+        surface = palette.cardBackground,
+        onSurface = palette.textPrimary,
+        surfaceVariant = MidnightSurface,
+        onSurfaceVariant = palette.textSecondary,
+        outline = palette.canvasBorder,
+        error = palette.danger,
+        onError = Color.White
+    ) else lightColorScheme(
         primary = SereneEmerald,
         onPrimary = Color.White,
         primaryContainer = SereneEmeraldLight,
@@ -38,7 +67,7 @@ fun AuraTheme(
         surfaceVariant = SilkWhite,
         onSurfaceVariant = MutedCharcoal,
         outline = CanvasBorder,
-        error = Color(0xFFDC2626),
+        error = Color(0xFFEF4444), // matches @color/brand_danger
         onError = Color.White
     )
 

@@ -39,7 +39,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:text="🩺"
+                        android:text="@string/fragment_doctor_dashboard_text_1"
                         android:textSize="30sp" />
 
                 </FrameLayout>
@@ -55,7 +55,7 @@
                         android:id="@+id/tvWelcome"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="مرحباً، د. أحمد"
+                        android:text="@string/fragment_doctor_dashboard_text_2"
                         android:textColor="@color/on_surface_dark"
                         android:textSize="20sp"
                         android:textStyle="bold" />
@@ -64,7 +64,7 @@
                         android:id="@+id/tvClinic"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="عيادة النور"
+                        android:text="@string/fragment_doctor_dashboard_text_3"
                         android:textColor="@color/on_surface_dark_secondary"
                         android:textSize="13sp"
                         android:layout_marginTop="4dp" />
@@ -75,7 +75,7 @@
                     android:id="@+id/tvDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="اليوم"
+                    android:text="@string/fragment_doctor_dashboard_text_4"
                     android:textColor="@color/brand_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -117,14 +117,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="📋"
+                        android:text="@string/fragment_doctor_dashboard_text_5"
                         android:textSize="24sp" />
 
                     <TextView
                         android:id="@+id/tvTotalToday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/fragment_doctor_dashboard_text_6"
                         android:textColor="@color/brand_primary"
                         android:textSize="28sp"
                         android:textStyle="bold"
@@ -133,7 +133,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="إجمالي اليوم"
+                        android:text="@string/fragment_doctor_dashboard_text_7"
                         android:textColor="@color/on_surface_dark_secondary"
                         android:textSize="12sp" />
 
@@ -153,14 +153,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="✅"
+                        android:text="@string/fragment_doctor_dashboard_text_8"
                         android:textSize="24sp" />
 
                     <TextView
                         android:id="@+id/tvCompleted"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/fragment_doctor_dashboard_text_6"
                         android:textColor="@color/brand_secondary"
                         android:textSize="28sp"
                         android:textStyle="bold"
@@ -169,7 +169,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="مكتملة"
+                        android:text="@string/fragment_doctor_dashboard_text_9"
                         android:textColor="@color/on_surface_dark_secondary"
                         android:textSize="12sp" />
 
@@ -201,14 +201,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="⏳"
+                        android:text="@string/fragment_doctor_dashboard_text_10"
                         android:textSize="24sp" />
 
                     <TextView
                         android:id="@+id/tvWaiting"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/fragment_doctor_dashboard_text_6"
                         android:textColor="@color/status_waiting"
                         android:textSize="28sp"
                         android:textStyle="bold"
@@ -217,7 +217,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="في الانتظار"
+                        android:text="@string/fragment_doctor_dashboard_text_11"
                         android:textColor="@color/on_surface_dark_secondary"
                         android:textSize="12sp" />
 
@@ -237,14 +237,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🔵"
+                        android:text="@string/fragment_doctor_dashboard_text_12"
                         android:textSize="24sp" />
 
                     <TextView
                         android:id="@+id/tvInProgress"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/fragment_doctor_dashboard_text_6"
                         android:textColor="@color/status_in_progress"
                         android:textSize="28sp"
                         android:textStyle="bold"
@@ -253,7 +253,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="قيد الفحص"
+                        android:text="@string/fragment_doctor_dashboard_text_13"
                         android:textColor="@color/on_surface_dark_secondary"
                         android:textSize="12sp" />
 
@@ -282,7 +282,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="⚡ إجراءات سريعة"
+                android:text="@string/fragment_doctor_dashboard_text_14"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -298,7 +298,7 @@
                     android:layout_width="0dp"
                     android:layout_height="52dp"
                     android:layout_weight="1"
-                    android:text="📋 الطابور"
+                    android:text="@string/fragment_doctor_dashboard_text_15"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     app:cornerRadius="12dp"
@@ -310,7 +310,7 @@
                     android:layout_width="0dp"
                     android:layout_height="52dp"
                     android:layout_weight="1"
-                    android:text="🎯 التالي"
+                    android:text="@string/fragment_doctor_dashboard_text_16"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     app:cornerRadius="12dp"
@@ -340,7 +340,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="📊 إحصائيات إضافية"
+                android:text="@string/fragment_doctor_dashboard_text_17"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -357,7 +357,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="👥 مرضى جدد"
+                    android:text="@string/fragment_doctor_dashboard_text_18"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="14sp"
                     android:layout_weight="1" />
@@ -366,7 +366,7 @@
                     android:id="@+id/tvNewPatients"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0"
+                    android:text="@string/fragment_doctor_dashboard_text_6"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -390,7 +390,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="💰 الإيرادات"
+                    android:text="@string/fragment_doctor_dashboard_text_19"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="14sp"
                     android:layout_weight="1" />
@@ -399,7 +399,7 @@
                     android:id="@+id/tvRevenue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0"
+                    android:text="@string/fragment_doctor_dashboard_text_6"
                     android:textColor="@color/brand_secondary"
                     android:textSize="16sp"
                     android:textStyle="bold" />

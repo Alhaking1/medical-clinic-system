@@ -32,7 +32,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="الإشعارات والتنبيهات 🔔"
+            android:text="@string/dialog_notifications_text_1"
             android:textColor="@color/on_surface_dark"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -41,7 +41,7 @@
             android:id="@+id/btnMarkAllRead"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="تحديد الكل كمقروء"
+            android:text="@string/dialog_notifications_text_2"
             android:textColor="@color/brand_primary"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -71,13 +71,13 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🔕"
+            android:text="@string/dialog_notifications_text_3"
             android:textSize="40sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="لا توجد تنبيهات جديدة"
+            android:text="@string/dialog_notifications_text_4"
             android:textColor="@color/on_surface_dark"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -86,7 +86,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ستصلك إشعارات بمواعيدك وتذكيرات الكشوفات والعروض هنا."
+            android:text="@string/dialog_notifications_text_5"
             android:textColor="@color/on_surface_dark_tertiary"
             android:textSize="12sp"
             android:gravity="center"
@@ -108,7 +108,7 @@
         android:layout_marginStart="20dp"
         android:layout_marginEnd="20dp"
         android:layout_marginTop="16dp"
-        android:text="إغلاق"
+        android:text="@string/dialog_notifications_text_6"
         android:textSize="14sp"
         android:textStyle="bold"
         android:textColor="@color/brand_primary"

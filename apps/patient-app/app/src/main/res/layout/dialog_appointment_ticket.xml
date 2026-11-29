@@ -19,7 +19,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="بطاقة الحجز والدور"
+        android:text="@string/dialog_appointment_ticket_text_1"
         android:textColor="@color/on_surface_dark"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -28,7 +28,7 @@
         android:id="@+id/tvTicketBookingCode"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="رمز الحجز: #TAB-1042"
+        android:text="@string/dialog_appointment_ticket_text_2"
         android:textColor="@color/brand_primary"
         android:textSize="14sp"
         android:textStyle="bold"
@@ -71,7 +71,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="الطبيب:"
+                android:text="@string/dialog_appointment_ticket_text_3"
                 android:textColor="@color/on_surface_dark_tertiary"
                 android:textSize="13sp" />
 
@@ -79,7 +79,7 @@
                 android:id="@+id/tvTicketDoctor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="د. محمد العمري"
+                android:text="@string/dialog_appointment_ticket_text_4"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -95,7 +95,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="العيادة / المستشفى:"
+                android:text="@string/dialog_appointment_ticket_text_5"
                 android:textColor="@color/on_surface_dark_tertiary"
                 android:textSize="13sp" />
 
@@ -103,7 +103,7 @@
                 android:id="@+id/tvTicketClinic"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="مستشفى الأمل"
+                android:text="@string/dialog_appointment_ticket_text_6"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -119,7 +119,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="الموعد:"
+                android:text="@string/dialog_appointment_ticket_text_7"
                 android:textColor="@color/on_surface_dark_tertiary"
                 android:textSize="13sp" />
 
@@ -127,7 +127,7 @@
                 android:id="@+id/tvTicketTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="2026-10-10 | 10:00 ص"
+                android:text="@string/dialog_appointment_ticket_text_8"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -143,7 +143,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="رقم الدور في العيادة:"
+                android:text="@string/dialog_appointment_ticket_text_9"
                 android:textColor="@color/on_surface_dark_tertiary"
                 android:textSize="13sp" />
 
@@ -157,7 +157,7 @@
                     android:id="@+id/tvTicketQueue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="#3"
+                    android:text="@string/dialog_appointment_ticket_text_10"
                     android:textColor="#0D9488"
                     android:textSize="28sp"
                     android:textStyle="bold"
@@ -176,7 +176,7 @@
                     android:paddingEnd="8dp"
                     android:paddingTop="2dp"
                     android:paddingBottom="2dp"
-                    android:text="👑 حجز ذهبي"
+                    android:text="@string/dialog_appointment_ticket_text_11"
                     android:textColor="@color/banner_warning_text"
                     android:textSize="11sp"
                     android:textStyle="bold"
@@ -196,7 +196,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="رقم الحوالة:"
+                android:text="@string/dialog_appointment_ticket_text_12"
                 android:textColor="@color/on_surface_dark_tertiary"
                 android:textSize="13sp" />
 
@@ -204,7 +204,7 @@
                 android:id="@+id/tvTicketTxId"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="—"
+                android:text="@string/dialog_appointment_ticket_text_13"
                 android:textColor="@color/brand_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -236,7 +236,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🚦"
+                android:text="@string/dialog_appointment_ticket_text_14"
                 android:textSize="18sp"
                 android:layout_marginEnd="8dp" />
 
@@ -245,7 +245,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="جاري تتبع الدور اللحظي..."
+                android:text="@string/dialog_appointment_ticket_text_15"
                 android:textSize="13sp"
                 android:textColor="#334155"
                 android:textStyle="bold" />
@@ -264,7 +264,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginEnd="6dp"
-            android:text="موقع العيادة 📍"
+            android:text="@string/dialog_appointment_ticket_text_16"
             android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="@color/brand_primary"
@@ -279,7 +279,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
-            android:text="نسخ الرمز 📋"
+            android:text="@string/dialog_appointment_ticket_text_17"
             android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="@color/brand_primary_dark"
@@ -293,7 +293,7 @@
         android:id="@+id/btnTicketClose"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:text="إغلاق تفاصيل الحجز"
+        android:text="@string/dialog_appointment_ticket_text_18"
         android:textSize="14sp"
         android:textStyle="bold"
         android:textColor="@color/white"

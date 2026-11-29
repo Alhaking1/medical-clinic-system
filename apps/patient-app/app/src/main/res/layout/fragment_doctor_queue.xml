@@ -11,7 +11,7 @@
         android:id="@+id/tvHeader"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="📋 الطابور"
+        android:text="@string/fragment_doctor_queue_text_1"
         android:textColor="@color/on_surface_dark"
         android:textSize="22sp"
         android:textStyle="bold"
@@ -54,13 +54,13 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="📭"
+            android:text="@string/fragment_doctor_queue_text_2"
             android:textSize="80sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="الطابور فارغ"
+            android:text="@string/fragment_doctor_queue_text_3"
             android:textColor="@color/on_surface_dark"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -69,7 +69,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="لا يوجد مرضى في الطابور حالياً"
+            android:text="@string/fragment_doctor_queue_text_4"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp"
             android:layout_marginTop="8dp" />

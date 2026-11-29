@@ -2,14 +2,12 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="235dp"
+    android:layout_width="196dp"
     android:layout_height="wrap_content"
-    android:layout_marginStart="6dp"
-    android:layout_marginEnd="6dp"
-    android:layout_marginTop="6dp"
-    android:layout_marginBottom="10dp"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
+    android:layout_marginHorizontal="5dp"
+    android:layout_marginVertical="4dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="1.5dp"
     app:strokeWidth="1dp"
     app:strokeColor="@color/border_field"
     app:cardBackgroundColor="@color/surface_dark_elevated">
@@ -17,127 +15,123 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:layoutDirection="rtl">
 
-        <!-- صورة المستشفى العلوية مع شارة الحالة -->
+        <!-- رأس المستشفى الأنيق -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="95dp"
-            android:background="@color/brand_primary_soft">
+            android:layout_height="76dp"
+            android:background="@drawable/bg_card_offers_teal">
 
             <ImageView
                 android:id="@+id/ivHospitalImage"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:src="@drawable/bg_card_offers_teal" />
+                android:visibility="gone"
+                android:contentDescription="صورة المستشفى" />
 
-            <TextView
-                android:id="@+id/tvHospitalEmoji"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <FrameLayout
+                android:id="@+id/flHospitalIconWrap"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:layout_gravity="center"
-                android:text="🏥"
-                android:textSize="34sp" />
+                android:background="@drawable/bg_circle_primary"
+                android:backgroundTint="#33FFFFFF">
 
-            <!-- شارة الحالة في الزاوية -->
+                <TextView
+                    android:id="@+id/tvHospitalEmoji"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="@string/item_hospital_card_text_1"
+                    android:textSize="22sp" />
+            </FrameLayout>
+
+            <!-- شارة الحالة المختصرة -->
             <TextView
                 android:id="@+id/tvHospitalStatusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|end"
-                android:layout_margin="8dp"
-                android:background="@drawable/bg_tab_pill_inactive"
+                android:layout_margin="7dp"
+                android:background="@drawable/bg_pill_status_upcoming"
                 android:backgroundTint="@color/surface_dark_elevated"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="🟢 مفتوح الآن"
+                android:paddingHorizontal="7dp"
+                android:paddingVertical="2dp"
+                android:text="@string/item_hospital_card_text_2"
+                android:fontFamily="@font/font_cairo"
                 android:textColor="@color/brand_primary"
-                android:textSize="10.5sp"
+                android:textSize="9.5sp"
                 android:textStyle="bold" />
         </FrameLayout>
 
-        <!-- تفاصيل المستشفى -->
+        <!-- معلومات المستشفى المختصرة -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="10dp">
 
             <TextView
                 android:id="@+id/tvHospitalName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="مستشفى السلام"
+                android:text="@string/item_hospital_card_text_3"
+                android:fontFamily="@font/font_cairo"
                 android:textColor="@color/on_surface_dark"
-                android:textSize="15sp"
+                android:textSize="13.5sp"
                 android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end" />
 
-            <!-- الموقع والشارع -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="4dp">
+                android:layout_marginTop="2dp">
 
                 <ImageView
-                    android:layout_width="13dp"
-                    android:layout_height="13dp"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
                     android:src="@drawable/ic_location_pin"
-                    app:tint="@color/brand_primary" />
+                    app:tint="@color/brand_primary"
+                    android:contentDescription="الموقع" />
 
                 <TextView
                     android:id="@+id/tvHospitalCity"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:text="عدن - خورمكسر"
-                    android:textColor="@color/on_surface_dark_secondary"
-                    android:textSize="11.5sp"
+                    android:text="@string/item_hospital_card_text_4"
+                    android:fontFamily="@font/font_cairo"
+                    android:textColor="@color/on_surface_dark_tertiary"
+                    android:textSize="11sp"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>
 
-            <!-- ساعات العمل -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/tvHospitalWorkingHours"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="3dp">
+                android:visibility="gone" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🕒"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:id="@+id/tvHospitalWorkingHours"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:text="من 08:00 ص إلى 10:00 م"
-                    android:textColor="@color/on_surface_dark_tertiary"
-                    android:textSize="10.5sp" />
-            </LinearLayout>
-
-            <!-- زر الحجز والتفاصيل الفاخر الموحد -->
+            <!-- زر العرض المتناسق -->
             <TextView
                 android:id="@+id/tvHospitalSpecialtiesCount"
                 android:layout_width="match_parent"
-                android:layout_height="34dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_tab_pill_active"
+                android:layout_height="30dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_pill_status_confirmed"
+                android:backgroundTint="@color/brand_primary_soft"
                 android:gravity="center"
-                android:text="حجز كشف عيادة ❯"
-                android:textColor="#FFFFFF"
-                android:textSize="11.5sp"
+                android:text="@string/item_hospital_card_text_5"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/brand_primary"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

@@ -20,7 +20,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="🩺"
+            android:text="@string/layout_empty_state_modern_text_1"
             android:textSize="40sp" />
     </FrameLayout>
 
@@ -30,7 +30,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
-        android:text="لا توجد نتائج حالياً"
+        android:text="@string/layout_empty_state_modern_text_2"
         android:textColor="@color/on_surface_dark"
         android:textSize="17sp"
         android:textStyle="bold"
@@ -42,7 +42,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="لم نتمكن من العثور على أطباء يطابقون بحثك. جرب اختيار تخصص أو محافظة أخرى."
+        android:text="@string/layout_empty_state_modern_text_3"
         android:textColor="@color/on_surface_dark_secondary"
         android:textSize="13sp"
         android:gravity="center"
@@ -54,7 +54,7 @@
         android:layout_width="wrap_content"
         android:layout_height="44dp"
         android:layout_marginTop="20dp"
-        android:text="إعادة ضبط البحث 🔄"
+        android:text="@string/layout_empty_state_modern_text_4"
         android:textColor="#FFFFFF"
         android:textSize="13sp"
         android:textStyle="bold"

@@ -55,7 +55,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="روشتة وتقرير طبي موثق"
+                        android:text="@string/dialog_record_details_text_1"
                         android:textColor="#065F46"
                         android:textSize="15.5sp"
                         android:textStyle="bold" />
@@ -64,7 +64,7 @@
                         android:id="@+id/tvModalRecordCode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="كود التقرير: #REC-8841"
+                        android:text="@string/dialog_record_details_text_2"
                         android:textColor="#0D9488"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -73,7 +73,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="معتمد ✅"
+                    android:text="@string/dialog_record_details_text_3"
                     android:textColor="#047857"
                     android:textSize="11.5sp"
                     android:textStyle="bold"
@@ -95,7 +95,7 @@
                     android:id="@+id/tvModalRecordDoctor"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="الطبيب المعالج: د. أحمد خالد الشرعبي"
+                    android:text="@string/dialog_record_details_text_4"
                     android:textColor="#0F172A"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -104,7 +104,7 @@
                     android:id="@+id/tvModalRecordDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="تاريخ الكشف: 2026-10-12"
+                    android:text="@string/dialog_record_details_text_5"
                     android:textColor="#64748B"
                     android:textSize="12sp"
                     android:layout_marginTop="3dp" />
@@ -121,14 +121,14 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🩺"
+                    android:text="@string/dialog_record_details_text_6"
                     android:textSize="14sp"
                     android:layout_marginEnd="6dp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="التشخيص الطبي السريري:"
+                    android:text="@string/dialog_record_details_text_7"
                     android:textColor="#0F172A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -140,7 +140,7 @@
                 android:layout_height="wrap_content"
                 android:background="#F1F5F9"
                 android:padding="12dp"
-                android:text="التهاب ملتحمة حاد وحساسية موسمية مصحوبة بجفاف خفيف"
+                android:text="@string/dialog_record_details_text_8"
                 android:textColor="#1E293B"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp"
@@ -157,14 +157,14 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="💊"
+                    android:text="@string/dialog_record_details_text_9"
                     android:textSize="14sp"
                     android:layout_marginEnd="6dp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="الأدوية والجرعات (الروشتة):"
+                    android:text="@string/dialog_record_details_text_10"
                     android:textColor="#0F172A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -176,7 +176,7 @@
                 android:layout_height="wrap_content"
                 android:background="#F0FDF4"
                 android:padding="12dp"
-                android:text="1. قطرة Systane Ultra: قطرة 3 مرات يومياً\n2. مرهم Tobradex للعين: قبل النوم لمدة 5 أيام"
+                android:text="@string/dialog_record_details_text_11"
                 android:textColor="#065F46"
                 android:textSize="13sp"
                 android:textStyle="bold"
@@ -194,14 +194,14 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🔬"
+                    android:text="@string/dialog_record_details_text_12"
                     android:textSize="14sp"
                     android:layout_marginEnd="6dp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="الفحوصات المخبرية المطلوبة:"
+                    android:text="@string/dialog_record_details_text_13"
                     android:textColor="#0F172A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -213,7 +213,7 @@
                 android:layout_height="wrap_content"
                 android:background="#F8FAFC"
                 android:padding="12dp"
-                android:text="لا توجد فحوصات مخبرية مطلوبة حالياً"
+                android:text="@string/dialog_record_details_text_14"
                 android:textColor="#475569"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp"
@@ -230,14 +230,14 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="💡"
+                    android:text="@string/dialog_record_details_text_15"
                     android:textSize="14sp"
                     android:layout_marginEnd="6dp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="إرشادات الطبيب للمريض:"
+                    android:text="@string/dialog_record_details_text_16"
                     android:textColor="#0F172A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -249,7 +249,7 @@
                 android:layout_height="wrap_content"
                 android:background="#FEFCE8"
                 android:padding="12dp"
-                android:text="تجنب فرك العين والابتعاد عن الغبار وأشعة الشمس المباشرة"
+                android:text="@string/dialog_record_details_text_17"
                 android:textColor="#854D0E"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp"
@@ -259,7 +259,7 @@
                 android:id="@+id/btnModalClose"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:text="إغلاق التقرير"
+                android:text="@string/dialog_record_details_text_18"
                 android:textColor="@color/white"
                 android:textSize="14sp"
                 android:textStyle="bold"

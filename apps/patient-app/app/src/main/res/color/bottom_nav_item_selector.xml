@@ -3,5 +3,5 @@
     <item android:state_checked="true" android:color="@color/brand_primary" />
     <item android:state_selected="true" android:color="@color/brand_primary" />
     <item android:state_pressed="true" android:color="@color/brand_primary" />
-    <item android:color="@color/on_surface_dark_disabled" />
+    <item android:color="@color/on_surface_dark_secondary" />
 </selector>

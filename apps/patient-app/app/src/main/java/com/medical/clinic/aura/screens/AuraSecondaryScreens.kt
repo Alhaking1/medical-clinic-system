@@ -110,7 +110,7 @@ fun AuraAppointmentsScreen(
                                 "طبيبك · جدول المواعيد",
                                 color = palette.textSecondary,
                                 fontFamily = Cairo,
-                                fontSize = 9.5.sp,
+                                fontSize = 12.sp,
                                 letterSpacing = 0.5.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -203,7 +203,7 @@ fun AuraAppointmentsScreen(
                                     "سنذكرك قبل موعدك بساعتين مع اتجاه الوصول.",
                                     color = palette.textSecondary,
                                     fontFamily = Cairo,
-                                    fontSize = 9.5.sp
+                                    fontSize = 12.sp
                                 )
                             }
                             Box(
@@ -212,7 +212,7 @@ fun AuraAppointmentsScreen(
                                     .background(palette.violet.copy(alpha = 0.16f))
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                             ) {
-                                Text("مفعّل", color = palette.violet, fontFamily = Cairo, fontSize = 9.sp)
+                                Text("مفعّل", color = palette.violet, fontFamily = Cairo, fontSize = 12.sp)
                             }
                         }
                     }
@@ -233,7 +233,7 @@ private fun TabSwitcher(tabs: List<String>, selected: Int, onSelect: (Int) -> Un
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xFFF1F5F9))
+            .background(palette.canvasBackground)
             .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(18.dp))
             .padding(4.dp)
     ) {
@@ -255,7 +255,7 @@ private fun TabSwitcher(tabs: List<String>, selected: Int, onSelect: (Int) -> Un
                     title,
                     color = if (active) Color.White else palette.textSecondary,
                     fontFamily = Cairo,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
                 )
             }
@@ -284,7 +284,7 @@ private fun NextAppointmentPulse(appointment: AuraAppointment, modifier: Modifie
                 "النبض القادم",
                 color = palette.teal,
                 fontFamily = Cairo,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.8.sp
             )
@@ -293,7 +293,7 @@ private fun NextAppointmentPulse(appointment: AuraAppointment, modifier: Modifie
                 "بعد ${appointment.minutesFromNow} دقيقة",
                 color = palette.textSecondary,
                 fontFamily = Cairo,
-                fontSize = 9.5.sp
+                fontSize = 12.sp
             )
         }
         Spacer(Modifier.height(12.dp))
@@ -327,7 +327,7 @@ private fun NextAppointmentPulse(appointment: AuraAppointment, modifier: Modifie
                     "${appointment.specialty} · ${appointment.time}",
                     color = palette.textSecondary,
                     fontFamily = Cairo,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
                 Spacer(Modifier.height(7.dp))
                 Box(
@@ -382,14 +382,14 @@ private fun AppointmentGlassCard(
                         color = statusColor,
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 9.sp
+                        fontSize = 12.sp
                     )
                     Text(
                         appointment.time,
                         color = palette.textPrimary,
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Black,
-                        fontSize = 10.5.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -407,7 +407,7 @@ private fun AppointmentGlassCard(
                     "${appointment.specialty} · ${appointment.clinic}",
                     color = palette.textSecondary,
                     fontFamily = Cairo,
-                    fontSize = 9.5.sp
+                    fontSize = 12.sp
                 )
             }
             StatusPill(statusText, statusColor)
@@ -467,7 +467,7 @@ private fun InfoChip(glyph: AuraGlyph, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         AuraIcon(glyph, null, size = 11.dp, tint = palette.textMuted)
         Spacer(Modifier.width(4.dp))
-        Text(text, color = palette.textSecondary, fontFamily = Cairo, fontSize = 9.sp)
+        Text(text, color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp)
     }
 }
 
@@ -496,15 +496,15 @@ private fun AppointmentTicketDialog(appointment: AuraAppointment, onDismiss: () 
                     "${appointment.dateLabel} · ${appointment.time}",
                     color = palette.textSecondary,
                     fontFamily = Cairo,
-                    fontSize = 10.5.sp
+                    fontSize = 12.sp
                 )
                 Spacer(Modifier.height(18.dp))
                 Box(
                     Modifier
                         .size(190.dp)
                         .clip(RoundedCornerShape(18.dp))
-                        .background(Color.White)
-                        .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(18.dp))
+                        .background(palette.cardBackground)
+                        .border(1.dp, palette.canvasBorder, RoundedCornerShape(18.dp))
                         .padding(14.dp)
                 ) {
                     QrArt(seed = appointment.id)
@@ -531,7 +531,7 @@ private fun TicketMeta(label: String, value: String) {
     val palette = LocalAuraPalette.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, color = palette.textMuted, fontFamily = Cairo, fontSize = 8.5.sp)
-        Text(value, color = palette.textPrimary, fontFamily = Cairo, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = palette.textPrimary, fontFamily = Cairo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -613,7 +613,7 @@ fun AuraRecordsScreen(
                             "طبيبك · الملف الصحي الموحد",
                             color = palette.textSecondary,
                             fontFamily = Cairo,
-                            fontSize = 9.5.sp,
+                            fontSize = 12.sp,
                             letterSpacing = 0.5.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -696,7 +696,7 @@ fun AuraRecordsScreen(
                                     "${record.doctor} · ${record.date}",
                                     color = palette.textSecondary,
                                     fontFamily = Cairo,
-                                    fontSize = 9.5.sp
+                                    fontSize = 12.sp
                                 )
                             }
                             GlassPill(color = record.color) {
@@ -730,7 +730,7 @@ fun AuraRecordsScreen(
                                 "البنسلين · حبوب اللقاح — تُعرض لكل طبيب قبل الوصفة.",
                                 color = palette.textSecondary,
                                 fontFamily = Cairo,
-                                fontSize = 9.5.sp
+                                fontSize = 12.sp
                             )
                         }
                         StatusPill("مهم", palette.danger)
@@ -854,7 +854,7 @@ fun AuraProfileScreen(
                             "طبيبك · بطاقة المريض الرقمية",
                             color = palette.textSecondary,
                             fontFamily = Cairo,
-                            fontSize = 9.5.sp,
+                            fontSize = 12.sp,
                             letterSpacing = 0.5.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -888,15 +888,15 @@ fun AuraProfileScreen(
                         phone ?: "+967 77X XXX XXXX",
                         color = palette.textSecondary,
                         fontFamily = Cairo,
-                        fontSize = 10.5.sp
+                        fontSize = 12.sp
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         GlassPill(color = palette.gold) {
-                            Text("AURA GOLD", color = palette.gold, fontFamily = Cairo, fontSize = 8.sp, letterSpacing = 1.sp)
+                            Text("AURA GOLD", color = palette.gold, fontFamily = Cairo, fontSize = 12.sp, letterSpacing = 1.sp)
                         }
                         GlassPill(color = palette.teal) {
-                            Text("مريض موثّق", color = palette.teal, fontFamily = Cairo, fontSize = 8.sp)
+                            Text("مريض موثّق", color = palette.teal, fontFamily = Cairo, fontSize = 12.sp)
                         }
                     }
                 }
@@ -958,7 +958,7 @@ fun AuraProfileScreen(
                                 "تخطي الانتظار · تذكير ذكي · دعم مباشر",
                                 color = palette.textSecondary,
                                 fontFamily = Cairo,
-                                fontSize = 9.5.sp
+                                fontSize = 12.sp
                             )
                         }
                         Box(
@@ -968,7 +968,7 @@ fun AuraProfileScreen(
                                 .padding(horizontal = 11.dp, vertical = 6.dp)
                                 .clickable { toast("تجربة AURA Gold مفعّلة لمدة ٣٠ يوماً") }
                         ) {
-                            Text("جرّب", color = palette.gold, fontFamily = Cairo, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("جرّب", color = palette.gold, fontFamily = Cairo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -1039,7 +1039,7 @@ fun AuraProfileScreen(
                         email ?: "صُنع بعناية في اليمن",
                         color = palette.textMuted,
                         fontFamily = Cairo,
-                        fontSize = 8.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -1065,7 +1065,7 @@ fun AuraProfileScreen(
                     "سنحفظ سجلك ومواعيدك بأمان. يمكنك العودة في أي وقت بنبضة واحدة.",
                     color = palette.textSecondary,
                     fontFamily = Cairo,
-                    fontSize = 10.5.sp,
+                    fontSize = 12.sp,
                     lineHeight = 18.sp
                 )
                 Spacer(Modifier.height(18.dp))
@@ -1092,13 +1092,13 @@ private fun MiniStat(value: String, label: String, color: Color, modifier: Modif
     Column(
         modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(16.dp))
+            .background(palette.cardBackground)
+            .border(1.dp, palette.canvasBorder, RoundedCornerShape(16.dp))
             .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, color = color, fontFamily = Cairo, fontWeight = FontWeight.Black, fontSize = 17.sp)
-        Text(label, color = palette.textSecondary, fontFamily = Cairo, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = palette.textSecondary, fontFamily = Cairo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -1131,7 +1131,7 @@ private fun ProfileRow(
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = palette.textPrimary, fontFamily = Cairo, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = palette.textMuted, fontFamily = Cairo, fontSize = 9.sp)
+            Text(subtitle, color = palette.textMuted, fontFamily = Cairo, fontSize = 12.sp)
         }
         AuraIcon(AuraGlyph.ChevronEnd, null, size = 14.dp, tint = palette.textMuted)
     }
@@ -1222,7 +1222,7 @@ private fun DigitalHealthCard(name: String, phone: String?, modifier: Modifier =
                         color = Color.White,
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -1249,14 +1249,14 @@ private fun DigitalHealthCard(name: String, phone: String?, modifier: Modifier =
                     color = Color.White.copy(alpha = 0.85f),
                     fontFamily = Cairo,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
                 Text(
                     "رقم الملف: #MED-8842",
                     color = Color.White.copy(alpha = 0.85f),
                     fontFamily = Cairo,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
             }
         }

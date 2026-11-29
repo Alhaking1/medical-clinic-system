@@ -38,7 +38,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="د"
+                    android:text="@string/item_delegation_text_1"
                     android:textColor="@color/brand_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -58,7 +58,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="د. أحمد"
+                    android:text="@string/item_delegation_text_2"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -70,7 +70,7 @@
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="قلب"
+                    android:text="@string/item_delegation_text_3"
                     android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -83,7 +83,7 @@
                 android:background="@drawable/bg_status_pending"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="قيد المراجعة"
+                android:text="@string/item_delegation_text_4"
                 android:textColor="@color/status_waiting"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -114,7 +114,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="👤"
+                    android:text="@string/item_delegation_text_5"
                     android:textSize="14sp" />
 
                 <TextView
@@ -125,7 +125,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="من: سارة → إلى: فاطمة"
+                    android:text="@string/item_delegation_text_6"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -141,7 +141,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="📅"
+                    android:text="@string/item_delegation_text_7"
                     android:textSize="14sp" />
 
                 <TextView
@@ -150,7 +150,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="2026-10-06 → 2026-11-05"
+                    android:text="@string/item_delegation_text_8"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -166,7 +166,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="📊"
+                    android:text="@string/item_delegation_text_9"
                     android:textSize="14sp" />
 
                 <TextView
@@ -175,7 +175,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="الحد الأقصى: 50 حجز"
+                    android:text="@string/item_delegation_text_10"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -191,7 +191,7 @@
             android:ellipsize="end"
             android:maxLines="3"
             android:padding="10dp"
-            android:text="💬 رسالة..."
+            android:text="@string/item_delegation_text_11"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="12sp"
             android:visibility="gone" />
@@ -213,7 +213,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_button_success"
                 android:stateListAnimator="@null"
-                android:text="✓ قبول"
+                android:text="@string/item_delegation_text_12"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -226,7 +226,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_button_danger"
                 android:stateListAnimator="@null"
-                android:text="✕ رفض"
+                android:text="@string/item_delegation_text_13"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -239,7 +239,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end"
             android:layout_marginTop="8dp"
-            android:text="قبل 3 أيام"
+            android:text="@string/item_delegation_text_14"
             android:textColor="@color/on_surface_dark_tertiary"
             android:textSize="11sp" />
 

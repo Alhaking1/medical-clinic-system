@@ -1,102 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:background="@color/surface_dark_elevated"
+    android:paddingVertical="4dp"
+    android:background="@android:color/transparent"
     android:layoutDirection="rtl">
-
-    <!-- بطاقة العنوان الفاخرة المدمجة والمختصرة -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:background="@drawable/bg_pill_status_confirmed"
-        android:backgroundTint="@color/brand_primary_soft"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp"
-        android:layout_marginBottom="14dp">
-
-        <TextView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_circle_primary"
-            android:backgroundTint="@color/brand_primary_light"
-            android:gravity="center"
-            android:text="👨‍👩‍👧"
-            android:textSize="16sp"
-            android:layout_marginEnd="10dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="إضافة فرد عائلة"
-            android:textColor="@color/brand_primary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-    </LinearLayout>
 
     <!-- اسم فرد العائلة -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="الاسم الكامل *"
-        android:textColor="@color/on_surface_dark"
-        android:textSize="12.5sp"
+        android:text="@string/dialog_add_family_member_text_1"
+        android:fontFamily="@font/font_cairo"
+        android:textColor="@color/on_surface_dark_secondary"
+        android:textSize="11.5sp"
         android:textStyle="bold"
         android:layout_marginBottom="4dp" />
 
     <EditText
         android:id="@+id/etFamilyName"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="44dp"
         android:background="@drawable/bg_input_field_luxury"
         android:hint="الاسم ثلاثي أو رباعي"
+        android:fontFamily="@font/font_cairo"
         android:textColor="@color/on_surface_dark"
         android:textColorHint="@color/on_surface_dark_tertiary"
-        android:textSize="13.5sp"
-        android:paddingHorizontal="14dp"
+        android:textSize="13sp"
+        android:gravity="center_vertical|start"
+        android:includeFontPadding="false"
+        android:paddingHorizontal="12dp"
         android:inputType="textPersonName"
-        android:layout_marginBottom="12dp" />
+        android:singleLine="true"
+        android:layout_marginBottom="10dp" />
 
-    <!-- صف صلة القرابة والعمر جنباً إلى جنب بشكل متوازن -->
+    <!-- صف صلة القرابة والعمر -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:baselineAligned="false"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="10dp">
 
-        <!-- صلة القرابة -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1.3"
+            android:layout_weight="1.25"
             android:orientation="vertical"
             android:layout_marginEnd="6dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="صلة القرابة *"
-                android:textColor="@color/on_surface_dark"
-                android:textSize="12.5sp"
+                android:text="@string/dialog_add_family_member_text_2"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark_secondary"
+                android:textSize="11.5sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="4dp" />
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_input_field_luxury">
 
                 <Spinner
                     android:id="@+id/spFamilyRelation"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="8dp"
                     android:background="@android:color/transparent" />
 
                 <TextView
@@ -104,13 +77,12 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="end|center_vertical"
                     android:layout_marginEnd="10dp"
-                    android:text="▼"
+                    android:text="@string/dialog_add_family_member_text_3"
                     android:textColor="@color/brand_primary"
-                    android:textSize="11sp" />
+                    android:textSize="10sp" />
             </FrameLayout>
         </LinearLayout>
 
-        <!-- العمر -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -121,45 +93,50 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="العمر *"
-                android:textColor="@color/on_surface_dark"
-                android:textSize="12.5sp"
+                android:text="@string/dialog_add_family_member_text_4"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark_secondary"
+                android:textSize="11.5sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="4dp" />
 
             <EditText
                 android:id="@+id/etFamilyAge"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_input_field_luxury"
-                android:hint="العمر"
+                android:hint="بالسنين"
+                android:fontFamily="@font/font_cairo"
                 android:textColor="@color/on_surface_dark"
                 android:textColorHint="@color/on_surface_dark_tertiary"
-                android:textSize="13.5sp"
-                android:paddingHorizontal="14dp"
-                android:inputType="number" />
+                android:textSize="13sp"
+                android:gravity="center_vertical|start"
+                android:includeFontPadding="false"
+                android:paddingHorizontal="12dp"
+                android:inputType="number"
+                android:singleLine="true" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- تحديد الجنس (ذكر / أنثى) - صف مستقل وكامل لضمان عدم التفاف النص عمودياً -->
+    <!-- الجنس -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="الجنس *"
-        android:textColor="@color/on_surface_dark"
-        android:textSize="12.5sp"
+        android:text="@string/dialog_add_family_member_text_5"
+        android:fontFamily="@font/font_cairo"
+        android:textColor="@color/on_surface_dark_secondary"
+        android:textSize="11.5sp"
         android:textStyle="bold"
         android:layout_marginBottom="4dp" />
 
     <RadioGroup
         android:id="@+id/rgFamilyGender"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="44dp"
         android:background="@drawable/bg_input_field_luxury"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="6dp"
-        android:layout_marginBottom="8dp">
+        android:paddingHorizontal="6dp">
 
         <RadioButton
             android:id="@+id/rbGenderMale"
@@ -167,13 +144,13 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical|start"
-            android:text="ذكر 👨"
-            android:textSize="13sp"
+            android:text="@string/dialog_add_family_member_text_6"
+            android:fontFamily="@font/font_cairo"
+            android:textSize="12.5sp"
             android:textStyle="bold"
             android:textColor="@color/on_surface_dark"
             android:buttonTint="@color/brand_primary"
             android:singleLine="true"
-            android:maxLines="1"
             android:checked="true"
             android:paddingStart="6dp" />
 
@@ -183,13 +160,13 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical|start"
-            android:text="أنثى 👩"
-            android:textSize="13sp"
+            android:text="@string/dialog_add_family_member_text_7"
+            android:fontFamily="@font/font_cairo"
+            android:textSize="12.5sp"
             android:textStyle="bold"
             android:textColor="@color/on_surface_dark"
             android:buttonTint="@color/brand_primary"
             android:singleLine="true"
-            android:maxLines="1"
             android:paddingStart="6dp" />
     </RadioGroup>
 </LinearLayout>

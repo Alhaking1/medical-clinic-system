@@ -7,6 +7,8 @@
     <color name="brand_primary_dark">#14B8A6</color>
     <color name="brand_primary_light">#5EEAD4</color>
     <color name="brand_primary_soft">#163345</color>
+    <!-- Text/icon drawn on top of brand_primary (dark ink for contrast on bright teal) -->
+    <color name="on_primary">#0B1120</color>
 
     <color name="brand_secondary">#10B981</color>
     <color name="brand_secondary_dark">#059669</color>

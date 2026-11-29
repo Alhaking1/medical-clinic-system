@@ -28,7 +28,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="⏳"
+                android:text="@string/activity_recovery_status_text_1"
                 android:textSize="60sp" />
         </FrameLayout>
 
@@ -39,7 +39,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:gravity="center"
-            android:text="طلبك قيد المراجعة"
+            android:text="@string/activity_recovery_status_text_2"
             android:textColor="@color/on_surface_dark"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -55,7 +55,7 @@
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
             android:background="@drawable/bg_status_badge"
-            android:text="⏳ قيد المراجعة"
+            android:text="@string/activity_recovery_status_text_3"
             android:textColor="@color/brand_secondary"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -80,7 +80,7 @@
             android:layout_marginTop="24dp"
             android:gravity="center"
             android:lineSpacingExtra="6dp"
-            android:text="سيتم مراجعة طلبك من قبل الإدارة.\nسيتم التواصل معك قريبًا."
+            android:text="@string/activity_recovery_status_text_4"
             android:textColor="@color/on_surface_dark_secondary"
             android:textSize="14sp" />
 
@@ -112,7 +112,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="32dp"
-            android:text="🔄 تحديث الحالة"
+            android:text="@string/activity_recovery_status_text_5"
             android:textSize="16sp"
             android:textStyle="bold"
             app:cornerRadius="16dp"
@@ -124,7 +124,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
-            android:text="🔐 تعيين كلمة مرور جديدة"
+            android:text="@string/activity_recovery_status_text_6"
             android:textSize="16sp"
             android:textStyle="bold"
             android:visibility="gone"
@@ -137,7 +137,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
-            android:text="↩️ المحاولة مجددًا"
+            android:text="@string/activity_recovery_status_text_7"
             android:textSize="16sp"
             android:textStyle="bold"
             android:visibility="gone"
@@ -153,7 +153,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:gravity="center"
-            android:text="يمكنك إغلاق التطبيق والعودة لاحقًا.\nسيتم الاحتفاظ بطلبك حتى المراجعة."
+            android:text="@string/activity_recovery_status_text_8"
             android:textColor="@color/on_surface_dark_tertiary"
             android:textSize="12sp"
             android:lineSpacingExtra="4dp" />

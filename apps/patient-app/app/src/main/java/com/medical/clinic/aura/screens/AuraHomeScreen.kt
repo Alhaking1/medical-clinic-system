@@ -47,6 +47,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,6 +56,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -110,11 +114,33 @@ import com.medical.clinic.aura.theme.PastelOrthopedic
 import com.medical.clinic.aura.theme.PastelPediatrics
 import com.medical.clinic.aura.theme.PastelGeneral
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+
+/** True only while the hosting lifecycle is RESUMED; used to pause infinite animations. */
+@Composable
+private fun rememberIsResumed(): Boolean {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isResumed by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) {
+                isResumed = true
+            }
+
+            override fun onPause(owner: LifecycleOwner) {
+                isResumed = false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    return isResumed
+}
 
 @Composable
 fun AuraHomeScreen(
@@ -131,20 +157,14 @@ fun AuraHomeScreen(
     val palette = LocalAuraPalette.current
     val haptics = rememberAuraHaptics()
     val scope = rememberCoroutineScope()
-    var loading by remember { mutableStateOf(true) }
-    var adsLoading by remember { mutableStateOf(true) }
+    var loading by remember { mutableStateOf(false) }
+    var adsLoading by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var selectedSpecialty by remember { mutableStateOf("الكل") }
     var showGpsDialog by remember { mutableStateOf(false) }
     var confetti by remember { mutableIntStateOf(0) }
     val favorites = remember { mutableStateMapOf<Int, Boolean>() }
     val burst = remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(Unit) {
-        delay(1500)
-        loading = false
-        adsLoading = false
-    }
 
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val morning = hour in 5..11
@@ -342,6 +362,7 @@ private fun HomeHeader(
     onProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalAuraPalette.current
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -350,7 +371,7 @@ private fun HomeHeader(
         Column(Modifier.weight(1f)) {
             Text(
                 text = "أهلاً بك، $name",
-                color = RichCharcoal,
+                color = palette.textPrimary,
                 fontFamily = Cairo,
                 fontWeight = FontWeight.Bold,
                 fontSize = 30.sp
@@ -358,7 +379,7 @@ private fun HomeHeader(
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "كيف تشعر اليوم؟",
-                color = SereneEmerald,
+                color = palette.teal,
                 fontFamily = Cairo,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp
@@ -377,14 +398,14 @@ private fun HomeHeader(
                 .size(56.dp)
                 .shadow(elevation = 2.dp, shape = CircleShape, spotColor = Color(0x12000000))
                 .clip(CircleShape)
-                .background(Color.White)
-                .border(1.5.dp, SereneEmeraldLight, CircleShape)
+                .background(palette.cardBackground)
+                .border(1.5.dp, palette.canvasBorder, CircleShape)
                 .clickable(onClick = onProfile),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = name.firstOrNull()?.toString() ?: "أ",
-                color = SereneEmerald,
+                color = palette.teal,
                 fontFamily = Cairo,
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp
@@ -399,6 +420,7 @@ private fun HeroAppointmentWidget(
     modifier: Modifier = Modifier,
     onOpen: () -> Unit
 ) {
+    val palette = LocalAuraPalette.current
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -409,8 +431,12 @@ private fun HeroAppointmentWidget(
                 ambientColor = Color(0x08000000)
             )
             .clip(RoundedCornerShape(20.dp))
-            .background(SoftApricot)
-            .border(1.dp, SoftApricotBorder, RoundedCornerShape(20.dp))
+            .background(if (palette.isNight) palette.cardBackground else SoftApricot)
+            .border(
+                1.dp,
+                if (palette.isNight) palette.canvasBorder else SoftApricotBorder,
+                RoundedCornerShape(20.dp)
+            )
             .clickable(onClick = onOpen)
             .padding(20.dp)
     ) {
@@ -423,14 +449,14 @@ private fun HeroAppointmentWidget(
                     modifier = Modifier
                         .size(54.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFFFEDD5)),
+                        .background(if (palette.isNight) palette.gold.copy(alpha = 0.14f) else Color(0xFFFFEDD5)),
                     contentAlignment = Alignment.Center
                 ) {
                     AuraIcon(
                         glyph = AuraGlyph.Clock,
                         contentDescription = "ساعة الموعد",
                         size = 26.dp,
-                        tint = Color(0xFFD97706),
+                        tint = palette.gold,
                         stroke = 2.2f
                     )
                 }
@@ -443,7 +469,7 @@ private fun HeroAppointmentWidget(
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        color = Color(0xFFD97706)
+                        color = palette.gold
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
@@ -451,7 +477,7 @@ private fun HeroAppointmentWidget(
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = RichCharcoal
+                        color = palette.textPrimary
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
@@ -459,7 +485,7 @@ private fun HeroAppointmentWidget(
                         fontFamily = Cairo,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp,
-                        color = SereneEmerald
+                        color = palette.teal
                     )
                 }
             }
@@ -472,7 +498,7 @@ private fun HeroAppointmentWidget(
                 fontFamily = Cairo,
                 fontWeight = FontWeight.Medium,
                 fontSize = 12.sp,
-                color = MutedCharcoal
+                color = palette.textSecondary
             )
             Spacer(Modifier.height(6.dp))
             Box(
@@ -480,14 +506,14 @@ private fun HeroAppointmentWidget(
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFFED7AA))
+                    .background(palette.gold.copy(alpha = 0.22f))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.75f)
                         .fillMaxHeight()
                         .clip(CircleShape)
-                        .background(SereneEmerald)
+                        .background(palette.teal)
                 )
             }
         }
@@ -511,14 +537,15 @@ private fun SearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalAuraPalette.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
             .shadow(elevation = 2.dp, shape = CircleShape, spotColor = Color(0x0C000000))
             .clip(CircleShape)
-            .background(SilkWhite)
-            .border(1.dp, CanvasBorder, CircleShape)
+            .background(palette.cardBackground)
+            .border(1.dp, palette.canvasBorder, CircleShape)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -526,7 +553,7 @@ private fun SearchBar(
             glyph = AuraGlyph.Search,
             contentDescription = "بحث",
             size = 22.dp,
-            tint = SereneEmerald
+            tint = palette.teal
         )
         Spacer(Modifier.width(14.dp))
         BasicTextField(
@@ -534,7 +561,7 @@ private fun SearchBar(
             onValueChange = onQueryChange,
             singleLine = true,
             textStyle = TextStyle(
-                color = RichCharcoal,
+                color = palette.textPrimary,
                 fontFamily = Cairo,
                 fontSize = 14.5.sp,
                 fontWeight = FontWeight.Medium
@@ -545,7 +572,7 @@ private fun SearchBar(
                     if (query.isEmpty()) {
                         Text(
                             "ابحث عن طبيب، تخصص، أو عيادة...",
-                            color = SoftGray,
+                            color = palette.textMuted,
                             fontFamily = Cairo,
                             fontSize = 14.sp
                         )
@@ -570,6 +597,7 @@ private fun SpecialtyBubbles(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalAuraPalette.current
     val bubbles = remember {
         listOf(
             SpecialtyBubbleData("الكل", Color(0xFFF3F4F6), SereneEmerald, AuraGlyph.Doctor),
@@ -607,7 +635,11 @@ private fun SpecialtyBubbles(
                         spotColor = if (isSelected) bubble.iconColor.copy(alpha = 0.25f) else Color(0x0A000000)
                     )
                     .clip(RoundedCornerShape(20.dp))
-                    .background(if (isSelected) bubble.bg else bubble.bg.copy(alpha = 0.7f))
+                    .background(
+                        if (palette.isNight) {
+                            if (isSelected) bubble.iconColor.copy(alpha = 0.16f) else palette.cardBackground
+                        } else if (isSelected) bubble.bg else bubble.bg.copy(alpha = 0.7f)
+                    )
                     .border(
                         width = if (isSelected) 2.dp else 1.dp,
                         color = if (isSelected) bubble.iconColor else Color.Transparent,
@@ -634,7 +666,7 @@ private fun SpecialtyBubbles(
                         fontFamily = Cairo,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                         fontSize = 12.5.sp,
-                        color = RichCharcoal
+                        color = palette.textPrimary
                     )
                 }
             }
@@ -650,17 +682,20 @@ private fun HolographicOffers(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalAuraPalette.current
+    val isResumed = rememberIsResumed()
     val pagerState = rememberPagerState(pageCount = { offers.size })
     val shimmer = rememberShimmerBrush()
     val transition = rememberInfiniteTransition(label = "holo")
-    val sheen by transition.animateFloat(
+    val animatedSheen by transition.animateFloat(
         -0.4f, 1.4f,
         infiniteRepeatable(tween(3600, easing = LinearEasing), RepeatMode.Restart),
         label = "holo-sheen"
     )
+    val sheen = if (isResumed) animatedSheen else 0f
 
-    LaunchedEffect(pagerState) {
-        while (true) {
+    LaunchedEffect(pagerState, isResumed) {
+        if (!isResumed) return@LaunchedEffect
+        while (isActive && offers.isNotEmpty()) {
             delay(4000)
             val next = (pagerState.currentPage + 1) % offers.size
             pagerState.animateScrollToPage(next, animationSpec = tween(900, easing = FastOutSlowInEasing))
@@ -782,7 +817,7 @@ private fun HolographicOffers(
                             offer.subtitle,
                             color = Color.White.copy(alpha = 0.82f),
                             fontFamily = Cairo,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -871,6 +906,7 @@ private fun DoctorCardHealingCanvas(
     onBook: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalAuraPalette.current
     val heartScale by animateFloatAsState(
         targetValue = if (favorite) 1.2f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
@@ -887,8 +923,8 @@ private fun DoctorCardHealingCanvas(
                 ambientColor = Color(0x06000000)
             )
             .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
-            .border(1.dp, CanvasBorder, RoundedCornerShape(18.dp))
+            .background(palette.cardBackground)
+            .border(1.dp, palette.canvasBorder, RoundedCornerShape(18.dp))
             .clickable(onClick = onBook)
             .padding(18.dp)
     ) {
@@ -902,13 +938,13 @@ private fun DoctorCardHealingCanvas(
                     modifier = Modifier
                         .size(60.dp)
                         .clip(CircleShape)
-                        .background(SereneEmeraldLight)
-                        .border(1.5.dp, Color(0xFFA7F3D0), CircleShape),
+                        .background(if (palette.isNight) palette.tealDeep.copy(alpha = 0.22f) else SereneEmeraldLight)
+                        .border(1.5.dp, if (palette.isNight) palette.canvasBorder else Color(0xFFA7F3D0), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = doctor.initial,
-                        color = SereneEmerald,
+                        color = palette.teal,
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp
@@ -921,7 +957,7 @@ private fun DoctorCardHealingCanvas(
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = doctor.name,
-                        color = RichCharcoal,
+                        color = palette.textPrimary,
                         fontFamily = Cairo,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
@@ -931,7 +967,7 @@ private fun DoctorCardHealingCanvas(
                     Spacer(Modifier.height(3.dp))
                     Text(
                         text = doctor.specialty,
-                        color = SereneEmerald,
+                        color = palette.teal,
                         fontFamily = Cairo,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp
@@ -942,9 +978,9 @@ private fun DoctorCardHealingCanvas(
                         Spacer(Modifier.width(4.dp))
                         Text(
                             "${doctor.rating} (${doctor.reviews} تقييم)",
-                            color = MutedCharcoal,
+                            color = palette.textSecondary,
                             fontFamily = Cairo,
-                            fontSize = 11.5.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -952,10 +988,10 @@ private fun DoctorCardHealingCanvas(
                 // Favorite button
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(48.dp)
                         .graphicsLayer { scaleX = heartScale; scaleY = heartScale }
                         .clip(CircleShape)
-                        .background(if (favorite) Color(0xFFFEF2F2) else Color(0xFFF9FAFB))
+                        .background(if (favorite) palette.danger.copy(alpha = 0.10f) else palette.canvasBackground)
                         .clickable(onClick = onFavorite),
                     contentAlignment = Alignment.Center
                 ) {
@@ -963,7 +999,7 @@ private fun DoctorCardHealingCanvas(
                         glyph = AuraGlyph.Heart,
                         contentDescription = "مفضلة",
                         size = 18.dp,
-                        tint = if (favorite) Color(0xFFDC2626) else SoftGray
+                        tint = if (favorite) palette.danger else palette.textMuted
                     )
                 }
             }
@@ -981,7 +1017,7 @@ private fun DoctorCardHealingCanvas(
                     fontFamily = Cairo,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.5.sp,
-                    color = RichCharcoal
+                    color = palette.textPrimary
                 )
 
                 Box(
@@ -1130,8 +1166,9 @@ private fun AuraInsightCard(
 @Composable
 private fun ChatBubble(unread: Int, onClick: () -> Unit) {
     val palette = LocalAuraPalette.current
+    val isResumed = rememberIsResumed()
     val transition = rememberInfiniteTransition(label = "chat-bubble")
-    val beat by transition.animateFloat(
+    val animatedBeat by transition.animateFloat(
         1f, 1.10f,
         infiniteRepeatable(
             animation = tween(620, easing = FastOutSlowInEasing),
@@ -1139,6 +1176,7 @@ private fun ChatBubble(unread: Int, onClick: () -> Unit) {
         ),
         label = "chat-beat"
     )
+    val beat = if (isResumed) animatedBeat else 1f
     Box(contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(92.dp)) {
             repeat(2) { i ->
@@ -1239,7 +1277,7 @@ private fun EmptySearchState(modifier: Modifier = Modifier) {
                 "جرّب تخصصاً آخر أو امسح البحث — عالم الأطباء أوسع.",
                 color = palette.textSecondary,
                 fontFamily = Cairo,
-                fontSize = 10.5.sp,
+                fontSize = 12.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
@@ -1305,7 +1343,7 @@ private fun GpsVerificationDialog(
                     .clip(RoundedCornerShape(18.dp))
                     .background(
                         Brush.radialGradient(
-                            listOf(palette.emerald.copy(alpha = 0.15f), Color(0xFFF1F5F9))
+                            listOf(palette.emerald.copy(alpha = 0.15f), palette.canvasBackground)
                         )
                     ),
                 contentAlignment = Alignment.Center
@@ -1357,7 +1395,7 @@ private fun GpsVerificationDialog(
                 "سنُعلم العيادة بوصولك المتوقع خلال ١٢ دقيقة. لا تتم مشاركة موقعك إلا لهذا الموعد.",
                 color = palette.textSecondary,
                 fontFamily = Cairo,
-                fontSize = 10.5.sp,
+                fontSize = 12.sp,
                 lineHeight = 18.sp
             )
             Spacer(Modifier.height(18.dp))

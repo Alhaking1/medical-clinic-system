@@ -4,18 +4,32 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.medical.clinic.R
 import com.medical.clinic.data.models.Clinic
 
 class HospitalsAdapter(
-    private var hospitals: List<Clinic>,
+    initialHospitals: List<Clinic>,
     private val onHospitalClick: (Clinic) -> Unit
-) : RecyclerView.Adapter<HospitalsAdapter.HospitalViewHolder>() {
+) : ListAdapter<Clinic, HospitalsAdapter.HospitalViewHolder>(Diff) {
+
+    init {
+        submitList(initialHospitals)
+    }
+
+    object Diff : DiffUtil.ItemCallback<Clinic>() {
+        override fun areItemsTheSame(oldItem: Clinic, newItem: Clinic): Boolean =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: Clinic, newItem: Clinic): Boolean =
+            oldItem == newItem
+    }
 
     fun updateData(newHospitals: List<Clinic>) {
-        hospitals = newHospitals
-        notifyDataSetChanged()
+        submitList(newHospitals)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HospitalViewHolder {
@@ -25,19 +39,21 @@ class HospitalsAdapter(
     }
 
     override fun onBindViewHolder(holder: HospitalViewHolder, position: Int) {
-        val hospital = hospitals[position]
-        holder.bind(hospital)
+        holder.bind(getItem(position))
     }
 
-    override fun getItemCount(): Int = hospitals.size
+    override fun onViewRecycled(holder: HospitalViewHolder) {
+        holder.clearImage()
+        super.onViewRecycled(holder)
+    }
 
     inner class HospitalViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvName: TextView = itemView.findViewById(R.id.tvHospitalName)
         private val tvCity: TextView = itemView.findViewById(R.id.tvHospitalCity)
         private val tvCount: TextView = itemView.findViewById(R.id.tvHospitalSpecialtiesCount)
         private val tvStatusBadge: TextView? = itemView.findViewById(R.id.tvHospitalStatusBadge)
-        private val tvWorkingHours: TextView? = itemView.findViewById(R.id.tvHospitalWorkingHours)
         private val tvHospitalEmoji: TextView? = itemView.findViewById(R.id.tvHospitalEmoji)
+        private val flIconWrap: View? = itemView.findViewById(R.id.flHospitalIconWrap)
         private val ivHospitalImage: android.widget.ImageView? = itemView.findViewById(R.id.ivHospitalImage)
 
         fun bind(hospital: Clinic) {
@@ -45,37 +61,37 @@ class HospitalsAdapter(
 
             val clinicImg = hospital.image
             if (!clinicImg.isNullOrBlank() && ivHospitalImage != null) {
-                val fullUrl = if (clinicImg.startsWith("http")) clinicImg else "${com.medical.clinic.utils.Constants.BASE_URL_LOCAL.removeSuffix("api/v1/")}${clinicImg.removePrefix("/")}"
+                val fullUrl = if (clinicImg.startsWith("http")) clinicImg
+                else "${com.medical.clinic.utils.Constants.BASE_URL_LOCAL.removeSuffix("api/v1/")}${clinicImg.removePrefix("/")}"
                 com.bumptech.glide.Glide.with(itemView.context)
                     .load(fullUrl)
-                    .circleCrop()
+                    .centerCrop()
                     .into(ivHospitalImage)
                 ivHospitalImage.visibility = View.VISIBLE
-                tvHospitalEmoji?.visibility = View.GONE
+                flIconWrap?.visibility = View.GONE
             } else {
                 ivHospitalImage?.visibility = View.GONE
-                tvHospitalEmoji?.visibility = View.VISIBLE
+                flIconWrap?.visibility = View.VISIBLE
+                tvHospitalEmoji?.text = "🏥"
             }
-            val cityText = listOfNotNull(hospital.governorate, hospital.address).joinToString(" - ")
-            tvCity.text = if (cityText.isNotBlank()) cityText else "اليمن"
-            tvCount.text = "متاح للحجز الفوري"
+
+            val cityText = hospital.governorate?.takeIf { it.isNotBlank() } ?: hospital.address ?: "اليمن"
+            tvCity.text = cityText
+            tvCount.text = "عرض الأطباء ‹"
 
             val isOpen = hospital.isOpen ?: true
-            val status = hospital.statusLabel ?: if (isOpen) "🟢 مفتوح الآن" else "🔴 مغلق حالياً"
-            tvStatusBadge?.text = status
-            tvStatusBadge?.setTextColor(if (isOpen) 0xFF059669.toInt() else 0xFFDC2626.toInt())
-
-            val hours = hospital.workingHoursDisplay
-            if (!hours.isNullOrBlank()) {
-                tvWorkingHours?.text = hours
-                tvWorkingHours?.visibility = View.VISIBLE
-            } else {
-                tvWorkingHours?.visibility = View.GONE
-            }
+            tvStatusBadge?.text = if (isOpen) "🟢 مفتوح" else "🔴 مغلق"
+            tvStatusBadge?.setTextColor(
+                ContextCompat.getColor(itemView.context, if (isOpen) R.color.brand_primary else R.color.brand_danger)
+            )
 
             itemView.setOnClickListener {
                 onHospitalClick(hospital)
             }
+        }
+
+        fun clearImage() {
+            ivHospitalImage?.let { com.bumptech.glide.Glide.with(itemView.context).clear(it) }
         }
     }
 }

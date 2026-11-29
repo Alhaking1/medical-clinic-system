@@ -34,7 +34,7 @@
                 android:paddingEnd="12dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="4dp"
-                android:text="مؤكدة"
+                android:text="@string/item_appointment_card_text_1"
                 android:textColor="@color/brand_primary_light"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -55,7 +55,7 @@
                 android:paddingEnd="10dp"
                 android:paddingTop="3dp"
                 android:paddingBottom="3dp"
-                android:text="👑 حجز ذهبي"
+                android:text="@string/item_appointment_card_text_2"
                 android:textColor="@color/banner_warning_text"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -72,7 +72,7 @@
                 android:paddingEnd="12dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="4dp"
-                android:text="الدور #3"
+                android:text="@string/item_appointment_card_text_3"
                 android:textColor="#15803D"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -97,7 +97,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:text="👨‍⚕️"
+                    android:text="@string/item_appointment_card_text_4"
                     android:textSize="28sp" />
 
                 <com.google.android.material.imageview.ShapeableImageView
@@ -121,7 +121,7 @@
                     android:id="@+id/tvApptDoctor"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="د. أحمد محمد السقاف"
+                    android:text="@string/item_appointment_card_text_5"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -130,7 +130,7 @@
                     android:id="@+id/tvApptSpecialty"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="استشاري أمراض القلب"
+                    android:text="@string/item_appointment_card_text_6"
                     android:textColor="@color/brand_primary"
                     android:textSize="13sp"
                     android:layout_marginTop="2dp" />
@@ -146,7 +146,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🏥"
+                        android:text="@string/item_appointment_card_text_7"
                         android:textSize="11sp" />
 
                     <TextView
@@ -154,7 +154,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
-                        android:text="مستشفى السلام"
+                        android:text="@string/item_appointment_card_text_8"
                         android:textColor="@color/on_surface_dark_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -191,7 +191,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🗓️"
+                    android:text="@string/item_appointment_card_text_9"
                     android:textSize="13sp" />
 
                 <TextView
@@ -199,7 +199,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:text="السبت 2026/10/14 | 04:00 مساءً"
+                    android:text="@string/item_appointment_card_text_10"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -222,7 +222,7 @@
                 android:layout_height="40dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                android:text="موقع العيادة"
+                android:text="@string/item_appointment_card_text_11"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:textColor="@color/brand_primary"
@@ -240,7 +240,7 @@
                 android:layout_height="40dp"
                 android:layout_weight="1"
                 android:layout_marginStart="6dp"
-                android:text="تذكرة الحضور"
+                android:text="@string/item_appointment_card_text_12"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"
@@ -257,7 +257,7 @@
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginTop="8dp"
-            android:text="🟢 أنا في العيادة الآن (تأكيد الحضور)"
+            android:text="@string/item_appointment_card_text_13"
             android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
@@ -278,7 +278,7 @@
             android:paddingVertical="8dp"
             android:paddingHorizontal="12dp"
             android:background="@drawable/bg_pill_status_confirmed"
-            android:text="✅ تم تأكيد حضورك بالعيادة • بانتظار الدخول للطبيب"
+            android:text="@string/item_appointment_card_text_14"
             android:textColor="#065F46"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -290,7 +290,7 @@
             android:layout_width="match_parent"
             android:layout_height="42dp"
             android:layout_marginTop="8dp"
-            android:text="⭐ تقييم الزيارة والخدمة الطبية"
+            android:text="@string/item_appointment_card_text_15"
             android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="@color/banner_warning_hint"
@@ -307,7 +307,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="⭐ تم تقييم هذه الزيارة بنجاح • شكراً لمشاركتك"
+            android:text="@string/item_appointment_card_text_16"
             android:textColor="@color/brand_primary_light"
             android:textSize="11sp"
             android:textStyle="bold"

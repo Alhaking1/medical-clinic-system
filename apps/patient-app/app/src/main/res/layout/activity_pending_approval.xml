@@ -25,7 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="⏳"
+            android:text="@string/activity_pending_approval_text_1"
             android:textSize="64sp" />
 
     </FrameLayout>
@@ -35,7 +35,7 @@
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="حسابك قيد المراجعة"
+        android:text="@string/activity_pending_approval_text_2"
         android:textColor="@color/on_surface_dark"
         android:textSize="26sp"
         android:textStyle="bold"
@@ -48,7 +48,7 @@
         android:id="@+id/tvSubtitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="سيتم إشعارك عند الموافقة على حسابك من قبل الإدارة"
+        android:text="@string/activity_pending_approval_text_3"
         android:textColor="@color/on_surface_dark_secondary"
         android:textSize="14sp"
         android:gravity="center"
@@ -88,7 +88,7 @@
         android:id="@+id/btnLogout"
         android:layout_width="0dp"
         android:layout_height="56dp"
-        android:text="تسجيل الخروج"
+        android:text="@string/activity_pending_approval_text_4"
         android:textSize="16sp"
         android:textStyle="bold"
         app:cornerRadius="16dp"

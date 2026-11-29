@@ -58,7 +58,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_gravity="center"
-                                android:text="🏥"
+                                android:text="@string/activity_hospital_details_text_1"
                                 android:textSize="28sp" />
                         </FrameLayout>
 
@@ -74,7 +74,7 @@
                                 android:id="@+id/tvHospitalTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="مستشفى الأمل التخصصي"
+                                android:text="@string/activity_hospital_details_text_2"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="17sp"
                                 android:textStyle="bold" />
@@ -83,7 +83,7 @@
                                 android:id="@+id/tvHospitalLocation"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="صنعاء - شارع حدة"
+                                android:text="@string/activity_hospital_details_text_3"
                                 android:textColor="@color/on_surface_dark_tertiary"
                                 android:textSize="13sp"
                                 android:layout_marginTop="2dp" />
@@ -99,7 +99,7 @@
                                     android:id="@+id/tvHospitalDetailStatus"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="🟢 مفتوح الآن"
+                                    android:text="@string/activity_hospital_details_text_4"
                                     android:textColor="@color/brand_primary_light"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
@@ -109,7 +109,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="8dp"
-                                    android:text="دوام 24 ساعة"
+                                    android:text="@string/activity_hospital_details_text_5"
                                     android:textColor="@color/on_surface_dark_secondary"
                                     android:textSize="12sp" />
                             </LinearLayout>
@@ -129,7 +129,7 @@
                             android:layout_height="46dp"
                             android:layout_weight="1"
                             android:layout_marginEnd="6dp"
-                            android:text="خدمة عملاء طبيبك 💬"
+                            android:text="@string/activity_hospital_details_text_6"
                             android:textSize="12sp"
                             android:textStyle="bold"
                             app:cornerRadius="12dp"
@@ -141,7 +141,7 @@
                             android:layout_height="46dp"
                             android:layout_weight="1"
                             android:layout_marginStart="6dp"
-                            android:text="الموقع بالخريطة"
+                            android:text="@string/activity_hospital_details_text_7"
                             android:textSize="12sp"
                             android:textStyle="bold"
                             android:textColor="@color/brand_primary_dark"
@@ -161,7 +161,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="12dp"
-                android:text="الأطباء في هذا المستشفى"
+                android:text="@string/activity_hospital_details_text_8"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="16sp"
                 android:textStyle="bold" />

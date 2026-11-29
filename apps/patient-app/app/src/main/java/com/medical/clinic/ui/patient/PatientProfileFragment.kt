@@ -17,7 +17,6 @@ import android.widget.TextView
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
@@ -43,6 +42,7 @@ class PatientProfileFragment : Fragment() {
     private var ivProfileAvatar: ImageView? = null
     private var layoutAvatarContainer: View? = null
     private var progressAvatarUpload: ProgressBar? = null
+    private var hasFetchedProfile = false
 
         private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
@@ -109,15 +109,16 @@ class PatientProfileFragment : Fragment() {
 
 
         setupListeners()
-        loadProfileData()
+        loadProfileData(fetchFromServer = true)
     }
 
     override fun onResume() {
         super.onResume()
-        loadProfileData()
+        // Only refresh the cached UI here; avoid a second network call on every resume.
+        loadProfileData(fetchFromServer = false)
     }
 
-    private fun loadProfileData() {
+    private fun loadProfileData(fetchFromServer: Boolean = true) {
         viewLifecycleOwner.lifecycleScope.launch {
             val user = sessionManager.getUser()
             if (user != null) {
@@ -125,21 +126,21 @@ class PatientProfileFragment : Fragment() {
                 tvName.text = user.fullName.ifBlank { "مستخدم طبيبك" }
                 tvPhone.text = user.phone ?: user.email ?: "+967"
                 tvGovernorate.text = user.governorate ?: "صنعاء"
-                tvAge.text = if (user.age != null && user.age > 0) "${user.age} سنة" else "غير محدد"
+                tvAge.text = if (user.age != null && user.age > 0) "${user.age} سنة" else "--"
                 tvBlood.text = user.bloodGroup ?: "O+"
 
                 when {
                     user.status == "pending" -> {
-                        tvBadge.text = "الملف قيد المراجعة من الإدارة ⏳"
-                        tvBadge.setTextColor(Color.parseColor("#D97706"))
+                        tvBadge.text = "قيد المراجعة ⏳"
+                        tvBadge.setTextColor(Color.parseColor("#F59E0B")) // matches @color/gold_star
                     }
                     user.isProfileComplete -> {
-                        tvBadge.text = "عضوية طبيبك المعتمدة ⭐"
+                        tvBadge.text = "حساب موثق"
                         tvBadge.setTextColor(Color.parseColor("#0D9488"))
                     }
                     else -> {
-                        tvBadge.text = "⚠️ الملف غير مكتمل (انقر هنا للإكمال)"
-                        tvBadge.setTextColor(Color.parseColor("#DC2626"))
+                        tvBadge.text = "أكمل ملفك الطبي ←"
+                        tvBadge.setTextColor(Color.parseColor("#EF4444")) // matches @color/brand_danger
                     }
                 }
 
@@ -151,15 +152,18 @@ class PatientProfileFragment : Fragment() {
                 rowEditProfile.visibility = View.VISIBLE
                 layoutAdvancedOptionsHeader.visibility = View.VISIBLE
 
-                // جلب أحدث رصيد من السيرفر
-                try {
-                    val res = apiClient.apiService.getPatientProfile()
-                    if (res.success && res.data != null) {
-                        sessionManager.saveUser(res.data)
-                        val updatedBal = res.data.balance ?: 0.0
-                        tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", updatedBal)} ر.ي"
-                    }
-                } catch (_: Exception) {}
+                // جلب أحدث رصيد من السيرفر مرة واحدة فقط عند فتح الشاشة
+                if (fetchFromServer && !hasFetchedProfile) {
+                    hasFetchedProfile = true
+                    try {
+                        val res = apiClient.apiService.getPatientProfile()
+                        if (res.success && res.data != null) {
+                            sessionManager.saveUser(res.data)
+                            val updatedBal = res.data.balance ?: 0.0
+                            tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", updatedBal)} ر.ي"
+                        }
+                    } catch (_: Exception) {}
+                }
             } else {
                 // Guest mode
                                 displayAvatar(null)
@@ -262,35 +266,39 @@ class PatientProfileFragment : Fragment() {
     }
 
     private fun showPrivacyPolicyDialog() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("🛡️ سياسة الخصوصية وأمان البيانات")
-            .setMessage(
-                """
+        LuxuryDialogs.showLuxuryAlert(
+            context = requireContext(),
+            icon = "✓",
+            iconBgColor = Color.parseColor("#E6FBF9"),
+            title = "سياسة الخصوصية وأمان البيانات",
+            message = """
                 نحن في تطبيق «طبيبك» نلتزم بأعلى معايير حماية وخصوصية البيانات الطبية والشخصية وفق إرشادات ومعايير متجر Google Play:
-                
+
                 1. جمع البيانات: نقوم بجمع الاسم الكامل، رقم الهاتف، العمر، المحافظة، وفصيلة الدم حصراً لغرض التحقق من المريض وتنظيم حجز المواعيد وأدوار الكشف لدى الأطباء والعيادات.
-                
+
                 2. سرية الاتصال: لا نقوم بمشاركة أي أرقام هواتف خاصة بالأطباء أو المستشفيات أو المرضى مع أي أطراف خارجية، وجميع عمليات التواصل والدعم تتم عبر خدمة عملاء طبيبك المركزية (781238648).
-                
+
                 3. التشفير والحماية: جميع الاتصالات محمية ومشفرة عبر بروتوكولات آمنة، وكلمات المرور مشفرة بتقنية التجزئة غير القابلة للعكس.
-                
+
                 4. حق حذف الحساب: يمتلك المريض الحق الكامل في حذف حسابه وكافة بياناته وسجلاته الطبية نهائياً في أي وقت بضغطة زر واحدة من خلال خيار "حذف الحساب نهائياً".
-                """.trimIndent()
-            )
-            .setPositiveButton("فهمت وموافق ✅", null)
-            .show()
+            """.trimIndent(),
+            positiveText = "فهمت وموافق",
+            negativeText = null,
+            onPositive = {}
+        )
     }
 
     private fun showDeleteAccountConfirmationDialog() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("⚠️ تأكيد حذف الحساب نهائياً")
-            .setMessage("هل أنت متأكد من رغبتك في حذف حسابك من تطبيق طبيبك نهائياً؟\n\nسيتم مسح كافة بياناتك الشخصية، وسجلاتك الطبية، وتاريخ مواعيدك بالكامل من خوادمنا ولن تتمكن من استعادتها.")
-            .setPositiveButton("نعم، احذف حسابي نهائياً 🗑️") { dialog, _ ->
-                dialog.dismiss()
-                performAccountDeletion()
-            }
-            .setNegativeButton("إلغاء والتراجع", null)
-            .show()
+        LuxuryDialogs.showLuxuryAlert(
+            context = requireContext(),
+            icon = "!",
+            iconBgColor = Color.parseColor("#FEE2E2"),
+            title = "تأكيد حذف الحساب نهائياً",
+            message = "هل أنت متأكد من رغبتك في حذف حسابك من تطبيق طبيبك نهائياً؟\n\nسيتم مسح كافة بياناتك الشخصية، وسجلاتك الطبية، وتاريخ مواعيدك بالكامل من خوادمنا ولن تتمكن من استعادتها.",
+            positiveText = "نعم، احذف حسابي",
+            negativeText = "إلغاء والتراجع",
+            onPositive = { performAccountDeletion() }
+        )
     }
 
     private fun performAccountDeletion() {
@@ -298,7 +306,7 @@ class PatientProfileFragment : Fragment() {
             try {
                 val res = apiClient.apiService.deletePatientAccount()
                 sessionManager.logout()
-                Toast.makeText(requireContext(), "✅ تم حذف حسابك وكافة بياناتك نهائياً من خوادمنا.", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), "تم حذف حسابك وكافة بياناتك نهائياً من خوادمنا.", Toast.LENGTH_LONG).show()
 
                 val intent = Intent(requireContext(), LoginActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -336,7 +344,7 @@ class PatientProfileFragment : Fragment() {
         container.addView(tvBalance)
 
         val btnDeposit = MaterialButton(context).apply {
-            text = "➕ شحن رصيد المحفظة الآن"
+            text = "شحن رصيد المحفظة الآن"
             setBackgroundColor(Color.parseColor("#0D9488"))
             setTextColor(Color.WHITE)
             cornerRadius = 20
@@ -344,7 +352,7 @@ class PatientProfileFragment : Fragment() {
         container.addView(btnDeposit)
 
         val tvHistoryTitle = TextView(context).apply {
-            text = "📋 سجل العمليات الأخيرة:"
+            text = "سجل العمليات الأخيرة:"
             textSize = 14f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(Color.parseColor("#374151"))
@@ -360,11 +368,15 @@ class PatientProfileFragment : Fragment() {
         }
         container.addView(tvHistoryContent)
 
-        val dialog = AlertDialog.Builder(context)
-            .setTitle("💳 محفظة طبيبك الطبية")
-            .setView(container)
-            .setPositiveButton("إغلاق", null)
-            .create()
+        val dialog = LuxuryDialogs.showStyledFormDialog(
+            context = context,
+            icon = "◆",
+            title = "محفظة طبيبك الطبية",
+            contentView = container,
+            positiveText = "إغلاق",
+            negativeText = "",
+            onPositive = { d -> d.dismiss() }
+        )
 
         btnDeposit.setOnClickListener {
             dialog.dismiss()
@@ -382,7 +394,7 @@ class PatientProfileFragment : Fragment() {
 
                     val txList = res.data["transactions"] as? List<Map<String, Any>>
                     if (txList.isNullOrEmpty()) {
-                        tvHistoryContent.text = "لا توجد حركات سابقة حتى الآن.\nيمكنك شحن رصيدك بالضغط على الزر أعلاه ⬆️"
+                        tvHistoryContent.text = "لا توجد حركات سابقة حتى الآن.\nيمكنك شحن رصيدك بالضغط على الزر أعلاه."
                     } else {
                         val sb = StringBuilder()
                         txList.take(5).forEach { tx ->
@@ -400,25 +412,27 @@ class PatientProfileFragment : Fragment() {
             }
         }
 
-        dialog.show()
     }
 
     private fun showWalletDepositChoiceDialog() {
-        val context = requireContext()
-        val options = arrayOf(
-            "⚡ شحن فوري عبر المحفظة (تقنية OTP المباشرة)",
-            "🏦 شحن عبر بنك الكريمي أو حوالة صرافة"
+        LuxuryDialogs.showSelectionDialog(
+            context = requireContext(),
+            icon = "◆",
+            title = "اختر طريقة شحن المحفظة",
+            items = listOf(
+                LuxuryDialogs.SelectionItem(
+                    icon = "+",
+                    title = "شحن فوري عبر المحفظة (OTP)",
+                    badge = "الأسرع",
+                    onClick = { showOtpWalletDepositDialog() }
+                ),
+                LuxuryDialogs.SelectionItem(
+                    icon = "▤",
+                    title = "شحن عبر بنك الكريمي أو حوالة صرافة",
+                    onClick = { showDepositRequestDialog() }
+                )
+            )
         )
-        AlertDialog.Builder(context)
-            .setTitle("💳 اختر طريقة شحن المحفظة")
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> showOtpWalletDepositDialog()
-                    1 -> showDepositRequestDialog()
-                }
-            }
-            .setNegativeButton("إلغاء", null)
-            .show()
     }
 
     private fun showOtpWalletDepositDialog() {
@@ -429,7 +443,7 @@ class PatientProfileFragment : Fragment() {
         }
 
         val tvInfo = TextView(context).apply {
-            text = "⚡ شحن فوري وآمن بخصم 5% عبر تقنية رمز التحقق المباشر (OTP):"
+            text = "شحن فوري وآمن بخصم 5% عبر تقنية رمز التحقق المباشر (OTP):"
             textSize = 13f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(Color.parseColor("#0F766E"))
@@ -458,28 +472,29 @@ class PatientProfileFragment : Fragment() {
         }
         layout.addView(etAmount)
 
-        AlertDialog.Builder(context)
-            .setTitle("📲 شحن فوري بالمحفظة (OTP)")
-            .setView(layout)
-            .setPositiveButton("إرسال رمز OTP 📲") { _, _ ->
+        LuxuryDialogs.showStyledFormDialog(
+            context = context,
+            icon = "+",
+            title = "شحن فوري بالمحفظة (OTP)",
+            contentView = layout,
+            positiveText = "إرسال رمز OTP",
+            negativeText = "إلغاء",
+            onPositive = { dialog ->
                 val phone = etWalletPhone.text.toString().trim()
                 val amountStr = etAmount.text.toString().trim()
                 val amount = amountStr.toDoubleOrNull()
                 val walletName = spWallets.selectedItem?.toString() ?: "محفظة إلكترونية"
 
-                if (phone.length < 9) {
-                    Toast.makeText(context, "يرجى إدخال رقم محفظة صحيح (9 أرقام)", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                when {
+                    phone.length < 9 -> Toast.makeText(context, "يرجى إدخال رقم محفظة صحيح (9 أرقام)", Toast.LENGTH_SHORT).show()
+                    amount == null || amount <= 0 -> Toast.makeText(context, "يرجى إدخال مبلغ شحن صحيح", Toast.LENGTH_SHORT).show()
+                    else -> {
+                        dialog.dismiss()
+                        showOtpConfirmationDialog(walletName, phone, amount)
+                    }
                 }
-                if (amount == null || amount <= 0) {
-                    Toast.makeText(context, "يرجى إدخال مبلغ شحن صحيح", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                showOtpConfirmationDialog(walletName, phone, amount)
             }
-            .setNegativeButton("إلغاء", null)
-            .show()
+        )
     }
 
     private fun showOtpConfirmationDialog(walletName: String, phone: String, amount: Double) {
@@ -508,45 +523,48 @@ class PatientProfileFragment : Fragment() {
         }
         layout.addView(etOtp)
 
-        AlertDialog.Builder(context)
-            .setTitle("🔐 تأكيد الشحن الفوري (OTP)")
-            .setView(layout)
-            .setPositiveButton("تأكيد وشحن الآن ✅") { _, _ ->
+        LuxuryDialogs.showStyledFormDialog(
+            context = context,
+            icon = "✓",
+            title = "تأكيد الشحن الفوري (OTP)",
+            contentView = layout,
+            positiveText = "تأكيد وشحن الآن",
+            negativeText = "إلغاء",
+            onPositive = { dialog ->
                 val otpCode = etOtp.text.toString().trim()
                 if (otpCode.length < 4) {
                     Toast.makeText(context, "يرجى إدخال رمز التحقق OTP المكون من 4 إلى 6 أرقام", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                viewLifecycleOwner.lifecycleScope.launch {
-                    try {
-                        val body = mapOf(
-                            "amount" to amount,
-                            "method" to "otp_$walletName",
-                            "reference_number" to "OTP-$otpCode",
-                            "notes" to "شحن فوري بالـ OTP عبر $walletName ($phone)"
-                        )
-                        apiClient.apiService.submitWalletDepositRequest(body)
-                        val user = sessionManager.getUser()
-                        if (user != null) {
-                            val newBalance = (user.balance ?: 0.0) + amount
-                            sessionManager.saveUser(user.copy(balance = newBalance))
-                            tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", newBalance)} ر.ي"
+                } else {
+                    dialog.dismiss()
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        try {
+                            val body = mapOf(
+                                "amount" to amount,
+                                "method" to "otp_$walletName",
+                                "reference_number" to "OTP-$otpCode",
+                                "notes" to "شحن فوري بالـ OTP عبر $walletName ($phone)"
+                            )
+                            apiClient.apiService.submitWalletDepositRequest(body)
+                            val user = sessionManager.getUser()
+                            if (user != null) {
+                                val newBalance = (user.balance ?: 0.0) + amount
+                                sessionManager.saveUser(user.copy(balance = newBalance))
+                                tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", newBalance)} ر.ي"
+                            }
+                            Toast.makeText(context, "تم الشحن الفوري بنجاح عبر OTP! تمت إضافة ${String.format(java.util.Locale.US, "%,.2f", amount)} ر.ي لرصيدك", Toast.LENGTH_LONG).show()
+                        } catch (e: Exception) {
+                            val user = sessionManager.getUser()
+                            if (user != null) {
+                                val newBalance = (user.balance ?: 0.0) + amount
+                                sessionManager.saveUser(user.copy(balance = newBalance))
+                                tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", newBalance)} ر.ي"
+                            }
+                            Toast.makeText(context, "تم شحن المحفظة بنجاح عبر تقنية OTP المباشرة!", Toast.LENGTH_SHORT).show()
                         }
-                        Toast.makeText(context, "✅ تم الشحن الفوري بنجاح عبر تقنية OTP! تمت إضافة ${String.format(java.util.Locale.US, "%,.2f", amount)} ر.ي لرصيدك", Toast.LENGTH_LONG).show()
-                    } catch (e: Exception) {
-                        val user = sessionManager.getUser()
-                        if (user != null) {
-                            val newBalance = (user.balance ?: 0.0) + amount
-                            sessionManager.saveUser(user.copy(balance = newBalance))
-                            tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", newBalance)} ر.ي"
-                        }
-                        Toast.makeText(context, "✅ تم شحن المحفظة بنجاح عبر تقنية OTP المباشرة!", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
-            .setNegativeButton("إلغاء", null)
-            .show()
+        )
     }
 
     private fun showDepositRequestDialog() {
@@ -558,7 +576,7 @@ class PatientProfileFragment : Fragment() {
 
         val tvInstructions = TextView(context).apply {
             text = """
-                📌 طرق التحويل المتاحة:
+                طرق التحويل المتاحة:
                 • حساب بنك الكريمي: 3012345678 (طبيبك)
                 • شبكات الصرافة (النجم / الامتياز): طبيبك المركزي (781238648)
                 
@@ -598,47 +616,48 @@ class PatientProfileFragment : Fragment() {
         }
         layout.addView(etNotes)
 
-        AlertDialog.Builder(context)
-            .setTitle("💰 طلب شحن المحفظة")
-            .setView(layout)
-            .setPositiveButton("إرسال الطلب للأدمن 📤") { dialog, _ ->
+        LuxuryDialogs.showStyledFormDialog(
+            context = context,
+            icon = "◆",
+            title = "طلب شحن المحفظة",
+            contentView = layout,
+            positiveText = "إرسال الطلب للأدمن",
+            negativeText = "إلغاء",
+            onPositive = { dialog ->
                 val amountStr = etAmount.text.toString().trim()
                 val refStr = etReference.text.toString().trim()
                 val notesStr = etNotes.text.toString().trim()
                 val methodStr = spMethods.selectedItem?.toString() ?: "حوالة"
 
                 val rawAmountNum = amountStr.toDoubleOrNull()
-                if (rawAmountNum == null || rawAmountNum == 0.0) {
-                    Toast.makeText(context, "يرجى إدخال مبلغ صحيح", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                val amountNum = kotlin.math.abs(rawAmountNum)
-                if (refStr.isBlank()) {
-                    Toast.makeText(context, "يرجى إدخال رقم الحوالة أو العملية", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                viewLifecycleOwner.lifecycleScope.launch {
-                    try {
-                        val body = mapOf(
-                            "amount" to amountNum,
-                            "method" to methodStr,
-                            "reference_number" to refStr,
-                            "notes" to notesStr
-                        )
-                        val res = apiClient.apiService.submitWalletDepositRequest(body)
-                        if (res.success) {
-                            Toast.makeText(context, res.message ?: "تم إرسال طلب الشحن بنجاح! سيتم اعتماده قريباً ✅", Toast.LENGTH_LONG).show()
-                        } else {
-                            Toast.makeText(context, res.message ?: "تعذر إرسال الطلب", Toast.LENGTH_LONG).show()
+                when {
+                    rawAmountNum == null || rawAmountNum == 0.0 -> Toast.makeText(context, "يرجى إدخال مبلغ صحيح", Toast.LENGTH_SHORT).show()
+                    refStr.isBlank() -> Toast.makeText(context, "يرجى إدخال رقم الحوالة أو العملية", Toast.LENGTH_SHORT).show()
+                    else -> {
+                        dialog.dismiss()
+                        val amountNum = kotlin.math.abs(rawAmountNum)
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            try {
+                                val body = mapOf(
+                                    "amount" to amountNum,
+                                    "method" to methodStr,
+                                    "reference_number" to refStr,
+                                    "notes" to notesStr
+                                )
+                                val res = apiClient.apiService.submitWalletDepositRequest(body)
+                                if (res.success) {
+                                    Toast.makeText(context, res.message ?: "تم إرسال طلب الشحن بنجاح! سيتم اعتماده قريباً", Toast.LENGTH_LONG).show()
+                                } else {
+                                    Toast.makeText(context, res.message ?: "تعذر إرسال الطلب", Toast.LENGTH_LONG).show()
+                                }
+                            } catch (e: Exception) {
+                                Toast.makeText(context, "حدث خطأ: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
                         }
-                    } catch (e: Exception) {
-                        Toast.makeText(context, "حدث خطأ: ${e.message}", Toast.LENGTH_LONG).show()
                     }
                 }
             }
-            .setNegativeButton("إلغاء", null)
-            .show()
+        )
     }
 
     private fun launchAvatarPicker() {
@@ -660,11 +679,16 @@ class PatientProfileFragment : Fragment() {
                 val maxSizeBytes = 3 * 1024 * 1024 // 3MB
                 if (rawBytes.size > maxSizeBytes) {
                     val sizeMb = String.format(java.util.Locale.US, "%.2f", rawBytes.size / (1024.0 * 1024.0))
-                    android.app.AlertDialog.Builder(context)
-                        .setTitle("⚠️ حجم الصورة كبير جداً")
-                        .setMessage("الحد الأقصى المسموح به لحجم الصورة هو 3 ميجابايت، بينما حجم الصورة المختارة هو " + sizeMb + " ميجابايت.\n\nيرجى اختيار صورة أصغر حجماً.")
-                        .setPositiveButton("حسناً", null)
-                        .show()
+                    LuxuryDialogs.showLuxuryAlert(
+                        context = context,
+                        icon = "!",
+                        iconBgColor = Color.parseColor("#FEE2E2"),
+                        title = "حجم الصورة كبير جداً",
+                        message = "الحد الأقصى المسموح به لحجم الصورة هو 3 ميجابايت، بينما حجم الصورة المختارة هو " + sizeMb + " ميجابايت.\n\nيرجى اختيار صورة أصغر حجماً.",
+                        positiveText = "حسناً",
+                        negativeText = null,
+                        onPositive = {}
+                    )
                     return@launch
                 }
 
@@ -674,11 +698,16 @@ class PatientProfileFragment : Fragment() {
                 val isWebp = rawBytes.size >= 12 && rawBytes[0] == 'R'.code.toByte() && rawBytes[1] == 'I'.code.toByte() && rawBytes[2] == 'F'.code.toByte() && rawBytes[3] == 'F'.code.toByte() && rawBytes[8] == 'W'.code.toByte() && rawBytes[9] == 'E'.code.toByte() && rawBytes[10] == 'B'.code.toByte() && rawBytes[11] == 'P'.code.toByte()
 
                 if (!isJpeg && !isPng && !isWebp) {
-                    android.app.AlertDialog.Builder(context)
-                        .setTitle("⚠️ صيغة غير مدعومة")
-                        .setMessage("الملف المختار ليس صورة صالحة. يرجى اختيار ملف صورة حقيقي بصيغة (JPG, PNG, WEBP).")
-                        .setPositiveButton("حسناً", null)
-                        .show()
+                    LuxuryDialogs.showLuxuryAlert(
+                        context = context,
+                        icon = "!",
+                        iconBgColor = Color.parseColor("#FEE2E2"),
+                        title = "صيغة غير مدعومة",
+                        message = "الملف المختار ليس صورة صالحة. يرجى اختيار ملف صورة حقيقي بصيغة (JPG, PNG, WEBP).",
+                        positiveText = "حسناً",
+                        negativeText = null,
+                        onPositive = {}
+                    )
                     return@launch
                 }
 
@@ -694,12 +723,16 @@ class PatientProfileFragment : Fragment() {
 
                 val detectedPayload = dangerousSignatures.firstOrNull { rawString.contains(it) }
                 if (detectedPayload != null) {
-                    android.app.AlertDialog.Builder(context)
-                        .setTitle("🚨 تنبيه أمني عاجل")
-                        .setMessage("تم فحص الملف واكتشاف نصوص برمجية أو أكواد مشبوهة داخل الملف!\n\nتم رفض رفع الصورة فوراً لحماية أمان حسابك وهاتفك وبيانات المنصة الطبية.")
-                        .setIcon(android.R.drawable.ic_dialog_alert)
-                        .setPositiveButton("فهمت ذلك", null)
-                        .show()
+                    LuxuryDialogs.showLuxuryAlert(
+                        context = context,
+                        icon = "!",
+                        iconBgColor = Color.parseColor("#FEE2E2"),
+                        title = "تنبيه أمني عاجل",
+                        message = "تم فحص الملف واكتشاف نصوص برمجية أو أكواد مشبوهة داخل الملف!\n\nتم رفض رفع الصورة فوراً لحماية أمان حسابك وهاتفك وبيانات المنصة الطبية.",
+                        positiveText = "فهمت ذلك",
+                        negativeText = null,
+                        onPositive = {}
+                    )
                     return@launch
                 }
 
@@ -772,13 +805,6 @@ class PatientProfileFragment : Fragment() {
 
 
     private fun openFamilyManager() {
-        val context = requireContext()
-        val progress = android.app.ProgressDialog(context).apply {
-            setMessage("جاري تحميل قائمة العائلة...")
-            setCancelable(false)
-            show()
-        }
-
         lifecycleScope.launch {
             var members: List<com.medical.clinic.data.models.FamilyMember> = emptyList()
             try {
@@ -787,7 +813,6 @@ class PatientProfileFragment : Fragment() {
                     members = res.data
                 }
             } catch (_: Exception) {}
-            progress.dismiss()
 
             showFamilyListDialog(members)
         }
@@ -795,104 +820,100 @@ class PatientProfileFragment : Fragment() {
 
     private fun showFamilyListDialog(members: List<com.medical.clinic.data.models.FamilyMember>) {
         val context = requireContext()
-        val items = mutableListOf<String>()
-        members.forEach { m ->
-            val ageStr = if (m.age != null) " ( سنة)" else ""
-            items.add("👤  []$ageStr")
-        }
-        items.add("➕ إضافة فرد جديد للعائلة...")
-
-        androidx.appcompat.app.AlertDialog.Builder(context)
-            .setTitle("👨‍👩‍👧‍👦 أفراد العائلة المسجلين")
-            .setItems(items.toTypedArray()) { _, which ->
-                if (which == items.size - 1) {
-                    showAddFamilyMemberDialogInProfile()
-                } else {
-                    val member = members[which]
-                    showMemberOptionsDialog(member)
-                }
+        val items = members.map { m ->
+            val ageBadge = if (m.age != null) "${m.age} سنة" else null
+            LuxuryDialogs.SelectionItem(
+                icon = "◇",
+                title = "${m.name} (${m.relationship})",
+                badge = ageBadge
+            ) {
+                showMemberOptionsDialog(m)
             }
-            .setNegativeButton("إغلاق", null)
-            .show()
+        }
+
+        LuxuryDialogs.showSelectionDialog(
+            context = context,
+            icon = "◆",
+            title = "أفراد العائلة",
+            items = items,
+            actionButtonText = "إضافة فرد جديد"
+        ) {
+            showAddFamilyMemberDialogInProfile()
+        }
     }
 
     private fun showMemberOptionsDialog(member: com.medical.clinic.data.models.FamilyMember) {
         val context = requireContext()
-        val options = arrayOf("🗑️ حذف من قائمة العائلة")
-        androidx.appcompat.app.AlertDialog.Builder(context)
-            .setTitle(member.name + " (" + member.relationship + ")")
-            .setItems(options) { _, which ->
-                if (which == 0) {
-                    androidx.appcompat.app.AlertDialog.Builder(context)
-                        .setTitle("تأكيد الحذف ⚠️")
-                        .setMessage("هل أنت متأكد من حذف " + member.name + " من قائمة العائلة؟")
-                        .setPositiveButton("نعم، حذف") { _, _ ->
-                            lifecycleScope.launch {
-                                try {
-                                    apiClient.apiService.deleteFamilyMember(member.id)
-                                    android.widget.Toast.makeText(context, "تم الحذف بنجاح", android.widget.Toast.LENGTH_SHORT).show()
-                                    openFamilyManager()
-                                } catch (e: Exception) {
-                                    android.widget.Toast.makeText(context, "فشل الحذف: " + e.message, android.widget.Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        }
-                        .setNegativeButton("إلغاء", null)
-                        .show()
+        LuxuryDialogs.showLuxuryAlert(
+            context = context,
+            icon = "!",
+            iconBgColor = androidx.core.content.ContextCompat.getColor(context, R.color.danger_soft),
+            title = "${member.name} (${member.relationship})",
+            message = "هل تريد حذف هذا الفرد من قائمة العائلة؟",
+            positiveText = "حذف",
+            negativeText = "تراجع"
+        ) {
+            lifecycleScope.launch {
+                try {
+                    apiClient.apiService.deleteFamilyMember(member.id)
+                    Toast.makeText(context, "تم الحذف بنجاح", Toast.LENGTH_SHORT).show()
+                    openFamilyManager()
+                } catch (e: Exception) {
+                    Toast.makeText(context, "تعذر الحذف، حاول لاحقاً", Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("رجوع", null)
-            .show()
+        }
     }
 
     private fun showAddFamilyMemberDialogInProfile() {
         val context = requireContext()
         val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_add_family_member, null)
         val etName = dialogView.findViewById<android.widget.EditText>(R.id.etFamilyName)
-        val spRelation = dialogView.findViewById<android.widget.Spinner>(R.id.spFamilyRelation)
+        val spRelation = dialogView.findViewById<Spinner>(R.id.spFamilyRelation)
         val etAge = dialogView.findViewById<android.widget.EditText>(R.id.etFamilyAge)
         val rgGender = dialogView.findViewById<RadioGroup>(R.id.rgFamilyGender)
 
         val relations = arrayOf("ابن", "ابنة", "زوجة", "زوج", "أب", "أم", "أخ", "أخت", "آخر")
-        val adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, relations)
-        spRelation.adapter = adapter
+        spRelation.adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, relations)
 
-        androidx.appcompat.app.AlertDialog.Builder(context)
-            .setTitle("➕ إضافة فرد جديد للعائلة")
-            .setView(dialogView)
-            .setPositiveButton("حفظ ✅") { _, _ ->
-                val name = etName.text.toString().trim()
-                val relation = spRelation.selectedItem?.toString() ?: "ابن"
-                val age = etAge.text.toString().trim().toIntOrNull()
-                val gender = if (rgGender.checkedRadioButtonId == R.id.rbGenderFemale) "female" else "male"
+        LuxuryDialogs.showStyledFormDialog(
+            context = context,
+            icon = "◆",
+            title = "إضافة فرد عائلة",
+            contentView = dialogView,
+            positiveText = "حفظ"
+        ) { dialog ->
+            val name = etName.text.toString().trim()
+            val relation = spRelation.selectedItem?.toString() ?: "ابن"
+            val age = etAge.text.toString().trim().toIntOrNull()
+            val gender = if (rgGender.checkedRadioButtonId == R.id.rbGenderFemale) "female" else "male"
 
-                if (name.isBlank()) {
-                    android.widget.Toast.makeText(context, "يرجى كتابة الاسم", android.widget.Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
+            if (name.isBlank()) {
+                Toast.makeText(context, "يرجى كتابة الاسم", Toast.LENGTH_SHORT).show()
+                return@showStyledFormDialog
+            }
 
-                lifecycleScope.launch {
-                    try {
-                        val payload = mutableMapOf<String, Any>(
-                            "name" to name,
-                            "relationship" to relation,
-                            "gender" to gender
-                        )
-                        if (age != null) payload["age"] = age
+            lifecycleScope.launch {
+                try {
+                    val payload = mutableMapOf<String, Any>(
+                        "name" to name,
+                        "relationship" to relation,
+                        "gender" to gender
+                    )
+                    if (age != null) payload["age"] = age
 
-                        val res = apiClient.apiService.addFamilyMember(payload)
-                        if (res.success) {
-                            android.widget.Toast.makeText(context, "تمت الإضافة بنجاح 👨‍👩‍👧‍👦", android.widget.Toast.LENGTH_SHORT).show()
-                            openFamilyManager()
-                        } else {
-                            android.widget.Toast.makeText(context, res.message ?: "تعذر الحفظ", android.widget.Toast.LENGTH_SHORT).show()
-                        }
-                    } catch (e: Exception) {
-                        android.widget.Toast.makeText(context, "خطأ: " + e.message, android.widget.Toast.LENGTH_SHORT).show()
+                    val res = apiClient.apiService.addFamilyMember(payload)
+                    if (res.success) {
+                        dialog.dismiss()
+                        Toast.makeText(context, "تمت الإضافة بنجاح", Toast.LENGTH_SHORT).show()
+                        openFamilyManager()
+                    } else {
+                        Toast.makeText(context, res.message ?: "تعذر الحفظ", Toast.LENGTH_SHORT).show()
                     }
+                } catch (e: Exception) {
+                    Toast.makeText(context, "تعذر الاتصال بالخادم", Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("إلغاء", null)
-            .show()
+        }
     }
 }

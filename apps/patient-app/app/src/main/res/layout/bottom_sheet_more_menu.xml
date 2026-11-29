@@ -33,7 +33,7 @@
             android:layout_height="36dp"
             android:background="@drawable/bg_circle_soft_teal"
             android:gravity="center"
-            android:text="⚙️"
+            android:text="@string/bottom_sheet_more_menu_text_1"
             android:textSize="18sp"
             android:layout_marginEnd="10dp" />
 
@@ -46,7 +46,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="خيارات المنظومة المتقدمة"
+                android:text="@string/bottom_sheet_more_menu_text_2"
                 android:textColor="#0F172A"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -54,7 +54,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="الوصول السريع للجداول والمدفوعات والملف"
+                android:text="@string/bottom_sheet_more_menu_text_3"
                 android:textColor="#64748B"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -93,7 +93,7 @@
                     android:layout_height="36dp"
                     android:background="#EFF6FF"
                     android:gravity="center"
-                    android:text="📆"
+                    android:text="@string/bottom_sheet_more_menu_text_4"
                     android:textSize="18sp" />
 
                 <TextView
@@ -101,7 +101,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:layout_weight="1"
-                    android:text="القوالب والجدول الأسبوعي"
+                    android:text="@string/bottom_sheet_more_menu_text_5"
                     android:textColor="#1E293B"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
@@ -111,7 +111,7 @@
                     android:layout_height="28dp"
                     android:background="#F8FAFC"
                     android:gravity="center"
-                    android:text="←"
+                    android:text="@string/bottom_sheet_more_menu_text_6"
                     android:textColor="#94A3B8"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -141,7 +141,7 @@
                     android:layout_height="36dp"
                     android:background="#ECFDF5"
                     android:gravity="center"
-                    android:text="📋"
+                    android:text="@string/bottom_sheet_more_menu_text_7"
                     android:textSize="18sp" />
 
                 <TextView
@@ -149,7 +149,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:layout_weight="1"
-                    android:text="سجل المواعيد والحجوزات"
+                    android:text="@string/bottom_sheet_more_menu_text_8"
                     android:textColor="#1E293B"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
@@ -159,7 +159,7 @@
                     android:layout_height="28dp"
                     android:background="#F8FAFC"
                     android:gravity="center"
-                    android:text="←"
+                    android:text="@string/bottom_sheet_more_menu_text_6"
                     android:textColor="#94A3B8"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -189,7 +189,7 @@
                     android:layout_height="36dp"
                     android:background="#FEF3C7"
                     android:gravity="center"
-                    android:text="💰"
+                    android:text="@string/bottom_sheet_more_menu_text_9"
                     android:textSize="18sp" />
 
                 <TextView
@@ -197,7 +197,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:layout_weight="1"
-                    android:text="سجل المدفوعات والتحويلات"
+                    android:text="@string/bottom_sheet_more_menu_text_10"
                     android:textColor="#1E293B"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
@@ -207,7 +207,7 @@
                     android:layout_height="28dp"
                     android:background="#F8FAFC"
                     android:gravity="center"
-                    android:text="←"
+                    android:text="@string/bottom_sheet_more_menu_text_6"
                     android:textColor="#94A3B8"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -237,7 +237,7 @@
                     android:layout_height="36dp"
                     android:background="#F3E8FF"
                     android:gravity="center"
-                    android:text="👤"
+                    android:text="@string/bottom_sheet_more_menu_text_11"
                     android:textSize="18sp" />
 
                 <TextView
@@ -245,7 +245,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:layout_weight="1"
-                    android:text="الملف الشخصي وإعدادات الحساب"
+                    android:text="@string/bottom_sheet_more_menu_text_12"
                     android:textColor="#1E293B"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
@@ -255,7 +255,7 @@
                     android:layout_height="28dp"
                     android:background="#F8FAFC"
                     android:gravity="center"
-                    android:text="←"
+                    android:text="@string/bottom_sheet_more_menu_text_6"
                     android:textColor="#94A3B8"
                     android:textSize="14sp"
                     android:textStyle="bold" />

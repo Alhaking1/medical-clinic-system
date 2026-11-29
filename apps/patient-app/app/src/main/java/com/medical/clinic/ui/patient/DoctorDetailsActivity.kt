@@ -1,17 +1,14 @@
 package com.medical.clinic.ui.patient
 
 import android.app.DatePickerDialog
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.Spinner
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -19,15 +16,19 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.card.MaterialCardView
+import com.medical.clinic.BuildConfig
 import com.medical.clinic.R
 import com.medical.clinic.data.api.ApiClient
 import com.medical.clinic.data.local.SessionManager
 import com.medical.clinic.data.models.DoctorItem
+import com.medical.clinic.data.models.FamilyMember
 import com.medical.clinic.data.models.PeriodItem
+import com.medical.clinic.ui.auth.LoginActivity
+import com.medical.clinic.ui.chat.ChatActivity
 import com.medical.clinic.ui.main.MainActivity
 import com.medical.clinic.utils.DateTimeUtils
 import dagger.hilt.android.AndroidEntryPoint
@@ -49,6 +50,8 @@ class DoctorDetailsActivity : AppCompatActivity() {
 
     private var doctor: DoctorItem? = null
     private var selectedPeriodId: Int = -1
+    private var selectedPaymentMethod: String = "cash"
+    private var selectedConsultationType: String = "clinic"
     private var doctorPeriods: List<PeriodItem> = emptyList()
 
     private var selectedBookingCalendar: Calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT+3"))
@@ -57,7 +60,6 @@ class DoctorDetailsActivity : AppCompatActivity() {
     private lateinit var rgPayment: RadioGroup
     private lateinit var rgPeriods: RadioGroup
     private var etTxId: EditText? = null
-    private var layoutGoldenNotice: LinearLayout? = null
     private var tvSelectedBookingDate: TextView? = null
     private var layoutNoPeriodsForDate: View? = null
     private var pbLoadingPeriods: ProgressBar? = null
@@ -68,45 +70,45 @@ class DoctorDetailsActivity : AppCompatActivity() {
 
         doctor = intent.getSerializableExtra("doctor") as? DoctorItem
 
-        val toolbar = findViewById<Toolbar>(R.id.toolbarDoctor)
-        setSupportActionBar(toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener { finish() }
+        findViewById<ImageButton>(R.id.btnBackBooking)?.setOnClickListener { finish() }
 
         val tvName = findViewById<TextView>(R.id.tvBookingDoctorName)
         val tvSpecialty = findViewById<TextView>(R.id.tvBookingDoctorSpecialty)
         val tvHospital = findViewById<TextView>(R.id.tvBookingDoctorHospital)
-        val tvExperience = findViewById<TextView>(R.id.tvBookingDoctorExperience)
-        val tvBio = findViewById<TextView>(R.id.tvBookingDoctorBio)
+        val tvRatingPill = findViewById<TextView?>(R.id.tvBookingDoctorRatingPill)
         tvTotalPrice = findViewById(R.id.tvTotalPrice)
         val btnConfirm = findViewById<Button>(R.id.btnConfirmBooking)
         rgPayment = findViewById(R.id.rgPayment)
         rgPeriods = findViewById(R.id.rgPeriods)
         etTxId = null
-        layoutGoldenNotice = null
         tvSelectedBookingDate = findViewById(R.id.tvSelectedBookingDate)
         layoutNoPeriodsForDate = findViewById(R.id.layoutNoPeriodsForDate)
         pbLoadingPeriods = findViewById(R.id.pbLoadingPeriods)
 
-        findViewById<View>(R.id.btnChangeBookingDate)?.setOnClickListener {
-            showDatePicker()
-        }
-
-        findViewById<View>(R.id.btnNextBookingDate)?.setOnClickListener {
-            advanceToNextDay()
-        }
-
-        findViewById<View>(R.id.btnEmptyNextDay)?.setOnClickListener {
-            advanceToNextDay()
-        }
+        findViewById<View>(R.id.btnChangeBookingDate)?.setOnClickListener { showDatePicker() }
+        findViewById<View>(R.id.btnNextBookingDate)?.setOnClickListener { advanceToNextDay() }
+        findViewById<View>(R.id.btnEmptyNextDay)?.setOnClickListener { advanceToNextDay() }
 
         tvName.text = doctor?.displayName ?: "د. الطبيب الاستشاري"
+        tvSpecialty.text = doctor?.specialty ?: "استشاري"
+        tvHospital.text = doctor?.clinicName ?: "العيادة الطبية"
+
+        val docRating = doctor?.rating
+        if (docRating != null && docRating > 0f) {
+            tvRatingPill?.text = "⭐ $docRating"
+            tvRatingPill?.visibility = View.VISIBLE
+        } else {
+            tvRatingPill?.visibility = View.GONE
+        }
+
         val ivAvatar = findViewById<ImageView>(R.id.ivBookingDoctorAvatar)
         val tvEmoji = findViewById<View>(R.id.tvBookingDoctorEmoji)
         val docAvatar = doctor?.avatar
         if (ivAvatar != null) {
             if (!docAvatar.isNullOrBlank()) {
-                val fullUrl = if (docAvatar.startsWith("http")) docAvatar else com.medical.clinic.BuildConfig.BASE_URL.removeSuffix("/api/v1/").removeSuffix("/") + if (docAvatar.startsWith("/")) docAvatar else "/$docAvatar"
+                val fullUrl = if (docAvatar.startsWith("http")) docAvatar
+                else BuildConfig.BASE_URL.removeSuffix("/api/v1/").removeSuffix("/") +
+                    if (docAvatar.startsWith("/")) docAvatar else "/$docAvatar"
                 com.bumptech.glide.Glide.with(this)
                     .load(fullUrl)
                     .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(300))
@@ -120,67 +122,32 @@ class DoctorDetailsActivity : AppCompatActivity() {
             }
         }
 
-        tvSpecialty.text = doctor?.specialty ?: "استشاري"
-
-        val clinicDisplay = buildString {
-            append(doctor?.clinicName ?: "العيادة الطبية")
-            val status = doctor?.clinicStatusLabel
-            val hours = doctor?.clinicWorkingHours
-            if (!status.isNullOrBlank() || !hours.isNullOrBlank()) {
-                append(" • ")
-                if (!status.isNullOrBlank()) append("$status ")
-                if (!hours.isNullOrBlank()) append("($hours)")
+        findViewById<View>(R.id.btnViewDoctorProfile)?.setOnClickListener {
+            doctor?.let { doc ->
+                LuxuryDialogs.showDoctorProfileSheet(this, doc) {
+                    // المستخدم بالفعل في شاشة الحجز
+                }
             }
-        }
-        tvHospital.text = clinicDisplay
-
-        val currentDoc = doctor
-        val expYears = currentDoc?.experienceYears ?: 10
-        val docRating = currentDoc?.rating
-        val ratingText = if (docRating != null && docRating > 0f) "تقييم $docRating" else "التقييم: لا شيء"
-        tvExperience.text = "⭐ خبرة $expYears عاماً • $ratingText"
-
-        val bioText = doctor?.bio
-        if (!bioText.isNullOrBlank()) {
-            tvBio.text = bioText
-            tvBio.visibility = View.VISIBLE
-        } else {
-            tvBio.text = "استشاري متميز معتمد في منظومة طبيبك لتقديم أفضل رعاية صحية."
         }
 
         updatePriceDisplay()
-
-        rgPayment.setOnCheckedChangeListener { _, _ ->
-            updatePriceDisplay()
-        }
-
+        setupOptionCardsSelection()
         updateBookingDateDisplay()
         loadDoctorPeriodsForSelectedDate()
         refreshPatientWalletBalance()
 
-        // فتح المحادثة الفورية مع الطبيب أو السكرتيرة حسب صلاحيات الطبيب
         val btnChat = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDoctorChat)
-        if (currentDoc != null) {
-            val allowDirect = currentDoc.allowDirectChat == 1
-            if (allowDirect) {
-                btnChat?.text = "مراسلة الطبيب مباشرة 💬"
-            } else {
-                btnChat?.text = "مراسلة العيادة / الطبيب 💬"
-            }
-        }
+        btnChat?.text = "💬 مراسلة العيادة"
 
         btnChat?.setOnClickListener {
             if (!sessionManager.isLoggedIn()) {
-                Toast.makeText(this, "⚠️ يرجى تسجيل الدخول أولاً للبدء في المحادثة", Toast.LENGTH_SHORT).show()
-                val intent = Intent(this, com.medical.clinic.ui.auth.LoginActivity::class.java)
-                startActivity(intent)
+                Toast.makeText(this, "يرجى تسجيل الدخول أولاً", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, LoginActivity::class.java))
                 return@setOnClickListener
             }
             val doc = doctor ?: return@setOnClickListener
-            val allowDirect = doc.allowDirectChat == 1
-
-            if (allowDirect) {
-                com.medical.clinic.ui.chat.ChatActivity.start(
+            if (doc.allowDirectChat == 1) {
+                ChatActivity.start(
                     context = this,
                     doctorId = doc.id,
                     secretaryId = 0,
@@ -189,83 +156,84 @@ class DoctorDetailsActivity : AppCompatActivity() {
                     clinicName = doc.clinicName ?: "العيادة الطبية"
                 )
             } else {
-                val secTitle = "سكرتيرة عيادة ${doc.clinicName ?: "العيادة"}"
-                AlertDialog.Builder(this)
-                    .setTitle("مراسلة العيادة 🏥")
-                    .setMessage("عذراً، الطبيب لا يستقبل رسائل مباشرة حالياً عبر التطبيق.\n\nيمكنك التواصل مع سكرتيرة العيادة مباشرة للاستفسارات وتنسيق المواعيد.")
-                    .setPositiveButton("مراسلة السكرتيرة 👩‍💼") { _, _ ->
-                        com.medical.clinic.ui.chat.ChatActivity.start(
-                            context = this,
-                            doctorId = doc.id,
-                            secretaryId = doc.secretaryId ?: 0,
-                            targetType = "secretary",
-                            name = secTitle,
-                            clinicName = doc.clinicName ?: "العيادة الطبية"
-                        )
-                    }
-                    .setNegativeButton("إلغاء", null)
-                    .show()
+                val secTitle = "سكرتيرة ${doc.clinicName ?: "العيادة"}"
+                LuxuryDialogs.showLuxuryAlert(
+                    context = this,
+                    icon = "💬",
+                    iconBgColor = ContextCompat.getColor(this, R.color.brand_primary_soft),
+                    title = "مراسلة العيادة",
+                    message = "التواصل المباشر متاح حالياً عبر سكرتيرة العيادة.",
+                    positiveText = "مراسلة السكرتيرة",
+                    negativeText = "إغلاق"
+                ) {
+                    ChatActivity.start(
+                        context = this,
+                        doctorId = doc.id,
+                        secretaryId = doc.secretaryId ?: 0,
+                        targetType = "secretary",
+                        name = secTitle,
+                        clinicName = doc.clinicName ?: "العيادة الطبية"
+                    )
+                }
             }
         }
 
         btnConfirm.setOnClickListener {
             if (!sessionManager.isLoggedIn()) {
-                Toast.makeText(this, "⚠️ يرجى تسجيل الدخول أولاً لتتمكن من حجز الموعد", Toast.LENGTH_LONG).show()
-                val intent = Intent(this, com.medical.clinic.ui.auth.LoginActivity::class.java)
-                startActivity(intent)
+                Toast.makeText(this, "يرجى تسجيل الدخول أولاً للحجز", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, LoginActivity::class.java))
                 return@setOnClickListener
             }
 
             val user = sessionManager.getUser()
             if (user == null || !user.isProfileComplete) {
-                AlertDialog.Builder(this)
-                    .setTitle("⚠️ إكمال الملف الطبي مطلوب")
-                    .setMessage("عزيزي المريض، لإتمام حجز الموعد وضمان صحة السجل الطبي، يجب إكمال بيانات ملفك الشخصي أولاً.")
-                    .setPositiveButton("إكمال الملف الآن ✅") { dialog, _ ->
-                        dialog.dismiss()
-                        val intent = Intent(this, CompletePatientProfileActivity::class.java)
-                        startActivity(intent)
-                    }
-                    .setNegativeButton("إلغاء", null)
-                    .show()
+                LuxuryDialogs.showLuxuryAlert(
+                    context = this,
+                    icon = "🩺",
+                    iconBgColor = ContextCompat.getColor(this, R.color.banner_warning_bg),
+                    title = "إكمال الملف الطبي",
+                    message = "يرجى إكمال بيانات ملفك الطبي أولاً.",
+                    positiveText = "إكمال الآن",
+                    negativeText = "إلغاء"
+                ) {
+                    startActivity(Intent(this, CompletePatientProfileActivity::class.java))
+                }
                 return@setOnClickListener
             }
 
-            // فحص وجود فترة صالحة مختارة
             if (selectedPeriodId <= 0 || doctorPeriods.isEmpty()) {
-                AlertDialog.Builder(this)
-                    .setTitle("⚠️ لا توجد فترة متاحة")
-                    .setMessage("لا توجد فترات عمل متاحة للحجز في هذا التاريخ. يرجى اختيار تاريخ يوم تالٍ تتوفر فيه فترات دوام.")
-                    .setPositiveButton("الانتقال لليوم التالي ⏭️") { _, _ ->
-                        advanceToNextDay()
-                    }
-                    .setNegativeButton("إلغاء", null)
-                    .show()
+                LuxuryDialogs.showLuxuryAlert(
+                    context = this,
+                    icon = "📅",
+                    iconBgColor = ContextCompat.getColor(this, R.color.banner_warning_bg),
+                    title = "لا توجد فترات اليوم",
+                    message = "انتقل لليوم التالي لاختيار موعد متاح.",
+                    positiveText = "اليوم التالي",
+                    negativeText = "إغلاق"
+                ) {
+                    advanceToNextDay()
+                }
                 return@setOnClickListener
             }
 
-            val checkedId = rgPayment.checkedRadioButtonId
-            val paymentMethod = when (checkedId) {
-                R.id.rbPayWallet -> "wallet"
-                R.id.rbPayOnline -> "online"
-                else -> "cash"
-            }
+            val paymentMethod = selectedPaymentMethod
             val txId = etTxId?.text?.toString()?.trim() ?: ""
 
-            // فحص رصيد المحفظة قبل الإرسال إذا اختار الدفع من المحفظة
             if (paymentMethod == "wallet") {
                 val currentBal = user.balance ?: 0.0
                 val currentFee = calculateFinalBookingFee()
                 if (currentBal < currentFee) {
-                    AlertDialog.Builder(this)
-                        .setTitle("⚠️ رصيد المحفظة غير كافٍ")
-                        .setMessage("عزيزي المريض، رصيدك في المحفظة هو (${String.format(java.util.Locale.US, "%,.2f", currentBal)} ر.ي) وهو أقل من سعر الحجز (${String.format(java.util.Locale.US, "%,.2f", currentFee.toDouble())} ر.ي).\n\nيرجى شحن محفظتك من صفحة ملفك الشخصي أو اختيار وسيلة دفع أخرى.")
-                        .setPositiveButton("شحن المحفظة 💳") { dialog, _ ->
-                            dialog.dismiss()
-                            finish() // العودة للملف الشخصي للشحن
-                        }
-                        .setNegativeButton("تغيير طريقة الدفع", null)
-                        .show()
+                    LuxuryDialogs.showLuxuryAlert(
+                        context = this,
+                        icon = "💳",
+                        iconBgColor = ContextCompat.getColor(this, R.color.banner_warning_bg),
+                        title = "رصيد المحفظة غير كافٍ",
+                        message = "رصيدك ${String.format(Locale.US, "%,.0f", currentBal)} ر.ي أقل من قيمة الحجز.",
+                        positiveText = "شحن المحفظة",
+                        negativeText = "تغيير الدفع"
+                    ) {
+                        finish()
+                    }
                     return@setOnClickListener
                 }
             }
@@ -274,13 +242,75 @@ class DoctorDetailsActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupOptionCardsSelection() {
+        val activeColor = ContextCompat.getColor(this, R.color.brand_primary)
+        val activeSoftBg = ContextCompat.getColor(this, R.color.brand_primary_soft)
+        val idleSurface = ContextCompat.getColor(this, R.color.surface_dark_elevated)
+        val idleBorder = ContextCompat.getColor(this, R.color.border_field)
+        val secondaryText = ContextCompat.getColor(this, R.color.on_surface_dark_secondary)
+        val density = resources.displayMetrics.density
+        val activeStroke = (1.6f * density).toInt()
+        val idleStroke = (1f * density).toInt()
+
+        val cardClinic = findViewById<MaterialCardView>(R.id.cardTypeClinic)
+        val cardOnlineType = findViewById<MaterialCardView>(R.id.cardTypeOnline)
+        val tvClinicCheck = findViewById<TextView>(R.id.tvTypeClinicCheck)
+        val tvOnlineCheck = findViewById<TextView>(R.id.tvTypeOnlineCheck)
+
+        fun applyConsultationType(isOnline: Boolean) {
+            selectedConsultationType = if (isOnline) "online" else "clinic"
+            cardClinic?.strokeColor = if (!isOnline) activeColor else idleBorder
+            cardClinic?.strokeWidth = if (!isOnline) activeStroke else idleStroke
+            cardClinic?.setCardBackgroundColor(if (!isOnline) activeSoftBg else idleSurface)
+            tvClinicCheck?.setTextColor(if (!isOnline) activeColor else secondaryText)
+
+            cardOnlineType?.strokeColor = if (isOnline) activeColor else idleBorder
+            cardOnlineType?.strokeWidth = if (isOnline) activeStroke else idleStroke
+            cardOnlineType?.setCardBackgroundColor(if (isOnline) activeSoftBg else idleSurface)
+            tvOnlineCheck?.setTextColor(if (isOnline) activeColor else secondaryText)
+        }
+        cardClinic?.setOnClickListener { applyConsultationType(false) }
+        cardOnlineType?.setOnClickListener { applyConsultationType(true) }
+
+        val cardCash = findViewById<MaterialCardView>(R.id.cardPayCash)
+        val cardWallet = findViewById<MaterialCardView>(R.id.cardPayWallet)
+        val cardPayOnline = findViewById<MaterialCardView>(R.id.cardPayOnline)
+        val rbCash = findViewById<RadioButton>(R.id.rbPayCash)
+        val rbWallet = findViewById<RadioButton>(R.id.rbPayWallet)
+        val rbOnlinePay = findViewById<RadioButton>(R.id.rbPayOnline)
+
+        fun applyPayment(method: String) {
+            selectedPaymentMethod = method
+            rbCash?.isChecked = method == "cash"
+            rbWallet?.isChecked = method == "wallet"
+            rbOnlinePay?.isChecked = method == "online"
+
+            cardCash?.strokeColor = if (method == "cash") activeColor else idleBorder
+            cardCash?.strokeWidth = if (method == "cash") activeStroke else idleStroke
+            cardWallet?.strokeColor = if (method == "wallet") activeColor else idleBorder
+            cardWallet?.strokeWidth = if (method == "wallet") activeStroke else idleStroke
+            cardPayOnline?.strokeColor = if (method == "online") activeColor else idleBorder
+            cardPayOnline?.strokeWidth = if (method == "online") activeStroke else idleStroke
+
+            updatePriceDisplay()
+        }
+        cardCash?.setOnClickListener { applyPayment("cash") }
+        rbCash?.setOnClickListener { applyPayment("cash") }
+        cardWallet?.setOnClickListener { applyPayment("wallet") }
+        rbWallet?.setOnClickListener { applyPayment("wallet") }
+        cardPayOnline?.setOnClickListener { applyPayment("online") }
+        rbOnlinePay?.setOnClickListener { applyPayment("online") }
+
+        applyConsultationType(false)
+        applyPayment("cash")
+    }
+
     private fun updateBookingDateDisplay() {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).apply {
             timeZone = TimeZone.getTimeZone("GMT+3")
         }
         val dateStr = sdf.format(selectedBookingCalendar.time)
-        val formattedDate = DateTimeUtils.formatArabicDate(dateStr)
-        tvSelectedBookingDate?.text = "موعد الحجز: $formattedDate"
+        tvSelectedBookingDate?.text = DateTimeUtils.formatArabicDate(dateStr)
     }
 
     private fun showDatePicker() {
@@ -315,8 +345,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
             doctor?.discountedFee ?: baseFee
         }
 
-        val checkedId = rgPayment.checkedRadioButtonId
-        return if (checkedId == R.id.rbPayOnline || checkedId == R.id.rbPayWallet) {
+        return if (selectedPaymentMethod == "online" || selectedPaymentMethod == "wallet") {
             (feeAfterOffer * 0.95).toInt()
         } else {
             feeAfterOffer
@@ -341,7 +370,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
 
     private fun updateWalletRadioButtonText(balance: Double) {
         val tvSub = findViewById<TextView?>(R.id.tvWalletBalanceSub)
-        tvSub?.text = "الرصيد المتاح: ${String.format(java.util.Locale.US, "%,.0f", balance)} ر.ي"
+        tvSub?.text = "الرصيد المتاح: ${String.format(Locale.US, "%,.0f", balance)} ر.ي"
     }
 
     private fun updatePriceDisplay() {
@@ -353,16 +382,15 @@ class DoctorDetailsActivity : AppCompatActivity() {
             doctor?.discountedFee ?: baseFee
         }
 
-        val isDiscountEligible = (rgPayment.checkedRadioButtonId == R.id.rbPayOnline || rgPayment.checkedRadioButtonId == R.id.rbPayWallet)
+        val isDiscountEligible = (selectedPaymentMethod == "online" || selectedPaymentMethod == "wallet")
+        val finalFee = if (isDiscountEligible) (feeAfterOffer * 0.95).toInt() else feeAfterOffer
 
-        val finalFee = if (isDiscountEligible) {
-            (feeAfterOffer * 0.95).toInt()
-        } else {
-            feeAfterOffer
-        }
-
-        tvTotalPrice.text = String.format(java.util.Locale.US, "%,d ر.ي", finalFee)
-        tvTotalPrice.setTextColor(if (isDiscountEligible) Color.parseColor("#0D9488") else Color.parseColor("#0F172A"))
+        tvTotalPrice.text = String.format(Locale.US, "%,d ر.ي", finalFee)
+        val priceColor = ContextCompat.getColor(
+            this,
+            if (isDiscountEligible) R.color.brand_primary else R.color.on_surface_dark
+        )
+        tvTotalPrice.setTextColor(priceColor)
     }
 
     private fun loadDoctorPeriodsForSelectedDate() {
@@ -414,7 +442,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
                 id = View.generateViewId()
                 tag = period.id
                 text = period.displayText
-                setTextColor(Color.parseColor("#1F2937"))
+                setTextColor(ContextCompat.getColor(this@DoctorDetailsActivity, R.color.on_surface_dark))
                 textSize = 13f
                 setPadding(24, 24, 24, 24)
                 setBackgroundResource(R.drawable.bg_input_field)
@@ -453,7 +481,8 @@ class DoctorDetailsActivity : AppCompatActivity() {
                     "doctor_id" to docId,
                     "period_id" to selectedPeriodId,
                     "payment_method" to paymentMethod,
-                    "reason" to (if (txId.isNotBlank()) "سند التحويل: $txId" else "كشف عام")
+                    "consultation_type" to selectedConsultationType,
+                    "reason" to (if (txId.isNotBlank()) "سند التحويل: $txId" else "كشف طبي")
                 )
                 if (familyMemberId != null && familyMemberId > 0) {
                     bookingPayload["family_member_id"] = familyMemberId
@@ -473,19 +502,22 @@ class DoctorDetailsActivity : AppCompatActivity() {
                         serverCode = map?.get("booking_code")?.toString()
                         serverQueue = (map?.get("queue_number") as? Number)?.toInt()
                         serverGolden = (map?.get("is_golden") as? Number)?.toInt()
-                    } catch (e: Exception) {}
-                    showSuccessBookingDialog(paymentMethod, txId, serverCode, serverQueue, serverGolden)
+                    } catch (_: Exception) {}
+                    showSuccessBookingDialog(paymentMethod, serverCode, serverQueue)
                 } else {
-                    val errorMsg = response.message ?: "عذراً، تعذر إتمام الحجز. يرجى اختيار موعد قادم."
-                    AlertDialog.Builder(this@DoctorDetailsActivity)
-                        .setTitle("تنبيه الحجز ⚠️")
-                        .setMessage(errorMsg)
-                        .setPositiveButton("حسناً", null)
-                        .show()
+                    LuxuryDialogs.showLuxuryAlert(
+                        context = this@DoctorDetailsActivity,
+                        icon = "⚠️",
+                        iconBgColor = ContextCompat.getColor(this@DoctorDetailsActivity, R.color.banner_warning_bg),
+                        title = "تنبيه الحجز",
+                        message = response.message ?: "تعذر إتمام الحجز، حاول لاحقاً.",
+                        positiveText = "حسناً",
+                        negativeText = null
+                    ) {}
                 }
 
             } catch (e: Exception) {
-                var errorMsg = "حدث خطأ أثناء حجز الموعد. يرجى التحقق من اتصالك والمحاولة لاحقاً."
+                var errorMsg = "تعذر الاتصال، يرجى المحاولة لاحقاً."
                 if (e is retrofit2.HttpException) {
                     try {
                         val errorBody = e.response()?.errorBody()?.string()
@@ -495,63 +527,55 @@ class DoctorDetailsActivity : AppCompatActivity() {
                         }
                     } catch (_: Exception) {}
                 }
-                AlertDialog.Builder(this@DoctorDetailsActivity)
-                    .setTitle("تعذر إتمام الحجز ⚠️")
-                    .setMessage(errorMsg)
-                    .setPositiveButton("حسناً", null)
-                    .show()
+                LuxuryDialogs.showLuxuryAlert(
+                    context = this@DoctorDetailsActivity,
+                    icon = "⚠️",
+                    iconBgColor = ContextCompat.getColor(this@DoctorDetailsActivity, R.color.danger_soft),
+                    title = "تعذر إتمام الحجز",
+                    message = errorMsg,
+                    positiveText = "حسناً",
+                    negativeText = null
+                ) {}
             }
         }
     }
 
     private fun showSuccessBookingDialog(
         paymentMethod: String,
-        txId: String,
         serverBookingCode: String?,
-        serverQueueNumber: Int?,
-        serverIsGolden: Int?
+        serverQueueNumber: Int?
     ) {
         val bookingCode = serverBookingCode ?: ("TB-" + (1000..9999).random())
         val queueNumber = serverQueueNumber ?: (1..10).random()
 
         val methodLabel = when (paymentMethod) {
-            "wallet" -> "دفع من رصيدي (مع تطبيق خصم 5%)"
-            "online" -> "دفع عبر محفظة إلكترونية (مع تطبيق خصم 5%)"
-            else -> "دفع في المستشفى عند الحضور"
+            "wallet" -> "دفع من رصيدي (خصم 5%)"
+            "online" -> "محفظة إلكترونية (خصم 5%)"
+            else -> "دفع في المستشفى"
         }
 
-        val title = "🎉 تم حجز موعدك بنجاح!"
-        val message = "رمز الحجز: $bookingCode\n" +
-                "رقم دورك في الطابور: #$queueNumber\n" +
-                "طريقة الدفع: $methodLabel\n\n" +
-                "نتمنى لك دوام الصحة والعافية."
-
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton("الذهاب لمواعيدي ✅") { dialog, _ ->
-                dialog.dismiss()
-                val intent = Intent(this, MainActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-                startActivity(intent)
-                finish()
-            }
-            .setCancelable(false)
-            .show()
+        LuxuryDialogs.showLuxuryAlert(
+            context = this,
+            icon = "✅",
+            iconBgColor = ContextCompat.getColor(this, R.color.brand_secondary_soft),
+            title = "تم تأكيد الحجز",
+            message = "الرمز: $bookingCode • الدور: #$queueNumber\n$methodLabel",
+            positiveText = "عرض مواعيدي",
+            negativeText = null
+        ) {
+            val intent = Intent(this, MainActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+            startActivity(intent)
+            finish()
+        }
     }
 
     private fun promptFamilyMemberSelection(paymentMethod: String, txId: String) {
         val user = sessionManager.getUser()
         val userName = user?.fullName ?: "نفسي"
 
-        val progress = android.app.ProgressDialog(this).apply {
-            setMessage("جاري تحميل بيانات العائلة...")
-            setCancelable(false)
-            show()
-        }
-
         lifecycleScope.launch {
-            var familyList: List<com.medical.clinic.data.models.FamilyMember> = emptyList()
+            var familyList: List<FamilyMember> = emptyList()
             try {
                 val res = apiClient.apiService.getFamilyMembers()
                 if (res.success && !res.data.isNullOrEmpty()) {
@@ -559,97 +583,91 @@ class DoctorDetailsActivity : AppCompatActivity() {
                 }
             } catch (_: Exception) {}
 
-            progress.dismiss()
-
-            val options = mutableListOf<String>()
-            options.add("👤 حجز لنفسي ($userName)")
-            familyList.forEach { m ->
-                val ageStr = if (m.age != null) " (${m.age} سنة)" else ""
-                options.add("👨‍👩‍👧‍👦 ${m.name} - ${m.relationship}$ageStr")
-            }
-            options.add("➕ إضافة فرد عائلة جديد...")
-
-            AlertDialog.Builder(this@DoctorDetailsActivity)
-                .setTitle("لمن هذا الموعد الطبي؟ 📋")
-                .setItems(options.toTypedArray()) { _, which ->
-                    when (which) {
-                        0 -> {
-                            // حجز لصاحب الحساب
-                            processBooking(paymentMethod, txId, null)
-                        }
-                        options.size - 1 -> {
-                            // إضافة فرد جديد
-                            showAddNewFamilyMemberDialog { newMemberId ->
-                                processBooking(paymentMethod, txId, newMemberId)
-                            }
-                        }
-                        else -> {
-                            // اختيار أحد الأفراد
-                            val selectedMember = familyList[which - 1]
-                            processBooking(paymentMethod, txId, selectedMember.id)
-                        }
-                    }
+            val items = mutableListOf<LuxuryDialogs.SelectionItem>()
+            items.add(
+                LuxuryDialogs.SelectionItem(
+                    icon = "👤",
+                    title = "حجز لنفسي ($userName)",
+                    badge = "الحساب الأساسي"
+                ) {
+                    processBooking(paymentMethod, txId, null)
                 }
-                .setNegativeButton("إلغاء", null)
-                .show()
+            )
+            familyList.forEach { member ->
+                val ageBadge = if (member.age != null) "${member.age} سنة" else member.relationship
+                items.add(
+                    LuxuryDialogs.SelectionItem(
+                        icon = "👨‍👩‍👧",
+                        title = "${member.name} (${member.relationship})",
+                        badge = ageBadge
+                    ) {
+                        processBooking(paymentMethod, txId, member.id)
+                    }
+                )
+            }
+
+            LuxuryDialogs.showSelectionDialog(
+                context = this@DoctorDetailsActivity,
+                icon = "📋",
+                title = "لمن هذا الموعد؟",
+                items = items,
+                actionButtonText = "➕ إضافة فرد عائلة"
+            ) {
+                showAddNewFamilyMemberDialog { newMemberId ->
+                    processBooking(paymentMethod, txId, newMemberId)
+                }
+            }
         }
     }
 
     private fun showAddNewFamilyMemberDialog(onMemberAdded: (Int) -> Unit) {
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_add_family_member, null)
-        val etName = dialogView.findViewById<android.widget.EditText>(R.id.etFamilyName)
+        val etName = dialogView.findViewById<EditText>(R.id.etFamilyName)
         val spRelation = dialogView.findViewById<android.widget.Spinner>(R.id.spFamilyRelation)
-        val etAge = dialogView.findViewById<android.widget.EditText>(R.id.etFamilyAge)
+        val etAge = dialogView.findViewById<EditText>(R.id.etFamilyAge)
         val rgGender = dialogView.findViewById<RadioGroup>(R.id.rgFamilyGender)
 
         val relations = arrayOf("ابن", "ابنة", "زوجة", "زوج", "أب", "أم", "أخ", "أخت", "آخر")
-        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, relations)
-        spRelation.adapter = adapter
+        spRelation.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, relations)
 
-        AlertDialog.Builder(this)
-            .setTitle("➕ إضافة فرد جديد للعائلة")
-            .setView(dialogView)
-            .setPositiveButton("إضافة ومتابعة الحجز ✅") { _, _ ->
-                val name = etName.text.toString().trim()
-                val relation = spRelation.selectedItem?.toString() ?: "ابن"
-                val ageText = etAge.text.toString().trim()
-                val age = ageText.toIntOrNull()
-                val gender = if (rgGender.checkedRadioButtonId == R.id.rbGenderFemale) "female" else "male"
+        LuxuryDialogs.showStyledFormDialog(
+            context = this,
+            icon = "👨‍👩‍👧",
+            title = "إضافة فرد عائلة",
+            contentView = dialogView,
+            positiveText = "حفظ ومتابعة"
+        ) { dialog ->
+            val name = etName.text.toString().trim()
+            val relation = spRelation.selectedItem?.toString() ?: "ابن"
+            val age = etAge.text.toString().trim().toIntOrNull()
+            val gender = if (rgGender.checkedRadioButtonId == R.id.rbGenderFemale) "female" else "male"
 
-                if (name.isBlank()) {
-                    Toast.makeText(this, "⚠️ يرجى إدخال اسم المريض", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
+            if (name.isBlank()) {
+                Toast.makeText(this, "يرجى إدخال اسم المريض", Toast.LENGTH_SHORT).show()
+                return@showStyledFormDialog
+            }
 
-                lifecycleScope.launch {
-                    val progress = android.app.ProgressDialog(this@DoctorDetailsActivity).apply {
-                        setMessage("جاري حفظ بيانات فرد العائلة...")
-                        setCancelable(false)
-                        show()
+            lifecycleScope.launch {
+                try {
+                    val payload = mutableMapOf<String, Any>(
+                        "name" to name,
+                        "relationship" to relation,
+                        "gender" to gender
+                    )
+                    if (age != null) payload["age"] = age
+
+                    val res = apiClient.apiService.addFamilyMember(payload)
+                    if (res.success && res.data != null) {
+                        dialog.dismiss()
+                        Toast.makeText(this@DoctorDetailsActivity, "تمت إضافة ${res.data.name}", Toast.LENGTH_SHORT).show()
+                        onMemberAdded(res.data.id)
+                    } else {
+                        Toast.makeText(this@DoctorDetailsActivity, res.message ?: "تعذر الإضافة", Toast.LENGTH_SHORT).show()
                     }
-                    try {
-                        val payload = mutableMapOf<String, Any>(
-                            "name" to name,
-                            "relationship" to relation,
-                            "gender" to gender
-                        )
-                        if (age != null) payload["age"] = age
-
-                        val res = apiClient.apiService.addFamilyMember(payload)
-                        progress.dismiss()
-                        if (res.success && res.data != null) {
-                            Toast.makeText(this@DoctorDetailsActivity, "تمت إضافة ${res.data.name} بنجاح 👨‍👩‍👧‍👦", Toast.LENGTH_SHORT).show()
-                            onMemberAdded(res.data.id)
-                        } else {
-                            Toast.makeText(this@DoctorDetailsActivity, res.message ?: "تعذر إضافة فرد العائلة", Toast.LENGTH_LONG).show()
-                        }
-                    } catch (e: Exception) {
-                        progress.dismiss()
-                        Toast.makeText(this@DoctorDetailsActivity, "خطأ في الاتصال: ${e.message}", Toast.LENGTH_LONG).show()
-                    }
+                } catch (e: Exception) {
+                    Toast.makeText(this@DoctorDetailsActivity, "تعذر الاتصال بالخادم", Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("إلغاء", null)
-            .show()
+        }
     }
 }

@@ -8,19 +8,32 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.medical.clinic.R
 import com.medical.clinic.data.models.MedicalRecord
 
 class RecordsAdapter(
-    private var items: List<MedicalRecord> = emptyList(),
+    items: List<MedicalRecord> = emptyList(),
     private val onRecordClick: (MedicalRecord) -> Unit = {}
-) : RecyclerView.Adapter<RecordsAdapter.ViewHolder>() {
+) : ListAdapter<MedicalRecord, RecordsAdapter.ViewHolder>(Diff) {
+
+    init {
+        submitList(items)
+    }
+
+    object Diff : DiffUtil.ItemCallback<MedicalRecord>() {
+        override fun areItemsTheSame(oldItem: MedicalRecord, newItem: MedicalRecord): Boolean =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: MedicalRecord, newItem: MedicalRecord): Boolean =
+            oldItem == newItem
+    }
 
     fun updateList(newList: List<MedicalRecord>) {
-        items = newList
-        notifyDataSetChanged()
+        submitList(newList)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -29,11 +42,8 @@ class RecordsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = items[position]
-        holder.bind(item)
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount() = items.size
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvType: TextView = itemView.findViewById(R.id.tvRecordType)

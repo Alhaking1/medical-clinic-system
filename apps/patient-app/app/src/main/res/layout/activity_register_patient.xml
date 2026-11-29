@@ -31,7 +31,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:text="إنشاء حساب في طبيبك"
+                android:text="@string/activity_register_patient_text_1"
                 android:textColor="@color/brand_primary_dark"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -85,7 +85,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="مرحباً بك في منظومة طبيبك"
+                            android:text="@string/activity_register_patient_text_2"
                             android:textColor="@color/brand_primary_dark"
                             android:textSize="17sp"
                             android:textStyle="bold" />
@@ -93,7 +93,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="تسجيل فوري مباشر بدون كود أو انتظار"
+                            android:text="@string/activity_register_patient_text_3"
                             android:textColor="@color/on_surface_dark_secondary"
                             android:textSize="13sp"
                             android:layout_marginTop="3dp" />
@@ -225,7 +225,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="none"
-                        android:text="صنعاء"
+                        android:text="@string/activity_register_patient_text_4"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
@@ -257,7 +257,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="none"
-                        android:text="O+"
+                        android:text="@string/activity_register_patient_text_5"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -280,7 +280,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="none"
-                        android:text="ذكر"
+                        android:text="@string/activity_register_patient_text_6"
                         android:textColor="@color/on_surface_dark" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
@@ -290,7 +290,7 @@
                 android:id="@+id/btnRegister"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:text="إنشاء الحساب والدخول فوراً 🚀"
+                android:text="@string/activity_register_patient_text_7"
                 android:textColor="#FFFFFF"
                 android:textSize="17sp"
                 android:textStyle="bold"
@@ -311,7 +311,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="لديك حساب بالفعل؟ تسجيل الدخول"
+                android:text="@string/activity_register_patient_text_8"
                 android:textColor="@color/brand_primary_dark"
                 android:textSize="15sp"
                 android:textStyle="bold"

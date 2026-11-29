@@ -29,7 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="💊"
+                android:text="@string/item_medical_record_card_text_1"
                 android:textSize="26sp" />
         </FrameLayout>
 
@@ -53,7 +53,7 @@
                     android:id="@+id/tvRecordType"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="روشتة طبية"
+                    android:text="@string/item_medical_record_card_text_2"
                     android:textColor="@color/brand_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -72,7 +72,7 @@
                     android:paddingEnd="8dp"
                     android:paddingTop="2dp"
                     android:paddingBottom="2dp"
-                    android:text="مفعل"
+                    android:text="@string/item_medical_record_card_text_3"
                     android:textColor="@color/brand_primary_light"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -83,7 +83,7 @@
                 android:id="@+id/tvRecordDiagnosis"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="تحليل دم شامل ومعاينة دورية"
+                android:text="@string/item_medical_record_card_text_4"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -103,14 +103,14 @@
                     android:id="@+id/tvRecordDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2026 / 10 / 14"
+                    android:text="@string/item_medical_record_card_text_5"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="11sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text=" • "
+                    android:text="@string/item_medical_record_card_text_6"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="11sp" />
 
@@ -119,7 +119,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="د. أحمد محمد السقاف"
+                    android:text="@string/item_medical_record_card_text_7"
                     android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="11sp"
                     android:maxLines="1"
@@ -131,7 +131,7 @@
                 android:id="@+id/tvRecordPrescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="💊 قطرة مرطبة + مضاد حيوي"
+                android:text="@string/item_medical_record_card_text_8"
                 android:textColor="@color/brand_primary"
                 android:textSize="11sp"
                 android:maxLines="1"

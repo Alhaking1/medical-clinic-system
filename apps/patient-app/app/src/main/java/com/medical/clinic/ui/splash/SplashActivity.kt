@@ -31,6 +31,18 @@ class SplashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
 
+        findViewById<android.view.View>(R.id.logoContainer)?.apply {
+            alpha = 0f
+            scaleX = 0.85f
+            scaleY = 0.85f
+            animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(450).start()
+        }
+        findViewById<android.view.View>(R.id.appName)?.apply {
+            alpha = 0f
+            translationY = 18f
+            animate().alpha(1f).translationY(0f).setDuration(450).setStartDelay(120).start()
+        }
+
         lifecycleScope.launch {
             // انتظار خفيف (1.2 ثانية) لعرض هوية وشعار «طبيبك»
             delay(1200)

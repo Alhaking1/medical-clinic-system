@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="12dp"
-                android:text="محادثات الأطباء والعيادات 💬"
+                android:text="@string/activity_patient_conversations_text_1"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -51,7 +51,7 @@
                 android:textStyle="bold"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="4dp"
-                android:text="حفظ دائم للأبد" />
+                android:text="@string/activity_patient_conversations_text_2" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -68,7 +68,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="💬"
+            android:text="@string/activity_patient_conversations_text_3"
             android:textSize="14sp"
             android:layout_marginEnd="8dp" />
 
@@ -78,7 +78,7 @@
             android:layout_weight="1"
             android:textColor="@color/banner_warning_text"
             android:textSize="11sp"
-            android:text="يمكنك التواصل مع استفسارات العيادة وسكرتارية الأطباء أو الأطباء المعتمدين للمحادثة المباشرة." />
+            android:text="@string/activity_patient_conversations_text_4" />
     </LinearLayout>
 
     <!-- Main Content -->
@@ -129,7 +129,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="لا توجد محادثات بعد"
+                android:text="@string/activity_patient_conversations_text_5"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -138,7 +138,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="يمكنك فتح أي طبيب في التطبيق والضغط على زر المحادثة الفورية لبدء الدردشة مع العيادة."
+                android:text="@string/activity_patient_conversations_text_6"
                 android:textColor="@color/on_surface_dark_tertiary"
                 android:textSize="13sp"
                 android:gravity="center"

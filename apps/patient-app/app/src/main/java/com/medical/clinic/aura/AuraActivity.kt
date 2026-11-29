@@ -39,6 +39,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import java.util.Calendar
 import com.medical.clinic.aura.components.AuraSnackbarHost
 import com.medical.clinic.aura.components.AuraPatientTabs
 import com.medical.clinic.aura.components.EcgSplashScreen
@@ -85,14 +86,16 @@ class AuraActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = AndroidColor.TRANSPARENT
         window.navigationBarColor = AndroidColor.TRANSPARENT
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        val isNight = hour >= 18 || hour < 6
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
+            isAppearanceLightStatusBars = !isNight
+            isAppearanceLightNavigationBars = !isNight
         }
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
         setContent {
-            AuraTheme {
+            AuraTheme(darkTheme = isNight) {
                 AuraRoot(
                     viewModel = viewModel,
                     sessionManager = sessionManager,
