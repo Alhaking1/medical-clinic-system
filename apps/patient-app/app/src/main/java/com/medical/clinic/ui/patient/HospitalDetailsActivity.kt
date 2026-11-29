@@ -3,6 +3,9 @@ package com.medical.clinic.ui.patient
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -40,6 +43,10 @@ class HospitalDetailsActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { finish() }
+        val titleText = "تفاصيل المستشفى"
+        toolbar.title = SpannableString(titleText).apply {
+            setSpan(AbsoluteSizeSpan(15, true), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
 
         val tvTitle = findViewById<TextView>(R.id.tvHospitalTitle)
         val tvLocation = findViewById<TextView>(R.id.tvHospitalLocation)
@@ -53,7 +60,7 @@ class HospitalDetailsActivity : AppCompatActivity() {
         tvLocation.text = listOfNotNull(hospital?.governorate, hospital?.address).joinToString(" - ")
 
         val isOpen = hospital?.isOpen ?: true
-        tvStatus.text = hospital?.statusLabel ?: if (isOpen) "🟢 مفتوح الآن" else "🔴 مغلق حالياً"
+        tvStatus.text = if (isOpen) "🟢 مفتوح" else "🔴 مغلق"
         tvStatus.setTextColor(if (isOpen) 0xFF059669.toInt() else 0xFFDC2626.toInt())
 
         val hoursDisplay = hospital?.workingHoursDisplay
