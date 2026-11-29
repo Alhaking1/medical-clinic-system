@@ -1,38 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
-    android:layout_marginBottom="8dp"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="2dp"
-    app:cardBackgroundColor="@color/surface_dark_elevated">
+    android:layout_marginTop="10dp"
+    android:layout_marginBottom="10dp"
+    app:cardBackgroundColor="@color/surface_dark_elevated"
+    app:cardCornerRadius="22dp"
+    app:cardElevation="6dp"
+    app:strokeColor="@color/border_field"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
 
-        <!-- رأس بطاقة العرض: شارة الخصم والتاريخ -->
+        <!-- رأس: شارة الخصم + انتهاء الصلاحية -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/tvOfferDiscountBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_circle_primary"
+                android:background="@drawable/bg_pill_status_confirmed"
                 android:backgroundTint="@color/danger_soft"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
                 android:text="@string/item_offer_card_text_1"
                 android:textColor="@color/brand_danger"
                 android:textSize="12sp"
@@ -43,76 +45,106 @@
                 android:layout_height="1dp"
                 android:layout_weight="1" />
 
-            <TextView
-                android:id="@+id/tvOfferExpiry"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/item_offer_card_text_2"
-                android:textColor="@color/on_surface_dark_tertiary"
-                android:textSize="12sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:text="⏳"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvOfferExpiry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/item_offer_card_text_2"
+                    android:textColor="@color/on_surface_dark_tertiary"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- عنوان العرض والوصف -->
+        <!-- عنوان العرض -->
         <TextView
             android:id="@+id/tvOfferTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/font_cairo"
             android:text="@string/item_offer_card_text_3"
             android:textColor="@color/on_surface_dark"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginTop="12dp" />
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
+        <!-- وصف العرض -->
         <TextView
             android:id="@+id/tvOfferDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="@font/font_cairo"
+            android:lineSpacingExtra="3dp"
             android:text="@string/item_offer_card_text_4"
             android:textColor="@color/on_surface_dark_secondary"
-            android:textSize="12sp"
-            android:layout_marginTop="6dp"
-            android:lineSpacingExtra="2dp" />
+            android:textSize="12sp" />
 
-        <!-- بيانات الطبيب والعيادة -->
+        <!-- معلومات الطبيب -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input_field"
             android:gravity="center_vertical"
-            android:layout_marginTop="10dp"
-            android:padding="8dp"
-            android:background="@drawable/bg_input_field">
+            android:orientation="horizontal"
+            android:padding="10dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/item_offer_card_text_5"
-                android:textSize="16sp" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                app:cardBackgroundColor="@color/brand_primary_soft"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="@string/item_offer_card_text_5"
+                    android:textSize="16sp" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/tvOfferDoctorInfo"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
+                android:fontFamily="@font/font_cairo"
                 android:text="@string/item_offer_card_text_6"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- فاصل -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/divider"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/divider" />
 
         <!-- السعر وزر الحجز -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -124,6 +156,7 @@
                     android:id="@+id/tvOfferOriginalPrice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/item_offer_card_text_7"
                     android:textColor="@color/on_surface_dark_disabled"
                     android:textSize="12sp" />
@@ -132,25 +165,30 @@
                     android:id="@+id/tvOfferDiscountedPrice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/item_offer_card_text_8"
                     android:textColor="@color/brand_primary_dark"
-                    android:textSize="17sp"
+                    android:textSize="19sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnBookOffer"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="46dp"
+                android:fontFamily="@font/font_cairo"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
                 android:text="@string/item_offer_card_text_9"
+                android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                app:cornerRadius="12dp"
                 app:backgroundTint="@color/brand_primary"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp" />
+                app:cornerRadius="14dp"
+                app:elevation="2dp" />
         </LinearLayout>
-
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

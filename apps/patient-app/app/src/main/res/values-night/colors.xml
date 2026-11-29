@@ -18,6 +18,7 @@
     <color name="brand_danger">#F87171</color>
     <color name="brand_success">#34D399</color>
     <color name="gold_star">#FBBF24</color>
+    <color name="gold_star_soft">#422006</color>
     <color name="danger_soft">#3F1316</color>
     <color name="brand_stroke_alpha">#4D2DD4BF</color>
     <color name="card_gradient_center">#152035</color>
