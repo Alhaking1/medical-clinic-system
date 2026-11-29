@@ -73,8 +73,8 @@
     <string name="nfc_aid_desc">حجوزات عيادتي</string>
 
     <!-- Home greeting — shared by layout preview and runtime -->
-    <string name="home_greeting_fallback">أهلاً بك • نتمنى لك يوماً صحياً ✨</string>
-    <string name="home_greeting_named">أهلاً بك يا %1$s • نتمنى لك يوماً صحياً ✨</string>
+    <string name="home_greeting_fallback">أهلاً بك • نتمنى لك يوماً صحياً</string>
+    <string name="home_greeting_named">أهلاً بك يا %1$s • نتمنى لك يوماً صحياً</string>
     <string name="confirm_booking">تأكيد الحجز</string>
 
     <string name="activity_change_password_text_1" formatted="false">🔒</string>
@@ -85,7 +85,7 @@
     <string name="activity_change_password_text_6" formatted="false">تأكيد كلمة المرور</string>
     <string name="activity_change_password_text_7" formatted="false">حفظ كلمة المرور</string>
     <string name="activity_chat_text_1" formatted="false">ط</string>
-    <string name="activity_chat_text_2" formatted="false">⚠️</string>
+    <string name="activity_chat_text_2" formatted="false">️</string>
     <string name="activity_chat_text_3" formatted="false">تنبيه: يُمنع إرسال أرقام الهواتف أو كتابة الأرقام بالحروف أو وسائل التواصل في المحادثة لضمان الخصوصية وأمان الخدمة.</string>
     <string name="activity_chat_text_4" formatted="false">🔒</string>
     <string name="activity_chat_text_5" formatted="false">سجل المحادثات محفوظ بشكل دائم للأبد في التطبيق</string>
@@ -94,10 +94,10 @@
     <string name="activity_clinical_assistant_text_1" formatted="false">المساعد الطبي</string>
     <string name="activity_clinical_assistant_text_2" formatted="false">استشارة وتوجيه سريري 24/7</string>
     <string name="activity_clinical_assistant_text_3" formatted="false">المساعد يحلل الأعراض ويبحث عن أنسب الأطباء...</string>
-    <string name="activity_clinical_assistant_text_4" formatted="false">🚨 طوارئ وإسعاف</string>
-    <string name="activity_clinical_assistant_text_5" formatted="false">🏥 حجز كشف طبي</string>
-    <string name="activity_clinical_assistant_text_6" formatted="false">👨‍👩‍👧 حجز لأحد أفراد العائلة</string>
-    <string name="activity_clinical_assistant_text_7" formatted="false">⚡ شحن رصيد المحفظة بالـ OTP</string>
+    <string name="activity_clinical_assistant_text_4" formatted="false">طوارئ وإسعاف</string>
+    <string name="activity_clinical_assistant_text_5" formatted="false">حجز كشف طبي</string>
+    <string name="activity_clinical_assistant_text_6" formatted="false">‍‍ حجز لأحد أفراد العائلة</string>
+    <string name="activity_clinical_assistant_text_7" formatted="false">شحن رصيد المحفظة بالـ OTP</string>
     <string name="activity_complete_doctor_profile_text_1" formatted="false">🩺</string>
     <string name="activity_complete_doctor_profile_text_2" formatted="false">إكمال بيانات الطبيب</string>
     <string name="activity_complete_doctor_profile_text_3" formatted="false">الحقول المُعلَّمة بـ * إلزامية</string>
@@ -113,7 +113,7 @@
     <string name="activity_complete_doctor_profile_text_13" formatted="false">نبذة مختصرة</string>
     <string name="activity_complete_doctor_profile_text_14" formatted="false">حفظ البيانات</string>
     <string name="activity_complete_patient_profile_text_1" formatted="false">إكمال الملف الطبي</string>
-    <string name="activity_complete_patient_profile_text_2" formatted="false">🩺 البيانات الشخصية</string>
+    <string name="activity_complete_patient_profile_text_2" formatted="false">البيانات الشخصية</string>
     <string name="activity_complete_patient_profile_text_3" formatted="false">الاسم الكامل *</string>
     <string name="activity_complete_patient_profile_text_4" formatted="false">رقم الهاتف *</string>
     <string name="activity_complete_patient_profile_text_5" formatted="false">+967</string>
@@ -123,13 +123,13 @@
     <string name="activity_complete_patient_profile_text_9" formatted="false">▼</string>
     <string name="activity_complete_patient_profile_text_10" formatted="false">المحافظة *</string>
     <string name="activity_complete_patient_profile_text_11" formatted="false">صنعاء</string>
-    <string name="activity_complete_patient_profile_text_12" formatted="false">🔐 الحساب والأمان</string>
+    <string name="activity_complete_patient_profile_text_12" formatted="false">الحساب والأمان</string>
     <string name="activity_complete_patient_profile_text_13" formatted="false">ربط بحساب Google</string>
     <string name="activity_complete_patient_profile_text_14" formatted="false">البريد الإلكتروني</string>
     <string name="activity_complete_patient_profile_text_15" formatted="false">كلمة المرور *</string>
     <string name="activity_complete_patient_profile_text_16" formatted="false">تأكيد كلمة المرور *</string>
     <string name="activity_complete_patient_profile_text_17" formatted="false">حفظ وتأكيد البيانات</string>
-    <string name="activity_complete_secretary_profile_text_1" formatted="false">👩‍💼</string>
+    <string name="activity_complete_secretary_profile_text_1" formatted="false">‍</string>
     <string name="activity_complete_secretary_profile_text_2" formatted="false">إكمال بيانات السكرتيرة</string>
     <string name="activity_complete_secretary_profile_text_3" formatted="false">أدخل بياناتك وأضف عيادتك</string>
     <string name="activity_complete_secretary_profile_text_4" formatted="false">* الاسم الكامل</string>
@@ -137,7 +137,7 @@
     <string name="activity_complete_secretary_profile_text_6" formatted="false">* كلمة المرور (للدخول لاحقاً)</string>
     <string name="activity_complete_secretary_profile_text_7" formatted="false">* هل ستُنشئ عيادة جديدة أم تنضم لعيادة موجودة؟</string>
     <string name="activity_complete_secretary_profile_text_8" formatted="false">🆕 إنشاء عيادة جديدة</string>
-    <string name="activity_complete_secretary_profile_text_9" formatted="false">🔗 الانضمام لعيادة موجودة</string>
+    <string name="activity_complete_secretary_profile_text_9" formatted="false">الانضمام لعيادة موجودة</string>
     <string name="activity_complete_secretary_profile_text_10" formatted="false">* اسم العيادة</string>
     <string name="activity_complete_secretary_profile_text_11" formatted="false">* المحافظة</string>
     <string name="activity_complete_secretary_profile_text_12" formatted="false">العنوان</string>
@@ -151,16 +151,16 @@
     <string name="activity_doctor_details_text_4" formatted="false">★ 4.9</string>
     <string name="activity_doctor_details_text_5" formatted="false">استشاري أمراض باطنية</string>
     <string name="activity_doctor_details_text_6" formatted="false">مستشفى الأمل</string>
-    <string name="activity_doctor_details_text_7" formatted="false">👤 ملف الطبيب</string>
-    <string name="activity_doctor_details_text_8" formatted="false">💬 مراسلة العيادة</string>
+    <string name="activity_doctor_details_text_7" formatted="false">ملف الطبيب</string>
+    <string name="activity_doctor_details_text_8" formatted="false">مراسلة العيادة</string>
     <string name="activity_doctor_details_text_9" formatted="false">تاريخ الحجز</string>
     <string name="activity_doctor_details_text_10" formatted="false">اليوم</string>
     <string name="activity_doctor_details_text_11" formatted="false">اختيار تاريخ</string>
     <string name="activity_doctor_details_text_12" formatted="false">اليوم التالي ‹</string>
     <string name="activity_doctor_details_text_13" formatted="false">لا توجد فترات اليوم</string>
     <string name="activity_doctor_details_text_14" formatted="false">نوع الكشف</string>
-    <string name="activity_doctor_details_text_15" formatted="false">🏥  كشف بالعيادة</string>
-    <string name="activity_doctor_details_text_16" formatted="false">📱  استشارة عن بُعد</string>
+    <string name="activity_doctor_details_text_15" formatted="false">كشف بالعيادة</string>
+    <string name="activity_doctor_details_text_16" formatted="false">استشارة عن بُعد</string>
     <string name="activity_doctor_details_text_17" formatted="false">طريقة الدفع</string>
     <string name="activity_doctor_details_text_18" formatted="false">دفع في المستشفى</string>
     <string name="activity_doctor_details_text_19" formatted="false">السداد عند الحضور للعيادة</string>
@@ -175,44 +175,44 @@
     <string name="activity_forgot_password_text_2" formatted="false">استعادة الحساب</string>
     <string name="activity_forgot_password_text_3" formatted="false">أدخل رقم هاتفك أو بريدك الإلكتروني لاستلام رمز الدخول</string>
     <string name="activity_forgot_password_text_4" formatted="false">بيانات الحساب *</string>
-    <string name="activity_forgot_password_text_5" formatted="false">متابعة التحقق 🚀</string>
+    <string name="activity_forgot_password_text_5" formatted="false">متابعة التحقق</string>
     <string name="activity_forgot_password_text_6" formatted="false">  أو خيارات بديلة  </string>
     <string name="activity_forgot_password_text_7" formatted="false">المتابعة باستخدام Google</string>
-    <string name="activity_forgot_password_text_8" formatted="false">👤 المتابعة كزائر بدون حساب</string>
+    <string name="activity_forgot_password_text_8" formatted="false">المتابعة كزائر بدون حساب</string>
     <string name="activity_forgot_password_text_9" formatted="false">سيتم التحقق من بياناتك تلقائياً لضمان أمان ملفك الطبي وسريته.</string>
     <string name="activity_guest_login_text_1" formatted="false">👤</string>
     <string name="activity_guest_login_text_2" formatted="false">دخول سريع</string>
     <string name="activity_guest_login_text_3" formatted="false">يمكنك استخدام التطبيق الآن، لكن بعض الميزات تحتاج إكمال بياناتك.</string>
     <string name="activity_guest_login_text_4" formatted="false">ℹ️</string>
     <string name="activity_guest_login_text_5" formatted="false">بعد إكمال بياناتك، سيتم مراجعة حسابك من قبل الإدارة.</string>
-    <string name="activity_guest_login_text_6" formatted="false">✏️  إكمال البيانات الآن</string>
+    <string name="activity_guest_login_text_6" formatted="false">️  إكمال البيانات الآن</string>
     <string name="activity_guest_login_text_7" formatted="false">⏭️  الإكمال لاحقاً</string>
     <string name="activity_hospital_details_text_1" formatted="false">🏥</string>
     <string name="activity_hospital_details_text_2" formatted="false">مستشفى الأمل التخصصي</string>
     <string name="activity_hospital_details_text_3" formatted="false">صنعاء - شارع حدة</string>
-    <string name="activity_hospital_details_text_4" formatted="false">🟢 مفتوح الآن</string>
+    <string name="activity_hospital_details_text_4" formatted="false">مفتوح الآن</string>
     <string name="activity_hospital_details_text_5" formatted="false">دوام 24 ساعة</string>
-    <string name="activity_hospital_details_text_6" formatted="false">خدمة عملاء طبيبك 💬</string>
+    <string name="activity_hospital_details_text_6" formatted="false">خدمة عملاء طبيبك</string>
     <string name="activity_hospital_details_text_7" formatted="false">الموقع بالخريطة</string>
     <string name="activity_hospital_details_text_8" formatted="false">الأطباء في هذا المستشفى</string>
     <string name="activity_login_text_1" formatted="false">طبيبك</string>
     <string name="activity_login_text_2" formatted="false">TABEEBAK HEALTHCARE</string>
     <string name="activity_login_text_3" formatted="false">منظومة الرعاية وحجز المواعيد الطبية الذكية</string>
-    <string name="activity_login_text_4" formatted="false">🔒 دخول المريض الموحّد والمشفّر</string>
+    <string name="activity_login_text_4" formatted="false">دخول المريض الموحّد والمشفّر</string>
     <string name="activity_login_text_5" formatted="false">نسيت كلمة المرور؟</string>
     <string name="activity_login_text_6" formatted="false">تسجيل الدخول</string>
     <string name="activity_login_text_7" formatted="false">تصفح الخدمات الطبية كزائر</string>
     <string name="activity_login_text_8" formatted="false">ليس لديك ملف طبي؟</string>
     <string name="activity_login_text_9" formatted="false">افتح ملفاً جديداً مجاناً</string>
-    <string name="activity_login_text_10" formatted="false">🔒 بياناتك الطبية مشفرة ومحمية وفق معايير AES-256</string>
+    <string name="activity_login_text_10" formatted="false">بياناتك الطبية مشفرة ومحمية وفق معايير AES-256</string>
     <string name="activity_offers_text_1" formatted="false">🎁</string>
     <string name="activity_offers_text_2" formatted="false">لا توجد عروض أو باقات حالياً</string>
     <string name="activity_offers_text_3" formatted="false">تابعنا دائماً للاستفادة من أحدث العروض والخصومات الطبية الحصرية من نخبة المراكز والعيادات.</string>
-    <string name="activity_offers_text_4" formatted="false">تحديث العروض 🔄</string>
+    <string name="activity_offers_text_4" formatted="false">تحديث العروض</string>
     <string name="activity_otp_text_1" formatted="false">📲</string>
     <string name="activity_otp_text_2" formatted="false">أدخل الرمز المكون من 6 أرقام</string>
-    <string name="activity_otp_text_3" formatted="false">🛡️ منظومة التحقق المشفرة والآمنة 100%</string>
-    <string name="activity_patient_conversations_text_1" formatted="false">محادثات الأطباء والعيادات 💬</string>
+    <string name="activity_otp_text_3" formatted="false">️ منظومة التحقق المشفرة والآمنة 100%</string>
+    <string name="activity_patient_conversations_text_1" formatted="false">محادثات الأطباء والعيادات</string>
     <string name="activity_patient_conversations_text_2" formatted="false">حفظ دائم للأبد</string>
     <string name="activity_patient_conversations_text_3" formatted="false">💬</string>
     <string name="activity_patient_conversations_text_4" formatted="false">يمكنك التواصل مع استفسارات العيادة وسكرتارية الأطباء أو الأطباء المعتمدين للمحادثة المباشرة.</string>
@@ -226,8 +226,8 @@
     <string name="activity_recovery_status_text_2" formatted="false">طلبك قيد المراجعة</string>
     <string name="activity_recovery_status_text_3" formatted="false">⏳ قيد المراجعة</string>
     <string name="activity_recovery_status_text_4" formatted="false">سيتم مراجعة طلبك من قبل الإدارة.\nسيتم التواصل معك قريبًا.</string>
-    <string name="activity_recovery_status_text_5" formatted="false">🔄 تحديث الحالة</string>
-    <string name="activity_recovery_status_text_6" formatted="false">🔐 تعيين كلمة مرور جديدة</string>
+    <string name="activity_recovery_status_text_5" formatted="false">تحديث الحالة</string>
+    <string name="activity_recovery_status_text_6" formatted="false">تعيين كلمة مرور جديدة</string>
     <string name="activity_recovery_status_text_7" formatted="false">↩️ المحاولة مجددًا</string>
     <string name="activity_recovery_status_text_8" formatted="false">يمكنك إغلاق التطبيق والعودة لاحقًا.\nسيتم الاحتفاظ بطلبك حتى المراجعة.</string>
     <string name="activity_register_patient_text_1" formatted="false">إنشاء حساب في طبيبك</string>
@@ -236,7 +236,7 @@
     <string name="activity_register_patient_text_4" formatted="false">صنعاء</string>
     <string name="activity_register_patient_text_5" formatted="false">O+</string>
     <string name="activity_register_patient_text_6" formatted="false">ذكر</string>
-    <string name="activity_register_patient_text_7" formatted="false">إنشاء الحساب والدخول فوراً 🚀</string>
+    <string name="activity_register_patient_text_7" formatted="false">إنشاء الحساب والدخول فوراً</string>
     <string name="activity_register_patient_text_8" formatted="false">لديك حساب بالفعل؟ تسجيل الدخول</string>
     <string name="activity_reset_password_text_1" formatted="false">🔐</string>
     <string name="activity_reset_password_text_2" formatted="false">تعيين كلمة مرور جديدة</string>
@@ -248,27 +248,27 @@
     <string name="activity_reset_password_text_8" formatted="false">⬜ حرف صغير (a-z)</string>
     <string name="activity_reset_password_text_9" formatted="false">⬜ رقم واحد على الأقل</string>
     <string name="activity_reset_password_text_10" formatted="false">⬜ كلمتا المرور متطابقتان</string>
-    <string name="activity_reset_password_text_11" formatted="false">🔐 حفظ كلمة المرور الجديدة</string>
+    <string name="activity_reset_password_text_11" formatted="false">حفظ كلمة المرور الجديدة</string>
     <string name="activity_role_selection_text_1" formatted="false">مرحباً بك في طبيبك</string>
     <string name="activity_role_selection_text_2" formatted="false">حدد نوع حسابك الطبي للمتابعة وتسيير العيادة</string>
     <string name="activity_role_selection_text_3" formatted="false">🩺</string>
     <string name="activity_role_selection_text_4" formatted="false">طبيب معالج / استشاري</string>
     <string name="activity_role_selection_text_5" formatted="false">إدارة طابور الكشف، كتابة الروشتات، ومتابعة المرضى</string>
     <string name="activity_role_selection_text_6" formatted="false">←</string>
-    <string name="activity_role_selection_text_7" formatted="false">👩‍💼</string>
+    <string name="activity_role_selection_text_7" formatted="false">‍</string>
     <string name="activity_role_selection_text_8" formatted="false">سكرتارية واستقبال العيادة</string>
     <string name="activity_role_selection_text_9" formatted="false">تنظيم جدول المواعيد، تأكيد الحضور، وإدارة العيادات</string>
     <string name="activity_role_selection_text_10" formatted="false">منظومة طبيبك لإدارة العيادات الطبية • الإصدار 2.0</string>
     <string name="activity_splash_text_1" formatted="false">رعايتك الطبية المتكاملة</string>
     <string name="activity_splash_text_2" formatted="false">TABEEBAK</string>
-    <string name="activity_splash_text_3" formatted="false">🔒 بيانات طبية مشفّرة ومحمية</string>
+    <string name="activity_splash_text_3" formatted="false">بيانات طبية مشفّرة ومحمية</string>
     <string name="activity_verify_password_text_1" formatted="false">🔑</string>
     <string name="activity_verify_password_text_2" formatted="false">التحقق من الهوية</string>
     <string name="activity_verify_password_text_3" formatted="false">أدخل كلمة المرور القديمة للتحقق من هويتك</string>
     <string name="activity_verify_password_text_4" formatted="false">هذا الحساب مسجل باستخدام Google.\nلا تحتاج كلمة مرور — اضغط متابعة.</string>
-    <string name="activity_verify_password_text_5" formatted="false">🔓 تحقق وتعيين كلمة مرور جديدة</string>
+    <string name="activity_verify_password_text_5" formatted="false">تحقق وتعيين كلمة مرور جديدة</string>
     <string name="activity_verify_password_text_6" formatted="false">إذا نسيت كلمة المرور القديمة، أدخل اسمك الكامل بدقة\nوسيتم إرسال الطلب للأدمن للمراجعة.</string>
-    <string name="bottom_sheet_create_delegation_text_1" formatted="false">📤 إنشاء تفويض جديد</string>
+    <string name="bottom_sheet_create_delegation_text_1" formatted="false">إنشاء تفويض جديد</string>
     <string name="bottom_sheet_create_delegation_text_2" formatted="false">فوّض سكرتيرة أخرى لإدارة مواعيد طبيب لمدة محددة</string>
     <string name="bottom_sheet_create_delegation_text_3" formatted="false">الطبيب *</string>
     <string name="bottom_sheet_create_delegation_text_4" formatted="false">السكرتيرة المفوَّضة *</string>
@@ -277,8 +277,8 @@
     <string name="bottom_sheet_create_delegation_text_7" formatted="false">الحد الأقصى للحجوزات (اختياري)</string>
     <string name="bottom_sheet_create_delegation_text_8" formatted="false">رسالة (اختياري)</string>
     <string name="bottom_sheet_create_delegation_text_9" formatted="false">إلغاء</string>
-    <string name="bottom_sheet_create_delegation_text_10" formatted="false">📤 إرسال الطلب</string>
-    <string name="bottom_sheet_more_menu_text_1" formatted="false">⚙️</string>
+    <string name="bottom_sheet_create_delegation_text_10" formatted="false">إرسال الطلب</string>
+    <string name="bottom_sheet_more_menu_text_1" formatted="false">️</string>
     <string name="bottom_sheet_more_menu_text_2" formatted="false">خيارات المنظومة المتقدمة</string>
     <string name="bottom_sheet_more_menu_text_3" formatted="false">الوصول السريع للجداول والمدفوعات والملف</string>
     <string name="bottom_sheet_more_menu_text_4" formatted="false">📆</string>
@@ -300,12 +300,12 @@
     <string name="dialog_appointment_review_text_1" formatted="false">⭐</string>
     <string name="dialog_appointment_review_text_2" formatted="false">تقييم الزيارة والخدمة الطبية</string>
     <string name="dialog_appointment_review_text_3" formatted="false">رأيك يساعدنا في تحسين جودة الرعاية لجميع المرضى</string>
-    <string name="dialog_appointment_review_text_4" formatted="false">🛡️</string>
-    <string name="dialog_appointment_review_text_5" formatted="false">تقييم موثق: تم التحقق من زيارتك وحضورك الفعلي للعيادة ✅</string>
-    <string name="dialog_appointment_review_text_6" formatted="false">🏥 العيادة ونظافة المرفق</string>
-    <string name="dialog_appointment_review_text_7" formatted="false">👨‍⚕️ الطبيب المعالج والاهتمام</string>
-    <string name="dialog_appointment_review_text_8" formatted="false">👩‍💼 الاستقبال وتنظيم الدور</string>
-    <string name="dialog_appointment_review_text_9" formatted="false">✨ سرعة الخدمة وتجربة الانتظار</string>
+    <string name="dialog_appointment_review_text_4" formatted="false">️</string>
+    <string name="dialog_appointment_review_text_5" formatted="false">تقييم موثق: تم التحقق من زيارتك وحضورك الفعلي للعيادة</string>
+    <string name="dialog_appointment_review_text_6" formatted="false">العيادة ونظافة المرفق</string>
+    <string name="dialog_appointment_review_text_7" formatted="false">‍️ الطبيب المعالج والاهتمام</string>
+    <string name="dialog_appointment_review_text_8" formatted="false">‍ الاستقبال وتنظيم الدور</string>
+    <string name="dialog_appointment_review_text_9" formatted="false">سرعة الخدمة وتجربة الانتظار</string>
     <string name="dialog_appointment_review_text_10" formatted="false">ملاحظات أو مقترحات إضافية (اختياري):</string>
     <string name="dialog_appointment_review_text_11" formatted="false">إلغاء</string>
     <string name="dialog_appointment_review_text_12" formatted="false">إرسال التقييم ⭐</string>
@@ -319,18 +319,18 @@
     <string name="dialog_appointment_ticket_text_8" formatted="false">2026-10-10 | 10:00 ص</string>
     <string name="dialog_appointment_ticket_text_9" formatted="false">رقم الدور في العيادة:</string>
     <string name="dialog_appointment_ticket_text_10" formatted="false">#3</string>
-    <string name="dialog_appointment_ticket_text_11" formatted="false">👑 حجز ذهبي</string>
+    <string name="dialog_appointment_ticket_text_11" formatted="false">حجز ذهبي</string>
     <string name="dialog_appointment_ticket_text_12" formatted="false">رقم الحوالة:</string>
     <string name="dialog_appointment_ticket_text_13" formatted="false">—</string>
     <string name="dialog_appointment_ticket_text_14" formatted="false">🚦</string>
     <string name="dialog_appointment_ticket_text_15" formatted="false">جاري تتبع الدور اللحظي...</string>
-    <string name="dialog_appointment_ticket_text_16" formatted="false">موقع العيادة 📍</string>
-    <string name="dialog_appointment_ticket_text_17" formatted="false">نسخ الرمز 📋</string>
+    <string name="dialog_appointment_ticket_text_16" formatted="false">موقع العيادة</string>
+    <string name="dialog_appointment_ticket_text_17" formatted="false">نسخ الرمز</string>
     <string name="dialog_appointment_ticket_text_18" formatted="false">إغلاق تفاصيل الحجز</string>
-    <string name="dialog_doctor_profile_text_1" formatted="false">👨‍⚕️</string>
+    <string name="dialog_doctor_profile_text_1" formatted="false">‍️</string>
     <string name="dialog_doctor_profile_text_2" formatted="false">د. أحمد خالد</string>
     <string name="dialog_doctor_profile_text_3" formatted="false">استشاري باطنية</string>
-    <string name="dialog_doctor_profile_text_4" formatted="false">🏥 مستشفى الأمل • صنعاء</string>
+    <string name="dialog_doctor_profile_text_4" formatted="false">مستشفى الأمل • صنعاء</string>
     <string name="dialog_doctor_profile_text_5" formatted="false">الخبرة</string>
     <string name="dialog_doctor_profile_text_6" formatted="false">10 سنوات</string>
     <string name="dialog_doctor_profile_text_7" formatted="false">التقييم</string>
@@ -339,7 +339,7 @@
     <string name="dialog_doctor_profile_text_10" formatted="false">4,000 ر.ي</string>
     <string name="dialog_doctor_profile_text_11" formatted="false">النبذة والخبرات الطبية</string>
     <string name="dialog_doctor_profile_text_12" formatted="false">استشاري معتمد في منظومة طبيبك.</string>
-    <string name="dialog_doctor_profile_text_13" formatted="false">🕒 أوقات الدوام: 08:00 ص - 10:00 م</string>
+    <string name="dialog_doctor_profile_text_13" formatted="false">أوقات الدوام: 08:00 ص - 10:00 م</string>
     <string name="dialog_doctor_profile_text_14" formatted="false">حجز موعد</string>
     <string name="dialog_doctor_profile_text_15" formatted="false">إغلاق</string>
     <string name="dialog_luxury_alert_text_1" formatted="false">📅</string>
@@ -347,11 +347,11 @@
     <string name="dialog_luxury_alert_text_3" formatted="false">رسالة مختصرة</string>
     <string name="dialog_luxury_alert_text_4" formatted="false">موافق</string>
     <string name="dialog_luxury_alert_text_5" formatted="false">إلغاء</string>
-    <string name="dialog_luxury_list_text_1" formatted="false">👨‍👩‍👧</string>
+    <string name="dialog_luxury_list_text_1" formatted="false">‍‍</string>
     <string name="dialog_luxury_list_text_2" formatted="false">العنوان</string>
     <string name="dialog_luxury_list_text_3" formatted="false">تأكيد</string>
     <string name="dialog_luxury_list_text_4" formatted="false">إلغاء</string>
-    <string name="dialog_notifications_text_1" formatted="false">الإشعارات والتنبيهات 🔔</string>
+    <string name="dialog_notifications_text_1" formatted="false">الإشعارات والتنبيهات</string>
     <string name="dialog_notifications_text_2" formatted="false">تحديد الكل كمقروء</string>
     <string name="dialog_notifications_text_3" formatted="false">🔕</string>
     <string name="dialog_notifications_text_4" formatted="false">لا توجد تنبيهات جديدة</string>
@@ -360,11 +360,11 @@
     <string name="dialog_profile_choice_text_1" formatted="false">👋</string>
     <string name="dialog_profile_choice_text_2" formatted="false">مرحباً بك في طبيبك!</string>
     <string name="dialog_profile_choice_text_3" formatted="false">أكمل بياناتك الصحية لتسهيل حجز المواعيد والحصول على تجربة استشارية متكاملة</string>
-    <string name="dialog_profile_choice_text_4" formatted="false">✏️ إكمال البيانات الآن</string>
+    <string name="dialog_profile_choice_text_4" formatted="false">️ إكمال البيانات الآن</string>
     <string name="dialog_profile_choice_text_5" formatted="false">⏭️ تذكيري لاحقاً</string>
     <string name="dialog_record_details_text_1" formatted="false">روشتة وتقرير طبي موثق</string>
     <string name="dialog_record_details_text_2" formatted="false">كود التقرير: #REC-8841</string>
-    <string name="dialog_record_details_text_3" formatted="false">معتمد ✅</string>
+    <string name="dialog_record_details_text_3" formatted="false">معتمد</string>
     <string name="dialog_record_details_text_4" formatted="false">الطبيب المعالج: د. أحمد خالد الشرعبي</string>
     <string name="dialog_record_details_text_5" formatted="false">تاريخ الكشف: 2026-10-12</string>
     <string name="dialog_record_details_text_6" formatted="false">🩺</string>
@@ -393,18 +393,18 @@
     <string name="fragment_doctor_dashboard_text_11" formatted="false">في الانتظار</string>
     <string name="fragment_doctor_dashboard_text_12" formatted="false">🔵</string>
     <string name="fragment_doctor_dashboard_text_13" formatted="false">قيد الفحص</string>
-    <string name="fragment_doctor_dashboard_text_14" formatted="false">⚡ إجراءات سريعة</string>
-    <string name="fragment_doctor_dashboard_text_15" formatted="false">📋 الطابور</string>
-    <string name="fragment_doctor_dashboard_text_16" formatted="false">🎯 التالي</string>
-    <string name="fragment_doctor_dashboard_text_17" formatted="false">📊 إحصائيات إضافية</string>
-    <string name="fragment_doctor_dashboard_text_18" formatted="false">👥 مرضى جدد</string>
-    <string name="fragment_doctor_dashboard_text_19" formatted="false">💰 الإيرادات</string>
+    <string name="fragment_doctor_dashboard_text_14" formatted="false">إجراءات سريعة</string>
+    <string name="fragment_doctor_dashboard_text_15" formatted="false">الطابور</string>
+    <string name="fragment_doctor_dashboard_text_16" formatted="false">التالي</string>
+    <string name="fragment_doctor_dashboard_text_17" formatted="false">إحصائيات إضافية</string>
+    <string name="fragment_doctor_dashboard_text_18" formatted="false">مرضى جدد</string>
+    <string name="fragment_doctor_dashboard_text_19" formatted="false">الإيرادات</string>
     <string name="fragment_doctor_profile_text_1" formatted="false">حسابك قيد المراجعة</string>
     <string name="fragment_doctor_profile_text_2" formatted="false">سيتم إشعارك عند الاعتماد</string>
     <string name="fragment_doctor_profile_text_3" formatted="false">إكمال البيانات الآن</string>
     <string name="fragment_doctor_profile_text_4" formatted="false">الملف الشخصي</string>
     <string name="fragment_doctor_profile_text_5" formatted="false">تسجيل الخروج</string>
-    <string name="fragment_doctor_queue_text_1" formatted="false">📋 الطابور</string>
+    <string name="fragment_doctor_queue_text_1" formatted="false">الطابور</string>
     <string name="fragment_doctor_queue_text_2" formatted="false">📭</string>
     <string name="fragment_doctor_queue_text_3" formatted="false">الطابور فارغ</string>
     <string name="fragment_doctor_queue_text_4" formatted="false">لا يوجد مرضى في الطابور حالياً</string>
@@ -413,20 +413,20 @@
     <string name="fragment_patient_appointments_text_3" formatted="false">القادمة</string>
     <string name="fragment_patient_appointments_text_4" formatted="false">المكتملة</string>
     <string name="fragment_patient_appointments_text_5" formatted="false">الملغاة</string>
-    <string name="fragment_patient_appointments_text_6" formatted="false">🗓️</string>
+    <string name="fragment_patient_appointments_text_6" formatted="false">️</string>
     <string name="fragment_patient_appointments_text_7" formatted="false">لا توجد مواعيد مسجلة هنا</string>
     <string name="fragment_patient_appointments_text_8" formatted="false">يمكنك حجز موعد جديد مع نخبة من أطباء اليمن عبر الرئيسية</string>
-    <string name="fragment_patient_appointments_text_9" formatted="false">احجز موعد جديد الآن 🗓️</string>
+    <string name="fragment_patient_appointments_text_9" formatted="false">احجز موعد جديد الآن ️</string>
     <string name="fragment_patient_home_text_1" formatted="false">🌙</string>
-    <string name="fragment_patient_home_text_2" formatted="false">💳 رصيد محفظتي:</string>
+    <string name="fragment_patient_home_text_2" formatted="false">رصيد محفظتي:</string>
     <string name="fragment_patient_home_text_3" formatted="false">0.00 ر.ي</string>
-    <string name="fragment_patient_home_text_4" formatted="false">سجل المحفظة ❯</string>
+    <string name="fragment_patient_home_text_4" formatted="false">سجل المحفظة</string>
     <string name="fragment_patient_home_text_5" formatted="false">عروض الفحوصات</string>
     <string name="fragment_patient_home_text_6" formatted="false">حتى 40%</string>
     <string name="fragment_patient_home_text_7" formatted="false">خصومات حصرية على الكشوفات</string>
     <string name="fragment_patient_home_text_8" formatted="false">العروض ‹</string>
-    <string name="fragment_patient_home_text_9" formatted="false">اختر محافظتك 📍</string>
-    <string name="fragment_patient_home_text_10" formatted="false">عرض الكل ❯</string>
+    <string name="fragment_patient_home_text_9" formatted="false">اختر محافظتك</string>
+    <string name="fragment_patient_home_text_10" formatted="false">عرض الكل</string>
     <string name="fragment_patient_home_text_11" formatted="false">كل المحافظات 🇾🇪</string>
     <string name="fragment_patient_home_text_12" formatted="false">صنعاء</string>
     <string name="fragment_patient_home_text_13" formatted="false">عدن</string>
@@ -434,19 +434,19 @@
     <string name="fragment_patient_home_text_15" formatted="false">حضرموت</string>
     <string name="fragment_patient_home_text_16" formatted="false">إب</string>
     <string name="fragment_patient_home_text_17" formatted="false">الحديدة</string>
-    <string name="fragment_patient_home_text_18" formatted="false">المستشفيات والمراكز 🏥</string>
-    <string name="fragment_patient_home_text_19" formatted="false">التخصص الطبي 🩺</string>
+    <string name="fragment_patient_home_text_18" formatted="false">المستشفيات والمراكز</string>
+    <string name="fragment_patient_home_text_19" formatted="false">التخصص الطبي</string>
     <string name="fragment_patient_home_text_20" formatted="false">🌟</string>
     <string name="fragment_patient_home_text_21" formatted="false">الكل</string>
     <string name="fragment_patient_home_text_22" formatted="false">🩺</string>
     <string name="fragment_patient_home_text_23" formatted="false">باطنية</string>
     <string name="fragment_patient_home_text_24" formatted="false">👶</string>
     <string name="fragment_patient_home_text_25" formatted="false">أطفال</string>
-    <string name="fragment_patient_home_text_26" formatted="false">❤️</string>
+    <string name="fragment_patient_home_text_26" formatted="false">️</string>
     <string name="fragment_patient_home_text_27" formatted="false">قلب</string>
     <string name="fragment_patient_home_text_28" formatted="false">🦴</string>
     <string name="fragment_patient_home_text_29" formatted="false">عظام</string>
-    <string name="fragment_patient_home_text_30" formatted="false">👁️</string>
+    <string name="fragment_patient_home_text_30" formatted="false">️</string>
     <string name="fragment_patient_home_text_31" formatted="false">عيون</string>
     <string name="fragment_patient_home_text_32" formatted="false">✨</string>
     <string name="fragment_patient_home_text_33" formatted="false">جلدية</string>
@@ -462,7 +462,7 @@
     <string name="fragment_patient_home_text_43" formatted="false">مسالك بولية</string>
     <string name="fragment_patient_home_text_44" formatted="false">🌱</string>
     <string name="fragment_patient_home_text_45" formatted="false">نفسية</string>
-    <string name="fragment_patient_home_text_46" formatted="false">أطباء متاحون اليوم 👨‍⚕️</string>
+    <string name="fragment_patient_home_text_46" formatted="false">أطباء متاحون اليوم ‍️</string>
     <string name="fragment_patient_profile_text_1" formatted="false">مستخدم طبيبك</string>
     <string name="fragment_patient_profile_text_2" formatted="false">+967</string>
     <string name="fragment_patient_profile_text_3" formatted="false">حساب موثق</string>
@@ -504,7 +504,7 @@
     <string name="fragment_secretary_dashboard_text_5" formatted="false">مواعيد اليوم</string>
     <string name="fragment_secretary_dashboard_text_6" formatted="false">إجراءات سريعة</string>
     <string name="fragment_secretary_dashboard_text_7" formatted="false">(قريباً)</string>
-    <string name="fragment_secretary_delegations_text_1" formatted="false">📩 التفويضات</string>
+    <string name="fragment_secretary_delegations_text_1" formatted="false">التفويضات</string>
     <string name="fragment_secretary_delegations_text_2" formatted="false">إدارة تفويضاتك الصادرة والواردة</string>
     <string name="fragment_secretary_delegations_text_3" formatted="false">0</string>
     <string name="fragment_secretary_delegations_text_4" formatted="false">واردة</string>
@@ -516,20 +516,20 @@
     <string name="fragment_secretary_delegations_text_10" formatted="false">لا توجد تفويضات</string>
     <string name="fragment_secretary_delegations_text_11" formatted="false">ابدأ بإنشاء تفويض جديد لسكرتيرة أخرى</string>
     <string name="fragment_secretary_delegations_text_12" formatted="false">جاري التحميل...</string>
-    <string name="fragment_secretary_delegations_text_13" formatted="false">⚠️</string>
+    <string name="fragment_secretary_delegations_text_13" formatted="false">️</string>
     <string name="fragment_secretary_delegations_text_14" formatted="false">حدث خطأ في الاتصال</string>
     <string name="fragment_secretary_delegations_text_15" formatted="false">إعادة المحاولة</string>
     <string name="fragment_secretary_delegations_text_16" formatted="false">تفويض جديد</string>
     <string name="fragment_secretary_doctors_text_1" formatted="false">أطبائي</string>
     <string name="fragment_secretary_doctors_text_2" formatted="false">إدارة</string>
-    <string name="fragment_secretary_doctors_text_3" formatted="false">⚠️</string>
+    <string name="fragment_secretary_doctors_text_3" formatted="false">️</string>
     <string name="fragment_secretary_doctors_text_4" formatted="false">أكمل بياناتك أولاً</string>
     <string name="fragment_secretary_doctors_text_5" formatted="false">للاستفادة من هذه الميزة، أكمل بياناتك</string>
     <string name="fragment_secretary_doctors_text_6" formatted="false">إكمال البيانات الآن</string>
     <string name="fragment_secretary_doctors_text_7" formatted="false">⏳ أطباء بانتظار الاعتماد</string>
     <string name="fragment_secretary_doctors_text_8" formatted="false">0</string>
     <string name="fragment_secretary_doctors_text_9" formatted="false">يمكنك اعتماد الأطباء في عيادتك</string>
-    <string name="fragment_secretary_doctors_text_10" formatted="false">✅ أطبائي المعتمدون</string>
+    <string name="fragment_secretary_doctors_text_10" formatted="false">أطبائي المعتمدون</string>
     <string name="fragment_secretary_doctors_text_11" formatted="false">لا توجد أطباء مرتبطون</string>
     <string name="fragment_secretary_doctors_text_12" formatted="false">اضغط \'إدارة\' لإضافة أطباء</string>
     <string name="fragment_secretary_profile_text_1" formatted="false">حسابك قيد المراجعة</string>
@@ -537,29 +537,29 @@
     <string name="fragment_secretary_profile_text_3" formatted="false">إكمال البيانات الآن</string>
     <string name="fragment_secretary_profile_text_4" formatted="false">—</string>
     <string name="fragment_secretary_profile_text_5" formatted="false">سكرتيرة</string>
-    <string name="fragment_secretary_profile_text_6" formatted="false">📧 —</string>
-    <string name="fragment_secretary_profile_text_7" formatted="false">📱 —</string>
-    <string name="fragment_secretary_profile_text_8" formatted="false">🏥 —</string>
+    <string name="fragment_secretary_profile_text_6" formatted="false">—</string>
+    <string name="fragment_secretary_profile_text_7" formatted="false">—</string>
+    <string name="fragment_secretary_profile_text_8" formatted="false">—</string>
     <string name="fragment_secretary_profile_text_9" formatted="false">تسجيل الخروج</string>
     <string name="item_appointment_card_text_1" formatted="false">مؤكدة</string>
-    <string name="item_appointment_card_text_2" formatted="false">👑 حجز ذهبي</string>
+    <string name="item_appointment_card_text_2" formatted="false">حجز ذهبي</string>
     <string name="item_appointment_card_text_3" formatted="false">الدور #3</string>
-    <string name="item_appointment_card_text_4" formatted="false">👨‍⚕️</string>
+    <string name="item_appointment_card_text_4" formatted="false">‍️</string>
     <string name="item_appointment_card_text_5" formatted="false">د. أحمد محمد السقاف</string>
     <string name="item_appointment_card_text_6" formatted="false">استشاري أمراض القلب</string>
     <string name="item_appointment_card_text_7" formatted="false">🏥</string>
     <string name="item_appointment_card_text_8" formatted="false">مستشفى السلام</string>
-    <string name="item_appointment_card_text_9" formatted="false">🗓️</string>
+    <string name="item_appointment_card_text_9" formatted="false">️</string>
     <string name="item_appointment_card_text_10" formatted="false">السبت 2026/10/14 | 04:00 مساءً</string>
     <string name="item_appointment_card_text_11" formatted="false">موقع العيادة</string>
     <string name="item_appointment_card_text_12" formatted="false">تذكرة الحضور</string>
-    <string name="item_appointment_card_text_13" formatted="false">🟢 أنا في العيادة الآن (تأكيد الحضور)</string>
-    <string name="item_appointment_card_text_14" formatted="false">✅ تم تأكيد حضورك بالعيادة • بانتظار الدخول للطبيب</string>
+    <string name="item_appointment_card_text_13" formatted="false">أنا في العيادة الآن (تأكيد الحضور)</string>
+    <string name="item_appointment_card_text_14" formatted="false">تم تأكيد حضورك بالعيادة • بانتظار الدخول للطبيب</string>
     <string name="item_appointment_card_text_15" formatted="false">⭐ تقييم الزيارة والخدمة الطبية</string>
     <string name="item_appointment_card_text_16" formatted="false">⭐ تم تقييم هذه الزيارة بنجاح • شكراً لمشاركتك</string>
     <string name="item_assistant_doctor_card_text_1" formatted="false">د. أحمد محمد</string>
     <string name="item_assistant_doctor_card_text_2" formatted="false">عيادة النور • 4,500 ر.ي</string>
-    <string name="item_assistant_doctor_card_text_3" formatted="false">حجز موعد ❯</string>
+    <string name="item_assistant_doctor_card_text_3" formatted="false">حجز موعد</string>
     <string name="item_assistant_message_text_1" formatted="false">🩺</string>
     <string name="item_delegation_text_1" formatted="false">د</string>
     <string name="item_delegation_text_2" formatted="false">د. أحمد</string>
@@ -571,15 +571,15 @@
     <string name="item_delegation_text_8" formatted="false">2026-10-06 → 2026-11-05</string>
     <string name="item_delegation_text_9" formatted="false">📊</string>
     <string name="item_delegation_text_10" formatted="false">الحد الأقصى: 50 حجز</string>
-    <string name="item_delegation_text_11" formatted="false">💬 رسالة...</string>
+    <string name="item_delegation_text_11" formatted="false">رسالة...</string>
     <string name="item_delegation_text_12" formatted="false">✓ قبول</string>
-    <string name="item_delegation_text_13" formatted="false">✕ رفض</string>
+    <string name="item_delegation_text_13" formatted="false">رفض</string>
     <string name="item_delegation_text_14" formatted="false">قبل 3 أيام</string>
-    <string name="item_doctor_text_1" formatted="false">👨‍⚕️</string>
+    <string name="item_doctor_text_1" formatted="false">‍️</string>
     <string name="item_doctor_text_2" formatted="false">د. أحمد</string>
     <string name="item_doctor_text_3" formatted="false">قلب</string>
-    <string name="item_doctor_text_4" formatted="false">✅ معتمد</string>
-    <string name="item_doctor_card_text_1" formatted="false">👨‍⚕️</string>
+    <string name="item_doctor_text_4" formatted="false">معتمد</string>
+    <string name="item_doctor_card_text_1" formatted="false">‍️</string>
     <string name="item_doctor_card_text_2" formatted="false">د. أحمد خالد</string>
     <string name="item_doctor_card_text_3" formatted="false">⭐ 4.9</string>
     <string name="item_doctor_card_text_4" formatted="false">استشاري أمراض باطنية</string>
@@ -588,7 +588,7 @@
     <string name="item_doctor_card_text_7" formatted="false">ملف الطبيب</string>
     <string name="item_doctor_card_text_8" formatted="false">حجز</string>
     <string name="item_hospital_card_text_1" formatted="false">🏥</string>
-    <string name="item_hospital_card_text_2" formatted="false">🟢 مفتوح</string>
+    <string name="item_hospital_card_text_2" formatted="false">مفتوح</string>
     <string name="item_hospital_card_text_3" formatted="false">مستشفى السلام</string>
     <string name="item_hospital_card_text_4" formatted="false">صنعاء</string>
     <string name="item_hospital_card_text_5" formatted="false">عرض الأطباء ‹</string>
@@ -599,16 +599,16 @@
     <string name="item_medical_record_card_text_5" formatted="false">2026 / 10 / 14</string>
     <string name="item_medical_record_card_text_6" formatted="false"> • </string>
     <string name="item_medical_record_card_text_7" formatted="false">د. أحمد محمد السقاف</string>
-    <string name="item_medical_record_card_text_8" formatted="false">💊 قطرة مرطبة + مضاد حيوي</string>
+    <string name="item_medical_record_card_text_8" formatted="false">قطرة مرطبة + مضاد حيوي</string>
     <string name="item_notification_card_text_1" formatted="false">🔔</string>
     <string name="item_notification_card_text_2" formatted="false">تنبيه بموعد الحجز</string>
     <string name="item_notification_card_text_3" formatted="false">موعدك القادم مع د. أحمد سالم بعد ساعة واحدة. يرجى الحضور في الموعد.</string>
     <string name="item_notification_card_text_4" formatted="false">منذ 15 دقيقة</string>
-    <string name="item_offer_card_text_1" formatted="false">خصم 40% 🔥</string>
+    <string name="item_offer_card_text_1" formatted="false">خصم 40%</string>
     <string name="item_offer_card_text_2" formatted="false">⏳ متاح لفترة محدودة</string>
     <string name="item_offer_card_text_3" formatted="false">باقة فحص النظر والقرنية الشامل</string>
     <string name="item_offer_card_text_4" formatted="false">فحص كامل لضغط العين وحدة الإبصار وتصوير قاع العين بأحدث الأجهزة.</string>
-    <string name="item_offer_card_text_5" formatted="false">👨‍⚕️ </string>
+    <string name="item_offer_card_text_5" formatted="false">‍️</string>
     <string name="item_offer_card_text_6" formatted="false">د. منى حسن (عيون) • مستشفى الأمل</string>
     <string name="item_offer_card_text_7" formatted="false">10,000 ر.ي</string>
     <string name="item_offer_card_text_8" formatted="false">6,000 ر.ي</string>
@@ -616,18 +616,18 @@
     <string name="item_pending_doctor_text_1" formatted="false">🩺</string>
     <string name="item_pending_doctor_text_2" formatted="false">د. أحمد</string>
     <string name="item_pending_doctor_text_3" formatted="false">قلب</string>
-    <string name="item_pending_doctor_text_4" formatted="false">📱 7XXXXXXXX</string>
+    <string name="item_pending_doctor_text_4" formatted="false">7XXXXXXXX</string>
     <string name="item_pending_doctor_text_5" formatted="false">✓ اعتماد</string>
-    <string name="item_pending_doctor_text_6" formatted="false">✕ رفض</string>
+    <string name="item_pending_doctor_text_6" formatted="false">رفض</string>
     <string name="item_queue_text_1" formatted="false">#1</string>
     <string name="item_queue_text_2" formatted="false">اسم المريض</string>
     <string name="item_queue_text_3" formatted="false">⏳</string>
     <string name="item_queue_text_4" formatted="false">7XXXXXXXX</string>
     <string name="item_queue_text_5" formatted="false">منتظر</string>
     <string name="item_queue_text_6" formatted="false">▶ استقبل</string>
-    <string name="item_queue_text_7" formatted="false">✅ إنهاء</string>
+    <string name="item_queue_text_7" formatted="false">إنهاء</string>
     <string name="layout_empty_state_modern_text_1" formatted="false">🩺</string>
     <string name="layout_empty_state_modern_text_2" formatted="false">لا توجد نتائج حالياً</string>
     <string name="layout_empty_state_modern_text_3" formatted="false">لم نتمكن من العثور على أطباء يطابقون بحثك. جرب اختيار تخصص أو محافظة أخرى.</string>
-    <string name="layout_empty_state_modern_text_4" formatted="false">إعادة ضبط البحث 🔄</string>
+    <string name="layout_empty_state_modern_text_4" formatted="false">إعادة ضبط البحث</string>
 </resources>
