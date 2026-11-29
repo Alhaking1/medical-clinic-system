@@ -67,7 +67,7 @@ class LoginActivity : AppCompatActivity() {
             val idToken = account?.idToken
             if (!idToken.isNullOrBlank()) {
                 Log.d(TAG, "✅ Got ID Token via GoogleSignInClient: ${idToken.take(15)}...")
-                tvHint.text = "جاري التحقق من الحساب مع السيرفر..."
+                tvHint?.text = "جاري التحقق من الحساب مع السيرفر..."
                 setLoading(true)
                 viewModel.loginWithGoogle(idToken, role)
             } else {
@@ -93,14 +93,14 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private lateinit var btnGoogleSignIn: Button
-    private lateinit var btnBiometricLogin: Button
+    private var btnGoogleSignIn: Button? = null
+    private var btnBiometricLogin: Button? = null
     private lateinit var btnGuestLogin: Button
-    private lateinit var btnPasswordLogin: Button
-    private lateinit var progressBar: ProgressBar
+    private var btnPasswordLogin: Button? = null
+    private var progressBar: ProgressBar? = null
     private lateinit var tvForgotPassword: TextView
-    private lateinit var tvCreateAccount: TextView
-    private lateinit var tvHint: TextView
+    private var tvCreateAccount: TextView? = null
+    private var tvHint: TextView? = null
     private lateinit var etLogin: EditText
     private lateinit var etPassword: EditText
 
@@ -155,17 +155,17 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        btnGoogleSignIn.setOnClickListener { launchGoogleSignIn() }
-        btnBiometricLogin.setOnClickListener { launchBiometricAuth() }
+        btnGoogleSignIn?.setOnClickListener { launchGoogleSignIn() }
+        btnBiometricLogin?.setOnClickListener { launchBiometricAuth() }
         btnGuestLogin.setOnClickListener { handleGuestLogin() }
-        btnPasswordLogin.setOnClickListener { onPasswordLoginClick() }
+        btnPasswordLogin?.setOnClickListener { onPasswordLoginClick() }
 
         tvForgotPassword.setOnClickListener {
             startActivity(Intent(this, ForgotPasswordActivity::class.java))
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }
 
-        tvCreateAccount.setOnClickListener {
+        tvCreateAccount?.setOnClickListener {
             val intent = Intent(this, RegisterPatientActivity::class.java)
             startActivity(intent)
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
@@ -304,7 +304,7 @@ class LoginActivity : AppCompatActivity() {
 
     private fun performLoginWithAccount(email: String, name: String) {
         setLoading(true)
-        tvHint.text = "جاري التحقق من بيانات الحساب والدخول..."
+        tvHint?.text = "جاري التحقق من بيانات الحساب والدخول..."
 
         lifecycleScope.launch {
             var restoredName = name
@@ -358,7 +358,7 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        tvHint.text = ""
+        tvHint?.text = ""
         viewModel.login(login, password, role)
     }
 
@@ -415,7 +415,7 @@ class LoginActivity : AppCompatActivity() {
                         }
                         is AuthViewModel.LoginState.Error -> {
                             setLoading(false)
-                            tvHint.text = state.message
+                            tvHint?.text = state.message
                             Toast.makeText(
                                 this@LoginActivity,
                                 state.message,
@@ -437,12 +437,12 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun setLoading(loading: Boolean) {
-        progressBar.visibility = if (loading) View.VISIBLE else View.GONE
-        btnGoogleSignIn.isEnabled = !loading
-        btnBiometricLogin.isEnabled = !loading
+        progressBar?.visibility = if (loading) View.VISIBLE else View.GONE
+        btnGoogleSignIn?.isEnabled = !loading
+        btnBiometricLogin?.isEnabled = !loading
         btnGuestLogin.isEnabled = !loading
-        btnPasswordLogin.isEnabled = !loading
+        btnPasswordLogin?.isEnabled = !loading
         tvForgotPassword.isEnabled = !loading
-        tvCreateAccount.isEnabled = !loading
+        tvCreateAccount?.isEnabled = !loading
     }
 }
