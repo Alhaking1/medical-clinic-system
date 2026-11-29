@@ -1,229 +1,304 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFC"
-    android:fillViewport="true">
+    android:background="@drawable/bg_login_gradient">
 
-    <LinearLayout
+    <!-- لمسات ضوئية خلفية -->
+    <View
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="-90dp"
+        android:layout_marginEnd="-90dp"
+        android:alpha="0.08"
+        android:background="@drawable/bg_circle_white_soft" />
+
+    <View
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginBottom="-70dp"
+        android:layout_marginStart="-70dp"
+        android:alpha="0.06"
+        android:background="@drawable/bg_circle_white_soft" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="24dp">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <!-- 1. شعار تطبيق طبيبك الفاخر -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="84dp"
-            android:layout_height="84dp"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="8dp"
-            app:strokeWidth="1.5dp"
-            app:strokeColor="#CCFBF1"
-            app:cardBackgroundColor="#FFFFFF">
-
-            <ImageView
-                android:id="@+id/ivLogo"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="14dp"
-                android:src="@drawable/ic_tabeebak_logo"
-                android:contentDescription="شعار طبيبك" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- عنوان التطبيق الفخم والغامق -->
-        <TextView
-            android:id="@+id/tvAppName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/activity_login_text_1"
-            android:textColor="#0F172A"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.02" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/activity_login_text_2"
-            android:textColor="#0D9488"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.16" />
-
-        <TextView
-            android:id="@+id/tvSubtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/activity_login_text_3"
-            android:textColor="#64748B"
-            android:textSize="12sp" />
-
-        <!-- 2. بطاقة تسجيل الدخول البيضاء ذات الحواف الحادة -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="6dp"
-            app:strokeWidth="1.2dp"
-            app:strokeColor="#E2E8F0"
-            app:cardBackgroundColor="#FFFFFF">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
-
-                <!-- حقول الإدخال -->
-                <EditText
-                    android:id="@+id/etLogin"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_marginTop="2dp"
-                    android:hint="رقم الهاتف أو البريد الإلكتروني"
-                    android:textColorHint="#94A3B8"
-                    android:textColor="#0F172A"
-                    android:textSize="14sp"
-                    android:inputType="text"
-                    android:imeOptions="actionNext"
-                    android:background="@drawable/bg_input_field"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:maxLength="30"
-                    android:singleLine="true" />
-
-                <!-- حقل كلمة المرور -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilPassword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    app:endIconMode="password_toggle"
-                    app:endIconTint="#64748B"
-                    app:boxBackgroundMode="none"
-                    app:hintEnabled="false"
-                    app:errorEnabled="false">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etPassword"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:hint="كلمة المرور"
-                        android:textColorHint="#94A3B8"
-                        android:textColor="#0F172A"
-                        android:textSize="14sp"
-                        android:inputType="textPassword"
-                        android:background="@drawable/bg_input_field"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="48dp"
-                        android:maxLength="32"
-                        android:singleLine="true" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <!-- زر نسيت كلمة المرور -->
-                <TextView
-                    android:id="@+id/tvForgotPassword"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/activity_login_text_5"
-                    android:textColor="#0D9488"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:padding="4dp" />
-
-                <!-- زر تسجيل الدخول الأساسي -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLogin"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/activity_login_text_6"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="16dp"
-                    app:backgroundTint="#0D9488"
-                    android:elevation="4dp" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- زر تسجيل الدخول باستخدام Google -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnGoogleSignIn"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="10dp"
-            android:fontFamily="@font/font_cairo"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="@string/activity_login_text_11"
-            android:textColor="@color/on_surface_dark"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:elevation="2dp"
-            app:icon="@drawable/ic_google_logo"
-            app:iconTint="@null"
-            app:iconSize="22dp"
-            app:iconGravity="textStart"
-            app:iconPadding="12dp"
-            app:cornerRadius="16dp"
-            app:strokeColor="@color/google_btn_border"
-            app:strokeWidth="1dp"
-            app:backgroundTint="@color/google_btn_bg" />
-
-        <!-- زر الدخول السريع كزائر -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnGuestLogin"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="12dp"
-            android:text="@string/activity_login_text_7"
-            android:textColor="#0D9488"
-            android:textSize="13sp"
-            app:cornerRadius="16dp"
-            app:strokeColor="#0D9488"
-            app:strokeWidth="1.2dp" />
-
-        <!-- رابط فتح حساب جديد -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:layout_marginTop="14dp">
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="36dp"
+            android:paddingBottom="32dp">
+
+            <!-- شعار التطبيق -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                app:cardCornerRadius="48dp"
+                app:cardElevation="14dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:strokeWidth="0dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="18dp"
+                    android:src="@drawable/ic_tabeebak_logo"
+                    android:contentDescription="شعار طبيبك" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/activity_login_text_8"
-                android:textColor="#64748B"
+                android:layout_marginTop="14dp"
+                android:text="طبيبك"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.02" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="رعاية صحية ذكية وآمنة"
+                android:textColor="#CCFBF1"
                 android:textSize="13sp" />
 
+            <!-- بطاقة تسجيل الدخول -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                app:cardCornerRadius="30dp"
+                app:cardElevation="18dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="26dp">
+
+                    <TextView
+                        android:id="@+id/tvSubtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="أدخل بياناتك للمتابعة"
+                        android:textColor="#0D9488"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="18dp" />
+
+                    <!-- حقل الإدخال -->
+                    <EditText
+                        android:id="@+id/etLogin"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_input_field"
+                        android:drawableStart="@drawable/ic_mail"
+                        android:drawablePadding="12dp"
+                        android:hint="رقم الهاتف أو البريد الإلكتروني"
+                        android:imeOptions="actionNext"
+                        android:inputType="text"
+                        android:maxLength="40"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:singleLine="true"
+                        android:textColor="#0F172A"
+                        android:textColorHint="#94A3B8"
+                        android:textSize="14sp" />
+
+                    <!-- حقل كلمة المرور -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilPassword"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:boxBackgroundMode="none"
+                        app:endIconMode="password_toggle"
+                        app:endIconTint="#64748B"
+                        app:hintEnabled="false"
+                        app:startIconDrawable="@drawable/ic_lock"
+                        app:startIconTint="@color/brand_primary">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etPassword"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_input_field"
+                            android:hint="كلمة المرور"
+                            android:inputType="textPassword"
+                            android:maxLength="32"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="48dp"
+                            android:singleLine="true"
+                            android:textColor="#0F172A"
+                            android:textColorHint="#94A3B8"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- نسيت كلمة المرور -->
+                    <TextView
+                        android:id="@+id/tvForgotPassword"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:layout_marginTop="8dp"
+                        android:padding="4dp"
+                        android:text="نسيت كلمة المرور؟"
+                        android:textColor="#0D9488"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <!-- زر تسجيل الدخول -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLogin"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="16dp"
+                        android:elevation="6dp"
+                        android:fontFamily="@font/font_cairo"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="تسجيل الدخول"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#0D9488"
+                        app:cornerRadius="16dp" />
+
+                    <!-- فاصل -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="#E2E8F0" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:text="أو"
+                            android:textColor="#94A3B8"
+                            android:textSize="12sp" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="#E2E8F0" />
+                    </LinearLayout>
+
+                    <!-- زر Google -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGoogleSignIn"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="14dp"
+                        android:fontFamily="@font/font_cairo"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="@string/activity_login_text_11"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:elevation="2dp"
+                        app:backgroundTint="@color/google_btn_bg"
+                        app:cornerRadius="16dp"
+                        app:icon="@drawable/ic_google_logo"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp"
+                        app:iconSize="22dp"
+                        app:iconTint="@null"
+                        app:strokeColor="@color/google_btn_border"
+                        app:strokeWidth="1dp" />
+
+                    <!-- زر الزائر -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGuestLogin"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/font_cairo"
+                        android:text="@string/activity_login_text_7"
+                        android:textColor="#0D9488"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@android:color/transparent"
+                        app:cornerRadius="16dp"
+                        app:strokeColor="#0D9488"
+                        app:strokeWidth="1.2dp" />
+
+                    <!-- رابط إنشاء حساب -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="18dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/activity_login_text_8"
+                            android:textColor="#64748B"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvRegister"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:padding="4dp"
+                            android:text="@string/activity_login_text_9"
+                            android:textColor="#0D9488"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/progressBar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- تذييل الأمان -->
             <TextView
-                android:id="@+id/tvRegister"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="@string/activity_login_text_9"
-                android:textColor="#0D9488"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:padding="4dp" />
+                android:layout_marginTop="18dp"
+                android:gravity="center"
+                android:text="بياناتك الطبية مشفرة ومحمية وفق معايير AES-256"
+                android:textColor="#CCFBF1"
+                android:textSize="11sp" />
         </LinearLayout>
-
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

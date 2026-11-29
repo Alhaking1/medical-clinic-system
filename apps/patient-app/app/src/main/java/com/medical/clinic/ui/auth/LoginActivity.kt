@@ -328,7 +328,7 @@ class LoginActivity : AppCompatActivity() {
             setLoading(false)
 
             if (serverUser == null) {
-                Toast.makeText(this@LoginActivity, "تعذر تسجيل الدخول عبر الخادم. يرجى التحقق من الاتصال بالإنترنت والمحاولة مجدداً.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@LoginActivity, "تعذر الوصول إلى الخادم. تحقق من اتصالك بالإنترنت أو أنك على نفس شبكة Wi-Fi، ثم أعد المحاولة.", Toast.LENGTH_LONG).show()
                 return@launch
             }
 

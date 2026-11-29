@@ -124,7 +124,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم"))
+            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت أو أنك على نفس شبكة Wi-Fi، ثم أعد المحاولة."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }
@@ -161,7 +161,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم"))
+            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت أو أنك على نفس شبكة Wi-Fi، ثم أعد المحاولة."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }
@@ -291,7 +291,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم"))
+            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت أو أنك على نفس شبكة Wi-Fi، ثم أعد المحاولة."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }
@@ -312,7 +312,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم"))
+            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت أو أنك على نفس شبكة Wi-Fi، ثم أعد المحاولة."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }
@@ -334,7 +334,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم"))
+            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت أو أنك على نفس شبكة Wi-Fi، ثم أعد المحاولة."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }

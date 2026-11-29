@@ -45,9 +45,9 @@ object Constants {
     // ═══════════════════════════════════════════
     // Timeouts
     // ═══════════════════════════════════════════
-    const val CONNECT_TIMEOUT = 45L
-    const val READ_TIMEOUT = 45L
-    const val WRITE_TIMEOUT = 45L
+    const val CONNECT_TIMEOUT = 60L
+    const val READ_TIMEOUT = 60L
+    const val WRITE_TIMEOUT = 60L
 
     // ═══════════════════════════════════════════
     // Session
