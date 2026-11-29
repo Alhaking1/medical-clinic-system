@@ -42,8 +42,8 @@
 
             <!-- شعار التطبيق -->
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
                 app:cardCornerRadius="48dp"
                 app:cardElevation="14dp"
                 app:cardBackgroundColor="#FFFFFF"
@@ -60,10 +60,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="10dp"
                 android:text="طبيبك"
                 android:textColor="#FFFFFF"
-                android:textSize="30sp"
+                android:textSize="26sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.02" />
 
@@ -79,8 +79,8 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                app:cardCornerRadius="30dp"
+                android:layout_marginTop="20dp"
+                app:cardCornerRadius="28dp"
                 app:cardElevation="18dp"
                 app:cardBackgroundColor="#FFFFFF"
                 app:strokeWidth="0dp">
@@ -89,7 +89,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="26dp">
+                    android:padding="22dp">
 
                     <TextView
                         android:id="@+id/tvSubtitle"
@@ -100,13 +100,13 @@
                         android:textColor="#0D9488"
                         android:textSize="13sp"
                         android:textStyle="bold"
-                        android:layout_marginBottom="18dp" />
+                        android:layout_marginBottom="12dp" />
 
                     <!-- حقل الإدخال -->
                     <EditText
                         android:id="@+id/etLogin"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="52dp"
                         android:background="@drawable/bg_input_field"
                         android:drawableStart="@drawable/ic_mail"
                         android:drawablePadding="12dp"
@@ -137,7 +137,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPassword"
                             android:layout_width="match_parent"
-                            android:layout_height="56dp"
+                            android:layout_height="52dp"
                             android:background="@drawable/bg_input_field"
                             android:hint="كلمة المرور"
                             android:inputType="textPassword"
@@ -167,8 +167,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogin"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:layout_marginTop="16dp"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="12dp"
                         android:elevation="6dp"
                         android:fontFamily="@font/font_cairo"
                         android:insetTop="0dp"
@@ -215,11 +215,13 @@
                         android:id="@+id/btnGoogleSignIn"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:layout_marginTop="14dp"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="12dp"
                         android:fontFamily="@font/font_cairo"
+                        android:gravity="center"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
+                        android:letterSpacing="0.01"
                         android:text="@string/activity_login_text_11"
                         android:textColor="@color/on_surface_dark"
                         android:textSize="14sp"
@@ -229,7 +231,7 @@
                         app:cornerRadius="16dp"
                         app:icon="@drawable/ic_google_logo"
                         app:iconGravity="textStart"
-                        app:iconPadding="12dp"
+                        app:iconPadding="14dp"
                         app:iconSize="22dp"
                         app:iconTint="@null"
                         app:strokeColor="@color/google_btn_border"
