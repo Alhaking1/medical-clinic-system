@@ -164,14 +164,25 @@
             android:id="@+id/btnGoogleSignIn"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="50dp"
             android:layout_marginTop="10dp"
+            android:fontFamily="@font/font_cairo"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="@string/activity_login_text_11"
-            android:textColor="#0F172A"
-            android:textSize="13sp"
+            android:textColor="@color/on_surface_dark"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:elevation="2dp"
+            app:icon="@drawable/ic_google_logo"
+            app:iconTint="@null"
+            app:iconSize="22dp"
+            app:iconGravity="textStart"
+            app:iconPadding="12dp"
             app:cornerRadius="16dp"
-            app:strokeColor="#CBD5E1"
-            app:strokeWidth="1.2dp" />
+            app:strokeColor="@color/google_btn_border"
+            app:strokeWidth="1dp"
+            app:backgroundTint="@color/google_btn_bg" />
 
         <!-- زر الدخول السريع كزائر -->
         <com.google.android.material.button.MaterialButton

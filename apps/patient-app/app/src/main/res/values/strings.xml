@@ -205,7 +205,7 @@
     <string name="activity_login_text_8" formatted="false">ليس لديك حساب؟</string>
     <string name="activity_login_text_9" formatted="false">إنشاء حساب</string>
     <string name="activity_login_text_10" formatted="false">بياناتك الطبية مشفرة ومحمية وفق معايير AES-256</string>
-    <string name="activity_login_text_11" formatted="false">تسجيل الدخول باستخدام Google</string>
+    <string name="activity_login_text_11" formatted="false">المتابعة باستخدام Google</string>
     <string name="activity_offers_text_1" formatted="false">🎁</string>
     <string name="activity_offers_text_2" formatted="false">لا توجد عروض أو باقات حالياً</string>
     <string name="activity_offers_text_3" formatted="false">تابعنا دائماً للاستفادة من أحدث العروض والخصومات الطبية الحصرية من نخبة المراكز والعيادات.</string>
