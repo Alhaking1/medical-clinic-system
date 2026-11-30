@@ -1168,7 +1168,7 @@ private fun ChatBubble(unread: Int, onClick: () -> Unit) {
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
-            AuraIcon(AuraGlyph.Chat, "المحادثة", size = 25.dp, tint = Color(0xFF031412), stroke = 2f)
+            AuraIcon(AuraGlyph.Chat, "المحادثة", size = 25.dp, tint = Color.White, stroke = 2f)
             Box(
                 Modifier
                     .align(Alignment.TopEnd)

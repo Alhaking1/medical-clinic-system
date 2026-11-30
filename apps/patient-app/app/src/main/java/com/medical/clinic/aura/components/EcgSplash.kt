@@ -10,15 +10,23 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +35,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -43,14 +55,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.medical.clinic.aura.theme.Cairo
 import com.medical.clinic.aura.theme.LocalAuraPalette
+import com.medical.clinic.aura.theme.SereneEmerald
+import com.medical.clinic.aura.theme.SereneEmeraldDark
+import com.medical.clinic.aura.theme.SilkWhite
 import kotlinx.coroutines.delay
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
- * ECG splash: a neon heartbeat draws itself across the cosmos, then dissolves
- * into the AURA monogram. Two long-press haptics punctuate the entrance.
+ * 👑 TABEEBAK EXECUTIVE SPLASH SCREEN
+ * A world-class, ultra-luxurious welcome experience:
+ * 1. Radiant medical crest with breathing halo and golden spark.
+ * 2. Elegant Cairo typography: «طبيبك» with accredited healthcare subtitle.
+ * 3. Indeterminate smooth capsule progress bar.
+ * 4. AES-256 medical security compliance badge.
  */
 @Composable
 fun EcgSplashScreen(
@@ -58,202 +74,398 @@ fun EcgSplashScreen(
 ) {
     val palette = LocalAuraPalette.current
     val haptics = rememberAuraHaptics()
-    val draw = remember { Animatable(0f) }
-    var logoVisible by remember { mutableStateOf(false) }
+
+    val scaleAnim = remember { Animatable(0.72f) }
+    val alphaAnim = remember { Animatable(0f) }
+    val textSlide = remember { Animatable(24f) }
+    var loaded by remember { mutableStateOf(false) }
+
+    val infinite = rememberInfiniteTransition(label = "splash-infinite")
+    val shimmerOffset by infinite.animateFloat(
+        initialValue = -1f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer-progress"
+    )
 
     LaunchedEffect(Unit) {
         haptics.tap()
-        draw.animateTo(1f, tween(1750, easing = FastOutSlowInEasing))
-        logoVisible = true
+        scaleAnim.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(dampingRatio = 0.75f, stiffness = 420f)
+        )
+        alphaAnim.animateTo(1f, tween(450))
+        textSlide.animateTo(0f, tween(500, easing = FastOutSlowInEasing))
+        loaded = true
         haptics.success()
-        delay(850)
+        delay(1200)
         onFinished()
     }
 
-    MeshGradientBackground(scrim = 0.15f) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxWidth().height(260.dp)) {
-                val baseline = size.height * 0.52f
-                val w = size.width
-                val path = Path().apply {
-                    moveTo(0f, baseline)
-                    fun pt(x: Float, dy: Float) = lineTo(w * x, baseline + size.height * dy)
-                    pt(0.07f, 0f)
-                    pt(0.11f, -0.03f)
-                    pt(0.15f, 0f)
-                    pt(0.34f, 0f)
-                    pt(0.385f, 0.02f)
-                    pt(0.41f, -0.20f)
-                    pt(0.445f, 0.24f)
-                    pt(0.475f, 0f)
-                    pt(0.53f, 0f)
-                    pt(0.575f, -0.035f)
-                    pt(0.62f, 0f)
-                    pt(1f, 0f)
-                }
-                val measure = PathMeasure()
-                measure.setPath(path, false)
-                val total = measure.length
-                val segment = Path()
-                measure.getSegment(0f, total * draw.value, segment, true)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SilkWhite)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.Center
+    ) {
+        // 1. خلفية الهالة الشعاعية الزمردية الناعمة جداً
+        Canvas(Modifier.fillMaxSize()) {
+            val c = center
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        SereneEmerald.copy(alpha = 0.08f),
+                        SereneEmerald.copy(alpha = 0.02f),
+                        Color.Transparent
+                    ),
+                    center = c,
+                    radius = size.minDimension * 0.7f
+                ),
+                radius = size.minDimension * 0.7f,
+                center = c
+            )
+        }
 
-                val gradient = Brush.linearGradient(
-                    colors = listOf(palette.teal, Color.White, palette.violet),
-                    start = Offset(0f, baseline),
-                    end = Offset(w, baseline)
-                )
-                // Halo layers
-                listOf(16f to 0.06f, 9f to 0.10f, 4f to 0.22f).forEach { (width, alpha) ->
-                    drawPath(
-                        segment,
-                        brush = if (width > 10f) gradient else Brush.linearGradient(
-                            listOf(
-                                palette.teal.copy(alpha = alpha),
-                                Color.White.copy(alpha = alpha),
-                                palette.violet.copy(alpha = alpha)
-                            )
-                        ),
-                        style = Stroke(width = width.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    )
-                }
-                drawPath(
-                    segment,
-                    brush = Brush.linearGradient(listOf(Color.White, palette.teal, Color.White)),
-                    style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
-                // Moving head of the line
-                if (draw.value in 0.02f..0.99f) {
-                    val pos = measure.getPosition(total * draw.value)
-                    drawCircle(
-                        Brush.radialGradient(
-                            listOf(Color.White, palette.teal.copy(alpha = 0.45f), Color.Transparent),
-                            center = pos,
-                            radius = 22.dp.toPx()
-                        ),
-                        radius = 22.dp.toPx(),
-                        center = pos
-                    )
-                }
+        // 2. المحتوى المركزي: الشعار الملكي واسم التطبيق والنبض
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        ) {
+            // الشعار الفاخر مع أنيميشن الدخول والنبض
+            Box(
+                modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = scaleAnim.value
+                        scaleY = scaleAnim.value
+                        alpha = alphaAnim.value
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                TabeebakLogoMark(size = 116)
             }
 
+            Spacer(Modifier.height(28.dp))
+
+            // اسم التطبيق مع حركة الظهور والانزلاق للأعلى
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 158.dp)
+                modifier = Modifier.graphicsLayer {
+                    alpha = alphaAnim.value
+                    translationY = textSlide.value
+                }
+            ) {
+                Text(
+                    text = "طبيبك",
+                    color = palette.textPrimary,
+                    fontFamily = Cairo,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 38.sp,
+                    letterSpacing = 0.5.sp,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(4.dp))
+
+                Text(
+                    text = "TABEEBAK HEALTHCARE",
+                    color = SereneEmerald,
+                    fontFamily = Cairo,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    letterSpacing = 3.sp,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Text(
+                    text = "منظومة الرعاية والعيادات التخصصية الذكية",
+                    color = palette.textSecondary,
+                    fontFamily = Cairo,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            Spacer(Modifier.height(44.dp))
+
+            // 3. كبسولة شريط التحميل الفاخرة (Luxury Progress Capsule)
+            Box(
+                modifier = Modifier
+                    .width(140.dp)
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(Color(0xFFE2E8F0))
             ) {
                 Box(
-                    Modifier.graphicsLayer {
-                        val scale = if (logoVisible) 1f else 0.7f
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = if (logoVisible) 1f else 0f
-                    }
-                ) {
-                    AuraLogoMark(size = 104)
-                }
-                Spacer(Modifier.height(20.dp))
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.graphicsLayer {
-                        alpha = if (logoVisible) 1f else 0f
-                        translationY = if (logoVisible) 0f else 22f
-                    }
-                ) {
-                    GradientHeading(
-                        text = "طبيبك",
-                        style = androidx.compose.material3.MaterialTheme.typography.displayMedium,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    androidx.compose.material3.Text(
-                        text = "A U R A   ·   E X P E R I E N C E",
-                        color = palette.textSecondary.copy(alpha = 0.8f),
-                        fontFamily = Cairo,
-                        fontSize = 9.5.sp,
-                        letterSpacing = 2.4.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    SereneEmerald,
+                                    Color(0xFF2DD4BF),
+                                    Color.Transparent
+                                ),
+                                startX = 140.dp.value * shimmerOffset,
+                                endX = 140.dp.value * (shimmerOffset + 1.2f)
+                            )
+                        )
+                )
             }
+
+            Spacer(Modifier.height(14.dp))
+
+            Text(
+                text = "جارٍ تهيئة الجلسة الطبية الآمنة…",
+                color = palette.textMuted,
+                fontFamily = Cairo,
+                fontSize = 11.sp,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        // 4. تذييل الأمان والاعتماد في أسفل الشاشة
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 28.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AuraIcon(
+                glyph = AuraGlyph.Shield,
+                contentDescription = null,
+                size = 14.dp,
+                tint = palette.textMuted
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = "نظام طبي مشفّر ومعتمد · AES-256",
+                color = palette.textMuted,
+                fontFamily = Cairo,
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }
 
-/** The AURA monogram — hexagon pulse, inner heartbeat, orbital glow. */
+/**
+ * 👑 THE ROYAL TABEEBAK CREST (Vector Canvas Component)
+ * - Layered Squircle badge with pure white-to-mint gradient & frosted border.
+ * - Gentle ambient breathing halo.
+ * - Medical Heart + Stethoscope + Vital Pulse (ECG) with golden star accent.
+ */
 @Composable
-fun AuraLogoMark(size: Int = 92) {
+fun TabeebakLogoMark(
+    size: Int = 96,
+    modifier: Modifier = Modifier
+) {
     val palette = LocalAuraPalette.current
-    val transition = rememberInfiniteTransition(label = "logo")
-    val spin by transition.animateFloat(
-        0f, 360f,
-        infiniteRepeatable(tween(16000, easing = LinearEasing), RepeatMode.Restart),
-        label = "logo-spin"
-    )
+    val transition = rememberInfiniteTransition(label = "crest-loop")
+
     val breathe by transition.animateFloat(
-        0.92f, 1.06f,
-        infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "logo-breathe"
+        initialValue = 0.96f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "crest-breathe"
     )
-    Box(Modifier.size(size.dp), contentAlignment = Alignment.Center) {
+
+    val spinRing by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(24000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "crest-ring-spin"
+    )
+
+    Box(
+        modifier = modifier
+            .size(size.dp)
+            .graphicsLayer {
+                scaleX = breathe
+                scaleY = breathe
+            },
+        contentAlignment = Alignment.Center
+    ) {
         Canvas(Modifier.fillMaxSize()) {
+            val w = this.size.width
+            val h = this.size.height
             val c = center
-            val r = this.size.minDimension * 0.40f
+            val r: Float = (kotlin.math.min(w, h) * 0.44f)
+
+            // 1. هالة النبض الخارجية المشعة
             drawCircle(
-                Brush.radialGradient(
-                    listOf(palette.teal.copy(alpha = 0.30f), palette.violet.copy(alpha = 0.10f), Color.Transparent),
-                    radius = r * 1.5f
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        SereneEmerald.copy(alpha = 0.22f),
+                        Color(0xFF2DD4BF).copy(alpha = 0.08f),
+                        Color.Transparent
+                    ),
+                    center = c,
+                    radius = r * 1.55f
                 ),
-                radius = r * 1.5f,
+                radius = r * 1.55f,
                 center = c
             )
-            rotate(spin) {
-                val orbit = Path().apply {
-                    addOval(androidx.compose.ui.geometry.Rect(c, r * 1.18f))
-                }
-                drawArc(
-                    brush = Brush.sweepGradient(
-                        listOf(Color.Transparent, palette.teal.copy(alpha = 0.7f), Color.Transparent)
-                    ),
-                    startAngle = 0f,
-                    sweepAngle = 360f,
-                    useCenter = false,
-                    style = Stroke(width = 1.4.dp.toPx())
+
+            // 2. حلقة المدار الدوارة الأنيقة ذات النقاط المضيئة
+            rotate(spinRing) {
+                drawCircle(
+                    color = SereneEmerald.copy(alpha = 0.14f),
+                    radius = r * 1.16f,
+                    center = c,
+                    style = Stroke(width = 1.2.dp.toPx())
                 )
-                drawPath(orbit, palette.violet.copy(alpha = 0.12f), style = Stroke(width = 0.8.dp.toPx()))
+                // مؤشر المدار اللامع
+                val orbitDotOffset = Offset(
+                    x = c.x + (r * 1.16f) * kotlin.math.cos(0f),
+                    y = c.y + (r * 1.16f) * kotlin.math.sin(0f)
+                )
+                drawCircle(
+                    color = Color(0xFFF59E0B),
+                    radius = 2.4.dp.toPx(),
+                    center = orbitDotOffset
+                )
             }
-            val hex = Path()
-            repeat(6) { i ->
-                val angle = -PI / 2 + i * PI / 3
-                val x = c.x + cos(angle).toFloat() * r * breathe
-                val y = c.y + sin(angle).toFloat() * r * breathe
-                if (i == 0) hex.moveTo(x, y) else hex.lineTo(x, y)
+
+            // 3. خلفية السكويركل الطبية الفاخرة (Squircle Emblem Badge)
+            val squircleSize = r * 1.95f
+            val corner = squircleSize * 0.28f
+            val badgeRect = androidx.compose.ui.geometry.Rect(
+                c.x - squircleSize / 2f,
+                c.y - squircleSize / 2f,
+                c.x + squircleSize / 2f,
+                c.y + squircleSize / 2f
+            )
+            val badgePath = Path().apply {
+                addRoundRect(RoundRect(badgeRect, CornerRadius(corner, corner)))
             }
-            hex.close()
+
+            // تعبئة خلفية السكويركل بتدرج عاجي نقي مع ظلال
             drawPath(
-                hex,
+                path = badgePath,
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.White, Color(0xFFF0FDFA)),
+                    startY = badgeRect.top,
+                    endY = badgeRect.bottom
+                )
+            )
+            // إطار السكويركل الزجاجي
+            drawPath(
+                path = badgePath,
                 brush = Brush.linearGradient(
-                    listOf(Color.White.copy(alpha = 0.9f), palette.teal, palette.violet),
-                    start = Offset(c.x - r, c.y - r),
-                    end = Offset(c.x + r, c.y + r)
+                    colors = listOf(Color(0xFFCCFBF1), SereneEmerald.copy(alpha = 0.45f)),
+                    start = Offset(badgeRect.left, badgeRect.top),
+                    end = Offset(badgeRect.right, badgeRect.bottom)
                 ),
-                style = Stroke(width = 1.8.dp.toPx(), join = StrokeJoin.Round)
+                style = Stroke(width = 1.8.dp.toPx())
             )
-            // Inner heartbeat
-            val base = c.y + 2f
-            val ecg = Path().apply {
-                moveTo(c.x - r * 0.52f, base)
-                lineTo(c.x - r * 0.24f, base)
-                lineTo(c.x - r * 0.10f, base - r * 0.36f)
-                lineTo(c.x + r * 0.06f, base + r * 0.38f)
-                lineTo(c.x + r * 0.22f, base)
-                lineTo(c.x + r * 0.52f, base)
+
+            // 4. الدائرة المركزية الزمردية الفاخرة
+            val innerR: Float = (r * 0.76f).toFloat()
+            drawCircle(
+                brush = Brush.linearGradient(
+                    colors = listOf(SereneEmerald, SereneEmeraldDark),
+                    start = Offset(c.x - innerR, c.y - innerR),
+                    end = Offset(c.x + innerR, c.y + innerR)
+                ),
+                radius = innerR,
+                center = c
+            )
+            // إطار الدائرة اللامع
+            drawCircle(
+                color = Color.White.copy(alpha = 0.35f),
+                radius = innerR,
+                center = c,
+                style = Stroke(width = 1.dp.toPx())
+            )
+
+            // 5. درع وسماعة الطبيب المنسوجة مع القلب (Medical Care Heart & Stethoscope)
+            val heartPath = Path().apply {
+                val scale: Float = (innerR * 0.055f).toFloat()
+                val hx: Float = c.x
+                val hy: Float = c.y - 2.dp.toPx()
+                moveTo(hx, hy + 6f * scale)
+                cubicTo(
+                    hx - 9f * scale, hy - 4f * scale,
+                    hx - 14f * scale, hy - 13f * scale,
+                    hx, hy - 14f * scale
+                )
+                cubicTo(
+                    hx + 14f * scale, hy - 13f * scale,
+                    hx + 9f * scale, hy - 4f * scale,
+                    hx, hy + 6f * scale
+                )
             }
             drawPath(
-                ecg,
-                brush = Brush.horizontalGradient(listOf(palette.teal, Color.White, palette.violet)),
-                style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                path = heartPath,
+                color = Color.White.copy(alpha = 0.22f),
+                style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             )
-            drawCircle(Color.White, radius = 2.2.dp.toPx(), center = Offset(c.x + r * 0.22f, base))
+
+            // 6. نبضات القلب الحيوية الفائقة (Vital Dynamic Pulse Line)
+            val pulseY = c.y + 1.dp.toPx()
+            val pw = innerR * 1.25f
+            val pulse = Path().apply {
+                moveTo(c.x - pw * 0.48f, pulseY)
+                lineTo(c.x - pw * 0.24f, pulseY)
+                lineTo(c.x - pw * 0.12f, pulseY + innerR * 0.28f)
+                lineTo(c.x + pw * 0.02f, pulseY - innerR * 0.48f)
+                lineTo(c.x + pw * 0.14f, pulseY + innerR * 0.36f)
+                lineTo(c.x + pw * 0.24f, pulseY)
+                lineTo(c.x + pw * 0.48f, pulseY)
+            }
+            // رسم النبض باللون الأبيض المتوهج
+            drawPath(
+                path = pulse,
+                color = Color.White,
+                style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+
+            // 7. نقطة النبض الذهبية (Golden Vital Spark Peak)
+            val peakX = c.x + pw * 0.02f
+            val peakY = pulseY - innerR * 0.48f
+            drawCircle(
+                color = Color(0xFFF59E0B),
+                radius = 3.dp.toPx(),
+                center = Offset(peakX, peakY)
+            )
+            drawCircle(
+                color = Color.White,
+                radius = 1.4.dp.toPx(),
+                center = Offset(peakX, peakY)
+            )
+
+            // 8. نجمة التميز الطبي المصغرة في أعلى اليمين
+            val starX = c.x + innerR * 0.55f
+            val starY = c.y - innerR * 0.55f
+            drawCircle(
+                color = Color(0xFFF59E0B),
+                radius = 2.2.dp.toPx(),
+                center = Offset(starX, starY)
+            )
         }
     }
+}
+
+/**
+ * Compatibility alias: maps all legacy AuraLogoMark calls to the prestigious Tabeebak emblem.
+ */
+@Composable
+fun AuraLogoMark(size: Int = 92) {
+    TabeebakLogoMark(size = size)
 }
