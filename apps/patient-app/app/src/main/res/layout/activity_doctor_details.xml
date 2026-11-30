@@ -503,8 +503,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="1.6dp"
+                    app:cardElevation="4dp"
+                    app:strokeWidth="2dp"
                     app:strokeColor="@color/brand_primary"
                     app:cardBackgroundColor="@color/surface_dark_elevated">
 
@@ -513,7 +513,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:padding="11dp">
+                        android:padding="14dp">
 
                         <RadioButton
                             android:id="@+id/rbPayCash"
@@ -568,7 +568,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:padding="11dp">
+                        android:padding="14dp">
 
                         <RadioButton
                             android:id="@+id/rbPayWallet"
@@ -635,7 +635,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:padding="11dp">
+                        android:padding="14dp">
 
                         <RadioButton
                             android:id="@+id/rbPayOnline"
