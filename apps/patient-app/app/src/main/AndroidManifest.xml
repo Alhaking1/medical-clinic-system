@@ -59,6 +59,7 @@
         <activity android:name=".ui.auth.PendingApprovalActivity" android:exported="false" /><activity android:name=".ui.auth.CompleteDoctorProfileActivity" android:exported="false" /><activity android:name=".ui.auth.CompleteSecretaryProfileActivity" android:exported="false" /><activity android:name=".ui.auth.ChangePasswordActivity" android:exported="false" /><activity android:name=".ui.auth.OtpActivity" android:exported="false" /><activity android:name=".ui.auth.ForgotPasswordActivity" android:exported="false" /><activity android:name=".ui.auth.RecoveryStatusActivity" android:exported="false" /><activity android:name=".ui.auth.ResetPasswordActivity" android:exported="false" /><activity android:name=".ui.auth.VerifyOldPasswordActivity" android:exported="false" />
         <activity android:name=".ui.auth.RegisterPatientActivity" android:exported="false" />
         <activity android:name=".ui.patient.CompletePatientProfileActivity" android:exported="false" />
+        <activity android:name=".ui.license.UpgradeLicenseActivity" android:exported="false" />
         <activity android:name=".ui.main.MainActivity" android:exported="false" />
         <activity android:name=".ui.patient.HospitalDetailsActivity" android:exported="false" />
         <activity android:name=".ui.patient.DoctorDetailsActivity" android:exported="false" />

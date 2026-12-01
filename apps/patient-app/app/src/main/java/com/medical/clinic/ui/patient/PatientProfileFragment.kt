@@ -27,6 +27,7 @@ import com.medical.clinic.data.api.ApiClient
 import com.medical.clinic.data.local.SessionManager
 import com.medical.clinic.ui.auth.LoginActivity
 import com.medical.clinic.ui.auth.RegisterPatientActivity
+import com.medical.clinic.ui.license.UpgradeLicenseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -72,6 +73,7 @@ class PatientProfileFragment : Fragment() {
     private lateinit var rowEditProfile: View
     private lateinit var rowSupport: View
     private lateinit var rowPrivacyPolicy: View
+    private lateinit var rowUpgradeLicense: View
     private lateinit var rowAbout: View
     private lateinit var rowDeleteAccount: View
     private lateinit var layoutAdvancedOptionsHeader: View
@@ -101,6 +103,7 @@ class PatientProfileFragment : Fragment() {
         rowEditProfile = view.findViewById(R.id.rowEditProfile)
         rowSupport = view.findViewById(R.id.rowSupport)
         rowPrivacyPolicy = view.findViewById(R.id.rowPrivacyPolicy)
+        rowUpgradeLicense = view.findViewById(R.id.rowUpgradeLicense)
         rowAbout = view.findViewById(R.id.rowAbout)
         rowDeleteAccount = view.findViewById(R.id.rowDeleteAccount)
         layoutAdvancedOptionsHeader = view.findViewById(R.id.layoutAdvancedOptionsHeader)
@@ -241,6 +244,10 @@ class PatientProfileFragment : Fragment() {
         // سياسة الخصوصية وأمان البيانات (متطلب Google Play)
         rowPrivacyPolicy.setOnClickListener {
             showPrivacyPolicyDialog()
+        }
+
+        rowUpgradeLicense.setOnClickListener {
+            startActivity(Intent(requireContext(), UpgradeLicenseActivity::class.java))
         }
 
         rowAbout.setOnClickListener {

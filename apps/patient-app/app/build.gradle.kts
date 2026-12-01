@@ -137,6 +137,7 @@ dependencies {
 
     implementation("com.google.code.gson:gson:2.11.0")
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.79")
     // Standard ActivityResultContracts
     implementation("com.airbnb.android:lottie:6.6.0")
 

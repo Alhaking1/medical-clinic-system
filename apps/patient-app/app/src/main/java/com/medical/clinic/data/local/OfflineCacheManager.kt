@@ -37,12 +37,14 @@ object OfflineCacheManager {
     fun isNetworkAvailable(context: Context): Boolean {
         return try {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
-            val activeNetwork = cm.activeNetwork ?: return false
-            val caps = cm.getNetworkCapabilities(activeNetwork) ?: return false
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                    (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-                     caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
-                     caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+            // تحقق من أي شبكة متاحة (Wi-Fi أو بيانات) وليس فقط الشبكة النشطة
+            cm.allNetworks.any { network ->
+                val caps = cm.getNetworkCapabilities(network) ?: return@any false
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                        (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                         caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                         caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+            }
         } catch (_: Exception) {
             false
         }
