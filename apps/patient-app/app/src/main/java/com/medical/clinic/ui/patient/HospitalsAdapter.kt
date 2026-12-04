@@ -52,12 +52,12 @@ class HospitalsAdapter(
         private val tvCity: TextView = itemView.findViewById(R.id.tvHospitalCity)
         private val tvCount: TextView = itemView.findViewById(R.id.tvHospitalSpecialtiesCount)
         private val tvStatusBadge: TextView? = itemView.findViewById(R.id.tvHospitalStatusBadge)
-        private val tvHospitalEmoji: TextView? = itemView.findViewById(R.id.tvHospitalEmoji)
+        private val ivHospitalIcon: android.widget.ImageView? = itemView.findViewById(R.id.ivHospitalIcon)
         private val flIconWrap: View? = itemView.findViewById(R.id.flHospitalIconWrap)
         private val ivHospitalImage: android.widget.ImageView? = itemView.findViewById(R.id.ivHospitalImage)
 
         fun bind(hospital: Clinic) {
-            tvName.text = hospital.name
+            tvName.text = formatShortHospitalName(hospital.name)
 
             val clinicImg = hospital.image
             if (!clinicImg.isNullOrBlank() && ivHospitalImage != null) {
@@ -72,7 +72,7 @@ class HospitalsAdapter(
             } else {
                 ivHospitalImage?.visibility = View.GONE
                 flIconWrap?.visibility = View.VISIBLE
-                tvHospitalEmoji?.text = "🏥"
+                ivHospitalIcon?.setImageResource(R.drawable.ic_hospital_building)
             }
 
             val cityText = hospital.governorate?.takeIf { it.isNotBlank() } ?: hospital.address ?: "اليمن"
@@ -80,10 +80,11 @@ class HospitalsAdapter(
             tvCount.text = "عرض الأطباء ‹"
 
             val isOpen = hospital.isOpen ?: true
-            tvStatusBadge?.text = if (isOpen) "🟢 مفتوح" else "🔴 مغلق"
-            tvStatusBadge?.setTextColor(
-                ContextCompat.getColor(itemView.context, if (isOpen) R.color.brand_primary else R.color.brand_danger)
+            tvStatusBadge?.text = if (isOpen) "مفتوح" else "مغلق"
+            tvStatusBadge?.setBackgroundResource(
+                if (isOpen) R.drawable.bg_status_hospital_open else R.drawable.bg_status_hospital_closed
             )
+            tvStatusBadge?.setTextColor(android.graphics.Color.WHITE)
 
             itemView.setOnClickListener {
                 onHospitalClick(hospital)
@@ -92,6 +93,17 @@ class HospitalsAdapter(
 
         fun clearImage() {
             ivHospitalImage?.let { com.bumptech.glide.Glide.with(itemView.context).clear(it) }
+        }
+    }
+
+    companion object {
+        private val FACILITY_PREFIX_REGEX = Regex("^(?:مستشفى|عيادة|عيادات|مركز|مجمع)\\s+")
+
+        /** يعرض اسم المنشأة المختصر داخل البطاقة مع بقاء الاسم الكامل في شاشة التفاصيل. */
+        fun formatShortHospitalName(rawName: String): String {
+            val trimmed = rawName.trim()
+            val stripped = FACILITY_PREFIX_REGEX.replaceFirst(trimmed, "").trim()
+            return stripped.ifEmpty { trimmed }
         }
     }
 }

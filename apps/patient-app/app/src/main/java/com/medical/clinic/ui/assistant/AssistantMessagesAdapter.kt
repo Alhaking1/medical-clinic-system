@@ -73,19 +73,31 @@ class AssistantMessagesAdapter(
                 layoutUser.visibility = View.GONE
                 layoutAssistant.visibility = View.VISIBLE
 
-                // Badge styling
+                // Badge styling preserving rounded pill drawable
                 if (!msg.badge.isNullOrBlank()) {
                     tvBadge.visibility = View.VISIBLE
                     tvBadge.text = msg.badge
-                    if (msg.type == "EMERGENCY") {
-                        tvBadge.setBackgroundColor(Color.parseColor("#FEE2E2"))
-                        tvBadge.setTextColor(Color.parseColor("#B91C1C"))
-                    } else if (msg.type == "APP_GUIDE") {
-                        tvBadge.setBackgroundColor(Color.parseColor("#EFF6FF"))
-                        tvBadge.setTextColor(Color.parseColor("#1D4ED8"))
-                    } else {
-                        tvBadge.setBackgroundColor(Color.parseColor("#CCFBF1"))
-                        tvBadge.setTextColor(Color.parseColor("#00695C"))
+                    tvBadge.setBackgroundResource(R.drawable.bg_pill_status_confirmed)
+                    val ctx = itemView.context
+                    when (msg.type) {
+                        "EMERGENCY" -> {
+                            tvBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                                androidx.core.content.ContextCompat.getColor(ctx, R.color.danger_soft)
+                            )
+                            tvBadge.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_danger))
+                        }
+                        "APP_GUIDE" -> {
+                            tvBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                                androidx.core.content.ContextCompat.getColor(ctx, R.color.pastel_cyan_bg)
+                            )
+                            tvBadge.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_accent))
+                        }
+                        else -> {
+                            tvBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                                androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_primary_soft)
+                            )
+                            tvBadge.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_primary_dark))
+                        }
                     }
                 } else {
                     tvBadge.visibility = View.GONE
@@ -128,11 +140,15 @@ class AssistantMessagesAdapter(
                 if (!msg.actions.isNullOrEmpty()) {
                     layoutActions.visibility = View.VISIBLE
                     val context = itemView.context
+                    val cairoTypeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.font_cairo)
+                    val density = context.resources.displayMetrics.density
+                    val primaryInk = androidx.core.content.ContextCompat.getColor(context, R.color.brand_primary)
                     for (act in msg.actions) {
                         val tvAction = TextView(context).apply {
-                            text = "${act.label}  ❯"
+                            text = "${act.label}  ‹"
                             textSize = 13f
-                            setTextColor(Color.parseColor("#0F766E"))
+                            typeface = cairoTypeface
+                            setTextColor(primaryInk)
                             setTypeface(typeface, android.graphics.Typeface.BOLD)
                             setBackgroundResource(R.drawable.bg_assistant_action_pill)
                             isClickable = true
@@ -140,12 +156,13 @@ class AssistantMessagesAdapter(
                             isSingleLine = true
                             ellipsize = android.text.TextUtils.TruncateAt.END
                             gravity = android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START
-                            setPadding(28, 20, 28, 20)
+                            setPadding((14 * density).toInt(), (10 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
                             val params = LinearLayout.LayoutParams(
                                 LinearLayout.LayoutParams.MATCH_PARENT,
                                 LinearLayout.LayoutParams.WRAP_CONTENT
                             ).apply {
-                                setMargins(0, 5, 0, 5)
+                                val vGap = (4 * density).toInt()
+                                setMargins(0, vGap, 0, vGap)
                             }
                             layoutParams = params
                             setOnClickListener { onActionClick(act) }

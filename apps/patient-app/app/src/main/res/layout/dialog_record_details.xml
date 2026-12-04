@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:cardCornerRadius="24dp"
     app:cardElevation="12dp"
-    app:cardBackgroundColor="@color/white">
+    app:strokeColor="@color/brand_stroke_alpha"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="@color/surface_dark_elevated">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -25,7 +27,7 @@
             <View
                 android:layout_width="40dp"
                 android:layout_height="4dp"
-                android:background="#E2E8F0"
+                android:background="@color/border_field"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginBottom="14dp" />
 
@@ -35,7 +37,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="#ECFDF5"
+                android:background="@drawable/bg_time_pill_soft"
+                android:backgroundTint="@color/brand_primary_soft"
                 android:padding="12dp"
                 android:layout_marginBottom="14dp">
 
@@ -55,8 +58,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/font_cairo"
                         android:text="@string/dialog_record_details_text_1"
-                        android:textColor="#065F46"
+                        android:textColor="@color/on_surface_dark"
                         android:textSize="15.5sp"
                         android:textStyle="bold" />
 
@@ -64,8 +68,9 @@
                         android:id="@+id/tvModalRecordCode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/font_cairo"
                         android:text="@string/dialog_record_details_text_2"
-                        android:textColor="#0D9488"
+                        android:textColor="@color/brand_primary_light"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -73,12 +78,13 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_record_details_text_3"
-                    android:textColor="#047857"
+                    android:textColor="@color/brand_success"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:background="#D1FAE5"
-                    android:paddingHorizontal="8dp"
+                    android:background="@drawable/bg_pill_status_confirmed"
+                    android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp" />
             </LinearLayout>
 
@@ -87,7 +93,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#F8FAFC"
+                android:background="@drawable/bg_time_pill_soft"
                 android:padding="12dp"
                 android:layout_marginBottom="14dp">
 
@@ -95,8 +101,9 @@
                     android:id="@+id/tvModalRecordDoctor"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_record_details_text_4"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -104,8 +111,9 @@
                     android:id="@+id/tvModalRecordDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_record_details_text_5"
-                    android:textColor="#64748B"
+                    android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="12sp"
                     android:layout_marginTop="3dp" />
             </LinearLayout>
@@ -128,8 +136,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_record_details_text_7"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -138,10 +147,11 @@
                 android:id="@+id/tvModalDiagnosis"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#F1F5F9"
+                android:background="@drawable/bg_time_pill_soft"
+                android:fontFamily="@font/font_cairo"
                 android:padding="12dp"
                 android:text="@string/dialog_record_details_text_8"
-                android:textColor="#1E293B"
+                android:textColor="@color/on_surface_dark_secondary"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp"
                 android:layout_marginBottom="12dp" />
@@ -164,8 +174,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_record_details_text_10"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -174,10 +185,12 @@
                 android:id="@+id/tvModalPrescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#F0FDF4"
+                android:background="@drawable/bg_time_pill_soft"
+                android:backgroundTint="@color/brand_secondary_soft"
+                android:fontFamily="@font/font_cairo"
                 android:padding="12dp"
                 android:text="@string/dialog_record_details_text_11"
-                android:textColor="#065F46"
+                android:textColor="@color/brand_success"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:lineSpacingExtra="4dp"
@@ -201,8 +214,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_record_details_text_13"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -211,10 +225,11 @@
                 android:id="@+id/tvModalLabTests"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#F8FAFC"
+                android:background="@drawable/bg_time_pill_soft"
+                android:fontFamily="@font/font_cairo"
                 android:padding="12dp"
                 android:text="@string/dialog_record_details_text_14"
-                android:textColor="#475569"
+                android:textColor="@color/on_surface_dark_secondary"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp"
                 android:layout_marginBottom="12dp" />
@@ -237,8 +252,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_record_details_text_16"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -247,10 +263,12 @@
                 android:id="@+id/tvModalNotes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#FEFCE8"
+                android:background="@drawable/bg_time_pill_soft"
+                android:backgroundTint="@color/banner_warning_bg"
+                android:fontFamily="@font/font_cairo"
                 android:padding="12dp"
                 android:text="@string/dialog_record_details_text_17"
-                android:textColor="#854D0E"
+                android:textColor="@color/banner_warning_text"
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp"
                 android:layout_marginBottom="16dp" />
@@ -258,8 +276,12 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnModalClose"
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
+                android:layout_height="48dp"
+                android:fontFamily="@font/font_cairo"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/dialog_record_details_text_18"
+                android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="14sp"
                 android:textStyle="bold"
@@ -268,4 +290,4 @@
 
         </LinearLayout>
     </ScrollView>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

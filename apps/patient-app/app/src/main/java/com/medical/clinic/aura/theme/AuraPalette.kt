@@ -12,26 +12,26 @@ import androidx.compose.ui.graphics.Color
  * - Text: "Deep Obsidian Slate" (#0F172A) for razor-sharp Arabic typography.
  */
 
-val SilkWhite = Color(0xFFF8FAFC)
-val SereneEmerald = Color(0xFF0D9488)
-val SereneEmeraldDark = Color(0xFF0F766E)
-val SereneEmeraldLight = Color(0xFFE6FBF9) // matches @color/brand_primary_soft
-val SoftApricot = Color(0xFFFFF7ED)
-val SoftApricotBorder = Color(0xFFFFEDD5)
-val RichCharcoal = Color(0xFF0F172A)
-val MutedCharcoal = Color(0xFF334155)
-val SoftGray = Color(0xFF64748B)
-val CanvasBorder = Color(0xFFE2E8F0)
+val SilkWhite = Color(0xFFE6EEF4)
+val SereneEmerald = Color(0xFF0B7A6F)
+val SereneEmeraldDark = Color(0xFF075E56)
+val SereneEmeraldLight = Color(0xFFCBECE7) // matches @color/brand_primary_soft
+val SoftApricot = Color(0xFFFDE68A)
+val SoftApricotBorder = Color(0xFFF59E0B)
+val RichCharcoal = Color(0xFF0B1324)
+val MutedCharcoal = Color(0xFF1E293B)
+val SoftGray = Color(0xFF475569)
+val CanvasBorder = Color(0xFFB8C7D9)
 val CardWhite = Color(0xFFFFFFFF)
 
-// Night surfaces — kept in sync with res/values-night/colors.xml
-val MidnightCanvas = Color(0xFF0B1120)
-val MidnightSurface = Color(0xFF131D31)
-val MidnightBorder = Color(0xFF1E293B)
-val NightTeal = Color(0xFF2DD4BF)
-val NightTealDeep = Color(0xFF14B8A6)
-val NightTextPrimary = Color(0xFFFFFFFF)
-val NightTextSecondary = Color(0xFFE2E8F0)
+// Night surfaces — Obsidian Royal Emerald (kept in sync with res/values-night/colors.xml)
+val MidnightCanvas = Color(0xFF070B14)
+val MidnightSurface = Color(0xFF0F172A)
+val MidnightBorder = Color(0xFF1F324F)
+val NightTeal = Color(0xFF14B8A6)
+val NightTealDeep = Color(0xFF0B7A6F)
+val NightTextPrimary = Color(0xFFF8FAFC)
+val NightTextSecondary = Color(0xFFCBD5E1)
 val NightTextMuted = Color(0xFF94A3B8)
 
 // Pastel bubble backgrounds for specialties:
@@ -91,11 +91,10 @@ val NightCanvasPalette = AuraPalette(
     isNight = true
 )
 
-/** Automatic day/night palette: dusk (18:00) through dawn (06:00) uses the night canvas. */
-fun paletteForHour(hour: Int): AuraPalette =
-    if (hour >= 18 || hour < 6) NightCanvasPalette else HealingCanvasPalette
+/** Automatic palette defaults to Obsidian Royal Emerald dark identity. */
+fun paletteForHour(hour: Int): AuraPalette = NightCanvasPalette
 
-val LocalAuraPalette = staticCompositionLocalOf { HealingCanvasPalette }
+val LocalAuraPalette = staticCompositionLocalOf { NightCanvasPalette }
 
 // Compatibility aliases
 val MedicalTeal = SereneEmerald

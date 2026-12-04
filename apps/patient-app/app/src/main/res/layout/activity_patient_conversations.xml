@@ -36,9 +36,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="12dp"
+                android:fontFamily="@font/font_cairo"
                 android:text="@string/activity_patient_conversations_text_1"
                 android:textColor="@color/on_surface_dark"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -46,10 +47,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_badge_3d_glow"
+                android:fontFamily="@font/font_cairo"
                 android:textColor="@color/brand_primary_light"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold"
-                android:paddingHorizontal="8dp"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
                 android:text="@string/activity_patient_conversations_text_2" />
         </LinearLayout>

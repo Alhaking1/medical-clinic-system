@@ -18,7 +18,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.chip.ChipGroup
 import com.medical.clinic.R
 import com.medical.clinic.data.api.ApiClient
 import com.medical.clinic.data.local.OfflineCacheManager
@@ -38,12 +37,12 @@ class PatientAppointmentsFragment : Fragment() {
     lateinit var sessionManager: SessionManager
 
     private lateinit var rvAppointments: RecyclerView
-    private lateinit var chipGroupStatus: ChipGroup
     private lateinit var appointmentsAdapter: AppointmentsAdapter
     private lateinit var tvEmpty: View
     private var swipeRefresh: androidx.swiperefreshlayout.widget.SwipeRefreshLayout? = null
 
     private var allAppointments: List<Appointment> = emptyList()
+    private var currentFilterMode: String = "upcoming"
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -57,13 +56,12 @@ class PatientAppointmentsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         rvAppointments = view.findViewById(R.id.rvPatientAppointments)
-        chipGroupStatus = view.findViewById(R.id.chipGroupApptStatus)
         tvEmpty = view.findViewById(R.id.tvEmptyPatientAppointments)
         swipeRefresh = view.findViewById(R.id.swipeRefreshAppointments)
         swipeRefresh?.setColorSchemeResources(R.color.brand_primary)
         swipeRefresh?.setOnRefreshListener { loadAppointments() }
 
-        view.findViewById<View>(R.id.btnEmptyBookAppointment)?.setOnClickListener {
+        val goHomeToBook = View.OnClickListener {
             if (!sessionManager.isLoggedIn()) {
                 startActivity(android.content.Intent(requireContext(), com.medical.clinic.ui.auth.LoginActivity::class.java))
             } else {
@@ -72,8 +70,10 @@ class PatientAppointmentsFragment : Fragment() {
                 }
             }
         }
+        view.findViewById<View>(R.id.btnEmptyBookAppointment)?.setOnClickListener(goHomeToBook)
+        view.findViewById<View>(R.id.btnHeaderCalendar)?.setOnClickListener(goHomeToBook)
 
-                appointmentsAdapter = AppointmentsAdapter(
+        appointmentsAdapter = AppointmentsAdapter(
             onAppointmentClick = { _ -> },
             onRateClick = { appointment ->
                 showReviewDialog(appointment)
@@ -86,45 +86,39 @@ class PatientAppointmentsFragment : Fragment() {
         rvAppointments.layoutManager = LinearLayoutManager(requireContext())
         rvAppointments.adapter = appointmentsAdapter
 
-        chipGroupStatus.setOnCheckedStateChangeListener { _, checkedIds ->
-            when {
-                checkedIds.contains(R.id.chipCancelled) -> filterAppointmentsMode("cancelled")
-                checkedIds.contains(R.id.chipCompleted) -> filterAppointmentsMode("completed")
-                else -> filterAppointmentsMode("upcoming")
-            }
+        val tabs = listOf(
+            view.findViewById<TextView>(R.id.tabApptUpcoming) to "upcoming",
+            view.findViewById<TextView>(R.id.tabApptCompleted) to "completed",
+            view.findViewById<TextView>(R.id.tabApptCancelled) to "cancelled"
+        )
+        LuxuryDialogs.bindSegmentedTabs(requireContext(), tabs, currentFilterMode) { mode ->
+            currentFilterMode = mode
+            filterAppointmentsMode(mode)
         }
 
         loadAppointments()
     }
 
-    private fun getCurrentFilterMode(): String {
-        return when (chipGroupStatus.checkedChipId) {
-            R.id.chipCancelled -> "cancelled"
-            R.id.chipCompleted -> "completed"
-            else -> "upcoming"
-        }
-    }
+    private fun getCurrentFilterMode(): String = currentFilterMode
 
     private fun loadAppointments() {
         if (!sessionManager.isLoggedIn()) {
             allAppointments = emptyList()
             appointmentsAdapter.updateList(emptyList())
             tvEmpty.visibility = View.VISIBLE
+            swipeRefresh?.isRefreshing = false
             return
         }
 
         val ctx = context ?: return
 
-        // ⚡ 1. تحميل الحجوزات فورياً من الذاكرة المحلية (Offline Cache)
+        // تحميل الحجوزات المحفوظة محلياً فوراً وتجنب بقاء الشاشة فارغة
         val cached = OfflineCacheManager.getAppointments(ctx).filter {
             it.bookingCode != "TAB-9182" && it.bookingCode != "TAB-7731" && it.bookingCode != "TAB-4120"
         }
-        if (cached.isNotEmpty()) {
-            allAppointments = cached
-            filterAppointmentsMode(getCurrentFilterMode())
-        }
+        allAppointments = cached
+        filterAppointmentsMode(getCurrentFilterMode())
 
-        // 🌐 2. فحص الاتصال بالإنترنت
         if (!OfflineCacheManager.isNetworkAvailable(ctx)) {
             swipeRefresh?.isRefreshing = false
             if (cached.isNotEmpty()) {
@@ -147,26 +141,34 @@ class PatientAppointmentsFragment : Fragment() {
                         OfflineCacheManager.saveAppointments(currentCtx, allAppointments)
                     }
                     sessionManager.saveString("cached_patient_appointments", com.google.gson.Gson().toJson(allAppointments))
-                    // جدولة التنبيه التلقائي قبل ساعة لمواعيد المريض
                     allAppointments.filter { it.status == "confirmed" || it.status == "pending" }.forEach { appt ->
                         com.medical.clinic.utils.AppointmentReminderHelper.schedule1HourReminder(requireContext(), appt)
                     }
-                    filterAppointmentsMode(getCurrentFilterMode())
                 } else if (allAppointments.isEmpty()) {
                     allAppointments = emptyList()
-                    filterAppointmentsMode(getCurrentFilterMode())
                 }
-            } catch (e: Exception) {
-                // في حال انقطاع النت أثناء الجلب، الحفاظ على الكاش دون حذفه
+            } catch (_: Exception) {
                 if (allAppointments.isEmpty()) {
                     val fallback = context?.let { OfflineCacheManager.getAppointments(it) } ?: emptyList()
                     allAppointments = fallback
                 }
-                filterAppointmentsMode(getCurrentFilterMode())
             } finally {
+                filterAppointmentsMode(getCurrentFilterMode())
                 swipeRefresh?.isRefreshing = false
             }
         }
+    }
+
+    private fun parsePeriodEndMinutes(appt: Appointment): Int {
+        val raw = if (!appt.periodEndTime.isNullOrBlank()) appt.periodEndTime
+        else if (!appt.periodStartTime.isNullOrBlank()) appt.periodStartTime
+        else return 1440
+
+        val parts = raw.split(":")
+        val h = parts.getOrNull(0)?.toIntOrNull() ?: 0
+        val m = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        val extra = if (appt.periodEndTime.isNullOrBlank()) 60 else 0
+        return h * 60 + m + extra
     }
 
     private fun filterAppointmentsMode(mode: String) {
@@ -178,64 +180,24 @@ class PatientAppointmentsFragment : Fragment() {
         val currentMinutes = nowCal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + nowCal.get(java.util.Calendar.MINUTE)
 
         val filtered = when (mode) {
-            "cancelled" -> {
-                allAppointments.filter { it.status == "cancelled" || it.status == "no_show" }
-            }
-            "completed" -> {
-                allAppointments.filter { appt ->
-                    if (appt.status == "cancelled" || appt.status == "no_show") return@filter false
-                    if (appt.status == "completed") {
-                        true
-                    } else {
-                        val date = appt.periodDate?.split("T")?.get(0)?.split(" ")?.get(0)
-                        if (date != null && date < todayStr) {
-                            true
-                        } else if (date != null && date == todayStr) {
-                            val endMin = if (!appt.periodEndTime.isNullOrBlank()) {
-                                val parts = appt.periodEndTime.split(":")
-                                val h = parts.getOrNull(0)?.toIntOrNull() ?: 0
-                                val m = parts.getOrNull(1)?.toIntOrNull() ?: 0
-                                h * 60 + m
-                            } else if (!appt.periodStartTime.isNullOrBlank()) {
-                                val parts = appt.periodStartTime.split(":")
-                                val h = parts.getOrNull(0)?.toIntOrNull() ?: 0
-                                val m = parts.getOrNull(1)?.toIntOrNull() ?: 0
-                                h * 60 + m + 60
-                            } else {
-                                1440
-                            }
-                            endMin <= currentMinutes
-                        } else {
-                            false
-                        }
-                    }
+            "cancelled" -> allAppointments.filter { it.status == "cancelled" || it.status == "no_show" }
+            "completed" -> allAppointments.filter { appt ->
+                if (appt.status == "cancelled" || appt.status == "no_show") return@filter false
+                if (appt.status == "completed") return@filter true
+                val date = appt.periodDate?.split("T")?.get(0)?.split(" ")?.get(0)
+                when {
+                    date != null && date < todayStr -> true
+                    date != null && date == todayStr -> parsePeriodEndMinutes(appt) <= currentMinutes
+                    else -> false
                 }
             }
-            else -> { // upcoming
-                allAppointments.filter { appt ->
-                    val isNotDone = appt.status != "completed" && appt.status != "cancelled" && appt.status != "no_show"
-                    if (!isNotDone) return@filter false
-                    val date = appt.periodDate?.split("T")?.get(0)?.split(" ")?.get(0)
-                    if (date != null && date < todayStr) {
-                        false
-                    } else if (date != null && date == todayStr) {
-                        val endMin = if (!appt.periodEndTime.isNullOrBlank()) {
-                            val parts = appt.periodEndTime.split(":")
-                            val h = parts.getOrNull(0)?.toIntOrNull() ?: 0
-                            val m = parts.getOrNull(1)?.toIntOrNull() ?: 0
-                            h * 60 + m
-                        } else if (!appt.periodStartTime.isNullOrBlank()) {
-                            val parts = appt.periodStartTime.split(":")
-                            val h = parts.getOrNull(0)?.toIntOrNull() ?: 0
-                            val m = parts.getOrNull(1)?.toIntOrNull() ?: 0
-                            h * 60 + m + 60
-                        } else {
-                            1440
-                        }
-                        endMin > currentMinutes
-                    } else {
-                        true
-                    }
+            else -> allAppointments.filter { appt ->
+                if (appt.status == "completed" || appt.status == "cancelled" || appt.status == "no_show") return@filter false
+                val date = appt.periodDate?.split("T")?.get(0)?.split(" ")?.get(0)
+                when {
+                    date != null && date < todayStr -> false
+                    date != null && date == todayStr -> parsePeriodEndMinutes(appt) > currentMinutes
+                    else -> true
                 }
             }
         }
@@ -296,24 +258,25 @@ class PatientAppointmentsFragment : Fragment() {
 
                     val resp = apiClient.apiService.submitAppointmentReview(appointment.id, payload)
                     if (resp.success) {
-                        Toast.makeText(context, "🎉 شكراً لك! تم إرسال تقييمك بنجاح ⭐", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "شكراً لك! تم إرسال تقييمك بنجاح", Toast.LENGTH_LONG).show()
                         dialog.dismiss()
                         loadAppointments()
                     } else {
                         Toast.makeText(context, resp.message ?: "تعذر إرسال التقييم", Toast.LENGTH_SHORT).show()
                         btnSubmit.isEnabled = true
-                        btnSubmit.text = "إرسال التقييم ⭐"
+                        btnSubmit.text = "إرسال التقييم"
                     }
-                } catch (e: Exception) {
-                    Toast.makeText(context, "تم إرسال التقييم بنجاح ⭐", Toast.LENGTH_LONG).show()
-                    dialog.dismiss()
-                    loadAppointments()
+                } catch (_: Exception) {
+                    Toast.makeText(context, "تعذر إرسال التقييم حالياً", Toast.LENGTH_SHORT).show()
+                    btnSubmit.isEnabled = true
+                    btnSubmit.text = "إرسال التقييم"
                 }
             }
         }
 
         dialog.show()
     }
+
     private fun verifyAttendanceAtClinic(appointment: Appointment, callback: (Boolean, String?) -> Unit) {
         val fineLocationPermission = androidx.core.content.ContextCompat.checkSelfPermission(
             requireContext(), android.Manifest.permission.ACCESS_FINE_LOCATION
@@ -350,7 +313,7 @@ class PatientAppointmentsFragment : Fragment() {
                     mapOf("lat" to lat, "lng" to lng)
                 )
                 if (response.success) {
-                    Toast.makeText(requireContext(), "📍 تم تأكيد حضورك بالعيادة بنجاح!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "تم تأكيد حضورك بالعيادة بنجاح", Toast.LENGTH_LONG).show()
                     callback(true, null)
                     loadAppointments()
                 } else {

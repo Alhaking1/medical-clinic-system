@@ -71,16 +71,17 @@
                 android:layout_width="80dp"
                 android:layout_height="80dp"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/surface_dark_elevated"
                 app:cardCornerRadius="40dp"
                 app:cardElevation="12dp"
-                app:strokeWidth="0dp">
+                app:strokeColor="@color/brand_stroke_alpha"
+                app:strokeWidth="1.5dp">
 
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:contentDescription="شعار طبيبك"
-                    android:padding="16dp"
+                    android:padding="13dp"
                     android:src="@drawable/ic_tabeebak_logo" />
             </com.google.android.material.card.MaterialCardView>
 
@@ -88,8 +89,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:fontFamily="@font/font_cairo"
                 android:text="ابدأ رحلتك الصحية مع طبيبك"
-                android:textColor="#CCFBF1"
+                android:textColor="#A7F3D0"
                 android:textSize="13sp" />
 
             <!-- بطاقة التسجيل -->
@@ -97,10 +99,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/surface_dark_elevated"
                 app:cardCornerRadius="28dp"
                 app:cardElevation="16dp"
-                app:strokeWidth="0dp">
+                app:strokeColor="@color/border_field"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -345,8 +348,8 @@
                         android:fontFamily="@font/font_cairo"
                         android:padding="6dp"
                         android:text="لديك حساب؟ تسجيل الدخول"
-                        android:textColor="@color/brand_primary_dark"
-                        android:textSize="12sp"
+                        android:textColor="@color/brand_primary_light"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

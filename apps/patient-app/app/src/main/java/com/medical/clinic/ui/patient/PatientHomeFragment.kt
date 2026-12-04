@@ -54,13 +54,14 @@ class PatientHomeFragment : Fragment() {
     private var btnHeaderChat: View? = null
     private var tvHeaderChatBadge: TextView? = null
     private var btnHeaderThemeToggle: View? = null
-    private var tvHeaderThemeIcon: TextView? = null
+    private var ivHeaderThemeIcon: android.widget.ImageView? = null
 
     private var allHospitals: List<Clinic> = emptyList()
     private var allDoctors: List<DoctorItem> = emptyList()
     private var isLoadingData = false
     private var selectedCity: String? = null
     private var selectedSpecialty: String? = null
+    private var isUpdatingCityChips = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -129,7 +130,7 @@ class PatientHomeFragment : Fragment() {
         btnHeaderChat = view.findViewById(R.id.btnHeaderChat)
         tvHeaderChatBadge = view.findViewById(R.id.tvHeaderChatBadge)
         btnHeaderThemeToggle = view.findViewById(R.id.btnHeaderThemeToggle)
-        tvHeaderThemeIcon = view.findViewById(R.id.tvHeaderThemeIcon)
+        ivHeaderThemeIcon = view.findViewById(R.id.ivHeaderThemeIcon)
         updateThemeToggleIcon()
     }
 
@@ -153,23 +154,23 @@ class PatientHomeFragment : Fragment() {
     private fun setupListeners(view: View) {
         // زر تبديل الوضع الليلي والنهاري الفوري مع حركة تدوير سلسة
         btnHeaderThemeToggle?.setOnClickListener {
-            tvHeaderThemeIcon?.animate()
+            ivHeaderThemeIcon?.animate()
                 ?.rotationBy(360f)
-                ?.scaleX(1.3f)
-                ?.scaleY(1.3f)
+                ?.scaleX(1.25f)
+                ?.scaleY(1.25f)
                 ?.setDuration(300)
                 ?.withEndAction {
-                    tvHeaderThemeIcon?.scaleX = 1.0f
-                    tvHeaderThemeIcon?.scaleY = 1.0f
+                    ivHeaderThemeIcon?.scaleX = 1.0f
+                    ivHeaderThemeIcon?.scaleY = 1.0f
                 }
                 ?.start()
 
             val newMode = com.medical.clinic.utils.ThemeManager.toggleTheme(requireContext())
             updateThemeToggleIcon()
             val msg = if (newMode == com.medical.clinic.utils.ThemeManager.ThemeMode.DARK) {
-                "تم تفعيل الوضع الليلي 🌙"
+                "تم تفعيل الوضع الليلي"
             } else {
-                "تم تفعيل الوضع الفاتح ☀️"
+                "تم تفعيل الوضع الفاتح"
             }
             android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_SHORT).show()
         }
@@ -190,7 +191,26 @@ class PatientHomeFragment : Fragment() {
             showWalletTransactionsDialog()
         }
         view.findViewById<View?>(R.id.layoutPatientWalletBar)?.setOnClickListener(openWalletAction)
-        view.findViewById<View?>(R.id.btnHomeRechargeWallet)?.setOnClickListener(openWalletAction)
+        view.findViewById<View?>(R.id.btnHomeRechargeWallet)?.setOnClickListener {
+            if (!sessionManager.isLoggedIn()) {
+                android.widget.Toast.makeText(requireContext(), "يرجى تسجيل الدخول أولاً للوصول إلى المحفظة", android.widget.Toast.LENGTH_SHORT).show()
+                startActivity(Intent(requireContext(), com.medical.clinic.ui.auth.LoginActivity::class.java))
+                return@setOnClickListener
+            }
+            WalletDialogs.showDepositChoiceDialog(
+                context = requireContext(),
+                scope = viewLifecycleOwner.lifecycleScope,
+                apiClient = apiClient,
+                sessionManager = sessionManager
+            ) { bal ->
+                if (bal > 0) {
+                    view?.findViewById<TextView>(R.id.tvHomePatientBalance)?.text =
+                        "${String.format(java.util.Locale.US, "%,.2f", bal)} ر.ي"
+                } else {
+                    loadUserData()
+                }
+            }
+        }
 
         // زر المحادثات المباشرة مع الأطباء والسكرتارية
         btnHeaderChat?.setOnClickListener {
@@ -220,6 +240,7 @@ class PatientHomeFragment : Fragment() {
 
         // فلترة المحافظات
         chipGroupCities.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (isUpdatingCityChips) return@setOnCheckedStateChangeListener
             selectedCity = when {
                 checkedIds.contains(R.id.chipSanaa) -> "صنعاء"
                 checkedIds.contains(R.id.chipAden) -> "عدن"
@@ -237,24 +258,59 @@ class PatientHomeFragment : Fragment() {
 
         // زر عرض كل المستشفيات
         view.findViewById<View?>(R.id.tvViewAllHospitals)?.setOnClickListener {
-            // التمرير لأول قائمة المستشفيات وإعادة ضبط الفلترة
             rvHospitals.smoothScrollToPosition(0)
             android.widget.Toast.makeText(requireContext(), "عرض جميع المستشفيات والعيادات المتاحة (${allHospitals.size})", android.widget.Toast.LENGTH_SHORT).show()
         }
 
-        // زر عرض كل المحافظات
+        // زر عرض كل المحافظات بنافذة موحدة تتطابق مع الهوية الغامقة
         view.findViewById<View?>(R.id.tvViewAllCities)?.setOnClickListener {
-            val yemenCities = arrayOf("الكل", "صنعاء", "عدن", "تعز", "الحديدة", "إب", "حضرموت", "ذمار", "مأرب", "لحج", "أبين", "صعدة")
-            android.app.AlertDialog.Builder(requireContext())
-                .setTitle("اختر المحافظة")
-                .setItems(yemenCities) { _, which ->
-                    val chosen = yemenCities[which]
-                    selectedCity = if (chosen == "الكل") null else chosen
+            val yemenCities = listOf(
+                "الكل", "صنعاء", "عدن", "تعز", "الحديدة", "إب",
+                "حضرموت", "ذمار", "مأرب", "لحج", "أبين", "صعدة"
+            )
+            val currentCity = selectedCity ?: "الكل"
+            val selectionItems = yemenCities.map { city ->
+                val isSelected = city == currentCity
+                LuxuryDialogs.SelectionItem(
+                    icon = if (city == "الكل") "🇾🇪" else "📍",
+                    title = if (city == "الكل") "كل المحافظات" else city,
+                    badge = if (isSelected) "محدد" else null
+                ) {
+                    selectedCity = if (city == "الكل") null else city
+                    isUpdatingCityChips = true
+                    try {
+                        val chipId = when (selectedCity) {
+                            null -> R.id.chipAll
+                            "صنعاء" -> R.id.chipSanaa
+                            "عدن" -> R.id.chipAden
+                            "تعز" -> R.id.chipTaiz
+                            "حضرموت" -> R.id.chipHadramout
+                            "إب" -> R.id.chipIbb
+                            "الحديدة" -> R.id.chipHodeidah
+                            else -> View.NO_ID
+                        }
+                        if (chipId != View.NO_ID) {
+                            chipGroupCities.check(chipId)
+                        } else {
+                            chipGroupCities.clearCheck()
+                        }
+                    } finally {
+                        isUpdatingCityChips = false
+                    }
                     filterData(etSearch.text?.toString())
-                    android.widget.Toast.makeText(requireContext(), "تمت تصفية العيادات بحسب: $chosen", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(
+                        requireContext(),
+                        if (selectedCity == null) "عرض العيادات في جميع المحافظات" else "تمت التصفية حسب: $city",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
                 }
-                .setNegativeButton("إلغاء", null)
-                .show()
+            }
+            LuxuryDialogs.showSelectionDialog(
+                context = requireContext(),
+                icon = "📍",
+                title = "اختر المحافظة",
+                items = selectionItems
+            )
         }
     }
 
@@ -262,42 +318,62 @@ class PatientHomeFragment : Fragment() {
         val key: String?,
         val layoutId: Int,
         val frameId: Int,
+        val ivId: Int,
         val tvId: Int,
         val defaultBgRes: Int,
+        val iconTintRes: Int,
         val label: String
     )
 
     private fun setupVisualSpecialties(view: View) {
         val items = listOf(
-            SpecialtyCategoryItem(null, R.id.specCategoryAll, R.id.frameSpecAll, R.id.tvSpecAll, R.drawable.bg_circle_pastel_teal, "الكل"),
-            SpecialtyCategoryItem("باطنية", R.id.specCategoryInternal, R.id.frameSpecInternal, R.id.tvSpecInternal, R.drawable.bg_circle_pastel_teal, "باطنية"),
-            SpecialtyCategoryItem("أطفال", R.id.specCategoryPediatric, R.id.frameSpecPediatric, R.id.tvSpecPediatric, R.drawable.bg_circle_pastel_amber, "أطفال"),
-            SpecialtyCategoryItem("قلب", R.id.specCategoryCardio, R.id.frameSpecCardio, R.id.tvSpecCardio, R.drawable.bg_circle_pastel_pink, "قلب"),
-            SpecialtyCategoryItem("عظام", R.id.specCategoryOrtho, R.id.frameSpecOrtho, R.id.tvSpecOrtho, R.drawable.bg_circle_pastel_cyan, "عظام"),
-            SpecialtyCategoryItem("عيون", R.id.specCategoryOphthal, R.id.frameSpecOphthal, R.id.tvSpecOphthal, R.drawable.bg_circle_pastel_teal, "عيون"),
-            SpecialtyCategoryItem("جلدية", R.id.specCategoryDerma, R.id.frameSpecDerma, R.id.tvSpecDerma, R.drawable.bg_circle_pastel_purple, "جلدية"),
-            SpecialtyCategoryItem("نساء", R.id.specCategoryGyne, R.id.frameSpecGyne, R.id.tvSpecGyne, R.drawable.bg_circle_pastel_pink, "نساء وولادة"),
-            SpecialtyCategoryItem("أسنان", R.id.specCategoryDental, R.id.frameSpecDental, R.id.tvSpecDental, R.drawable.bg_circle_pastel_cyan, "أسنان"),
-            SpecialtyCategoryItem("أعصاب", R.id.specCategoryNeuro, R.id.frameSpecNeuro, R.id.tvSpecNeuro, R.drawable.bg_circle_pastel_purple, "مخ وأعصاب"),
-            SpecialtyCategoryItem("أنف", R.id.specCategoryENT, R.id.frameSpecENT, R.id.tvSpecENT, R.drawable.bg_circle_pastel_amber, "أنف وأذن"),
-            SpecialtyCategoryItem("مسالك", R.id.specCategoryUrology, R.id.frameSpecUrology, R.id.tvSpecUrology, R.drawable.bg_circle_pastel_teal, "مسالك بولية"),
-            SpecialtyCategoryItem("نفسية", R.id.specCategoryPsych, R.id.frameSpecPsych, R.id.tvSpecPsych, R.drawable.bg_circle_pastel_amber, "نفسية")
+            SpecialtyCategoryItem(null, R.id.specCategoryAll, R.id.frameSpecAll, R.id.ivSpecAll, R.id.tvSpecAll, R.drawable.bg_circle_pastel_teal, R.color.pastel_teal_icon, "الكل"),
+            SpecialtyCategoryItem("باطنية", R.id.specCategoryInternal, R.id.frameSpecInternal, R.id.ivSpecInternal, R.id.tvSpecInternal, R.drawable.bg_circle_pastel_teal, R.color.pastel_teal_icon, "باطنية"),
+            SpecialtyCategoryItem("أطفال", R.id.specCategoryPediatric, R.id.frameSpecPediatric, R.id.ivSpecPediatric, R.id.tvSpecPediatric, R.drawable.bg_circle_pastel_amber, R.color.pastel_amber_icon, "أطفال"),
+            SpecialtyCategoryItem("قلب", R.id.specCategoryCardio, R.id.frameSpecCardio, R.id.ivSpecCardio, R.id.tvSpecCardio, R.drawable.bg_circle_pastel_pink, R.color.pastel_pink_icon, "قلب"),
+            SpecialtyCategoryItem("عظام", R.id.specCategoryOrtho, R.id.frameSpecOrtho, R.id.ivSpecOrtho, R.id.tvSpecOrtho, R.drawable.bg_circle_pastel_cyan, R.color.pastel_cyan_icon, "عظام"),
+            SpecialtyCategoryItem("عيون", R.id.specCategoryOphthal, R.id.frameSpecOphthal, R.id.ivSpecOphthal, R.id.tvSpecOphthal, R.drawable.bg_circle_pastel_teal, R.color.pastel_teal_icon, "عيون"),
+            SpecialtyCategoryItem("جلدية", R.id.specCategoryDerma, R.id.frameSpecDerma, R.id.ivSpecDerma, R.id.tvSpecDerma, R.drawable.bg_circle_pastel_purple, R.color.pastel_purple_icon, "جلدية"),
+            SpecialtyCategoryItem("نساء", R.id.specCategoryGyne, R.id.frameSpecGyne, R.id.ivSpecGyne, R.id.tvSpecGyne, R.drawable.bg_circle_pastel_pink, R.color.pastel_pink_icon, "نساء وولادة"),
+            SpecialtyCategoryItem("أسنان", R.id.specCategoryDental, R.id.frameSpecDental, R.id.ivSpecDental, R.id.tvSpecDental, R.drawable.bg_circle_pastel_cyan, R.color.pastel_cyan_icon, "أسنان"),
+            SpecialtyCategoryItem("أعصاب", R.id.specCategoryNeuro, R.id.frameSpecNeuro, R.id.ivSpecNeuro, R.id.tvSpecNeuro, R.drawable.bg_circle_pastel_purple, R.color.pastel_purple_icon, "مخ وأعصاب"),
+            SpecialtyCategoryItem("أنف", R.id.specCategoryENT, R.id.frameSpecENT, R.id.ivSpecENT, R.id.tvSpecENT, R.drawable.bg_circle_pastel_amber, R.color.pastel_amber_icon, "أنف وأذن"),
+            SpecialtyCategoryItem("مسالك", R.id.specCategoryUrology, R.id.frameSpecUrology, R.id.ivSpecUrology, R.id.tvSpecUrology, R.drawable.bg_circle_pastel_teal, R.color.pastel_teal_icon, "مسالك بولية"),
+            SpecialtyCategoryItem("نفسية", R.id.specCategoryPsych, R.id.frameSpecPsych, R.id.ivSpecPsych, R.id.tvSpecPsych, R.drawable.bg_circle_pastel_amber, R.color.pastel_amber_icon, "نفسية")
         )
 
         fun updateSelectionUI(selectedKey: String?) {
+            val ctx = view.context
             for (item in items) {
                 val frame = view.findViewById<View>(item.frameId)
+                val iv = view.findViewById<android.widget.ImageView>(item.ivId)
                 val tv = view.findViewById<TextView>(item.tvId)
                 val isSelected = (item.key == selectedKey)
                 if (isSelected) {
                     frame?.setBackgroundResource(R.drawable.bg_circle_specialty_active)
-                    tv?.setTextColor(resources.getColor(R.color.brand_primary, null))
+                    if (iv != null) {
+                        androidx.core.widget.ImageViewCompat.setImageTintList(
+                            iv,
+                            android.content.res.ColorStateList.valueOf(Color.WHITE)
+                        )
+                    }
+                    tv?.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_primary_light))
                 } else {
                     frame?.setBackgroundResource(item.defaultBgRes)
-                    tv?.setTextColor(resources.getColor(R.color.on_surface_dark, null))
+                    if (iv != null) {
+                        androidx.core.widget.ImageViewCompat.setImageTintList(
+                            iv,
+                            android.content.res.ColorStateList.valueOf(
+                                androidx.core.content.ContextCompat.getColor(ctx, item.iconTintRes)
+                            )
+                        )
+                    }
+                    tv?.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.on_surface_dark))
                 }
             }
         }
+
+        updateSelectionUI(selectedSpecialty)
 
         for (item in items) {
             val layout = view.findViewById<View>(item.layoutId) ?: continue
@@ -634,191 +710,27 @@ class PatientHomeFragment : Fragment() {
     }
 
     private fun showWalletTransactionsDialog() {
-        val user = sessionManager.getUser()
-        val currentBalance = user?.balance ?: 0.0
-
-        val context = requireContext()
-        val container = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(40, 24, 40, 24)
-        }
-
-        val tvBalance = TextView(context).apply {
-            text = "الرصيد المتاح: ${String.format(java.util.Locale.US, "%,.2f", currentBalance)} ر.ي"
-            textSize = 18f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(Color.parseColor("#0D9488"))
-            gravity = android.view.Gravity.CENTER
-            setPadding(0, 0, 0, 20)
-        }
-        container.addView(tvBalance)
-
-        val btnDeposit = com.google.android.material.button.MaterialButton(context).apply {
-            text = "➕ شحن رصيد المحفظة الآن"
-            setBackgroundColor(Color.parseColor("#0D9488"))
-            setTextColor(Color.WHITE)
-            cornerRadius = 20
-        }
-        container.addView(btnDeposit)
-
-        val tvHistoryTitle = TextView(context).apply {
-            text = "📋 سجل العمليات الأخيرة:"
-            textSize = 14f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(Color.parseColor("#374151"))
-            setPadding(0, 24, 0, 10)
-        }
-        container.addView(tvHistoryTitle)
-
-        val tvHistoryContent = TextView(context).apply {
-            text = "جاري تحميل سجل العمليات..."
-            textSize = 13f
-            setTextColor(Color.parseColor("#6B7280"))
-            setLineSpacing(1.2f, 1.2f)
-        }
-        container.addView(tvHistoryContent)
-
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(context)
-            .setTitle("💳 محفظة طبيبك الطبية")
-            .setView(container)
-            .setPositiveButton("إغلاق", null)
-            .create()
-
-        btnDeposit.setOnClickListener {
-            dialog.dismiss()
-            showDepositRequestDialog()
-        }
-
-        // جلب سجل المعاملات من الخادم
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val res = apiClient.apiService.getPatientWallet()
-                if (res.success && res.data != null) {
-                    val bal = (res.data["balance"] as? Number)?.toDouble() ?: currentBalance
-                    tvBalance.text = "الرصيد المتاح: ${String.format(java.util.Locale.US, "%,.2f", bal)} ر.ي"
-                    view?.findViewById<TextView>(R.id.tvHomePatientBalance)?.text = "${String.format(java.util.Locale.US, "%,.2f", bal)} ر.ي"
-
-                    val txList = res.data["transactions"] as? List<Map<String, Any>>
-                    if (txList.isNullOrEmpty()) {
-                        tvHistoryContent.text = "لا توجد حركات سابقة حتى الآن.\nيمكنك شحن رصيدك بالضغط على الزر أعلاه ⬆️"
-                    } else {
-                        val sb = StringBuilder()
-                        txList.take(5).forEach { tx ->
-                            val amt = (tx["amount"] as? Number)?.toDouble() ?: 0.0
-                            val desc = tx["description"] as? String ?: "عملية محفظة"
-                            val type = tx["type"] as? String ?: ""
-                            val sign = if (type == "deposit" || amt > 0) "+" else "-"
-                            sb.append("• $sign${String.format(java.util.Locale.US, "%,.2f", kotlin.math.abs(amt))} ر.ي : $desc\n\n")
-                        }
-                        tvHistoryContent.text = sb.toString().trimEnd()
-                    }
-                }
-            } catch (e: Exception) {
-                tvHistoryContent.text = "يمكنك شحن رصيدك عبر زر شحن الرصيد أعلاه وسيقوم الأدمن باعتماده فوراً."
+        WalletDialogs.showWalletOverview(
+            context = requireContext(),
+            scope = viewLifecycleOwner.lifecycleScope,
+            apiClient = apiClient,
+            sessionManager = sessionManager
+        ) { bal ->
+            if (bal > 0) {
+                view?.findViewById<TextView>(R.id.tvHomePatientBalance)?.text =
+                    "${String.format(java.util.Locale.US, "%,.2f", bal)} ر.ي"
+            } else {
+                loadUserData()
             }
         }
-
-        dialog.show()
-    }
-
-    private fun showDepositRequestDialog() {
-        val context = requireContext()
-        val layout = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(40, 20, 40, 20)
-        }
-
-        val tvInstructions = TextView(context).apply {
-            text = """
-                📌 طرق التحويل المتاحة:
-                • الكريمي المميز: 3012345678 (طبيبك للخدمات الطبية)
-                • المحافظ الإلكترونية (جوالي / ون كاش / فلوسك): 781238648
-                • شبكات الصرافة (النجم / الامتياز): باسم "طبيبك المركزي"
-                
-                بعد إتمام التحويل، أدخل المبلغ ورقم الحوالة/العملية بالأسفل وسيتم إضافة الرصيد إلى محفظتك فور موافقة الإدارة:
-            """.trimIndent()
-            textSize = 13f
-            setTextColor(Color.parseColor("#374151"))
-            setLineSpacing(1.2f, 1.2f)
-            setPadding(0, 0, 0, 16)
-        }
-        layout.addView(tvInstructions)
-
-        val spMethods = android.widget.Spinner(context)
-        val methodOptions = arrayOf("حوالة صرافة (النجم / الامتياز)", "بنك الكريمي", "محفظة جوالي / ون كاش", "حوالة مصرفية أخرى")
-        val spinnerAdapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, methodOptions)
-        spMethods.adapter = spinnerAdapter
-        layout.addView(spMethods)
-
-        val etAmount = android.widget.EditText(context).apply {
-            hint = "المبلغ المحول (ر.ي) *"
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setPadding(20, 24, 20, 24)
-        }
-        layout.addView(etAmount)
-
-        val etReference = android.widget.EditText(context).apply {
-            hint = "رقم الحوالة أو السند أو العملية *"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT
-            setPadding(20, 24, 20, 24)
-        }
-        layout.addView(etReference)
-
-        val etNotes = android.widget.EditText(context).apply {
-            hint = "ملاحظات إضافية (اختياري، مثلاً اسم المحول)"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT
-            setPadding(20, 24, 20, 24)
-        }
-        layout.addView(etNotes)
-
-        androidx.appcompat.app.AlertDialog.Builder(context)
-            .setTitle("💰 طلب شحن المحفظة")
-            .setView(layout)
-            .setPositiveButton("إرسال الطلب للأدمن 📤") { dialog, _ ->
-                val amountStr = etAmount.text.toString().trim()
-                val refStr = etReference.text.toString().trim()
-                val notesStr = etNotes.text.toString().trim()
-                val methodStr = spMethods.selectedItem?.toString() ?: "حوالة"
-
-                val rawAmountNum = amountStr.toDoubleOrNull()
-                if (rawAmountNum == null || rawAmountNum == 0.0) {
-                    android.widget.Toast.makeText(context, "يرجى إدخال مبلغ صحيح", android.widget.Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                val amountNum = kotlin.math.abs(rawAmountNum)
-                if (refStr.isBlank()) {
-                    android.widget.Toast.makeText(context, "يرجى إدخال رقم الحوالة أو العملية", android.widget.Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                viewLifecycleOwner.lifecycleScope.launch {
-                    try {
-                        val body = mapOf(
-                            "amount" to amountNum,
-                            "method" to methodStr,
-                            "reference_number" to refStr,
-                            "notes" to notesStr
-                        )
-                        val res = apiClient.apiService.submitWalletDepositRequest(body)
-                        if (res.success) {
-                            android.widget.Toast.makeText(context, res.message ?: "تم إرسال طلب الشحن بنجاح! سيتم اعتماده قريباً ✅", android.widget.Toast.LENGTH_LONG).show()
-                            loadUserData()
-                        } else {
-                            android.widget.Toast.makeText(context, res.message ?: "تعذر إرسال الطلب", android.widget.Toast.LENGTH_LONG).show()
-                        }
-                    } catch (e: Exception) {
-                        android.widget.Toast.makeText(context, "حدث خطأ: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-            .setNegativeButton("إلغاء", null)
-            .show()
     }
 
     private fun updateThemeToggleIcon() {
         context?.let { ctx ->
             val isNight = com.medical.clinic.utils.ThemeManager.isNightActive(ctx)
-            tvHeaderThemeIcon?.text = if (isNight) "☀️" else "🌙"
+            ivHeaderThemeIcon?.setImageResource(
+                if (isNight) R.drawable.ic_theme_sun else R.drawable.ic_theme_moon
+            )
         }
     }
 }

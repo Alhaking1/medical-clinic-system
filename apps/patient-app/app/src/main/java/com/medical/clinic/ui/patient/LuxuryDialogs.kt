@@ -206,7 +206,7 @@ object LuxuryDialogs {
         val surface = ContextCompat.getColor(context, R.color.surface_dark)
         val border = ContextCompat.getColor(context, R.color.border_field)
         val textPrimary = ContextCompat.getColor(context, R.color.on_surface_dark)
-        val brandColor = ContextCompat.getColor(context, R.color.brand_primary)
+        val brandColor = ContextCompat.getColor(context, R.color.brand_primary_light)
         val brandSoft = ContextCompat.getColor(context, R.color.brand_primary_soft)
 
         items.forEach { item ->
@@ -290,5 +290,39 @@ object LuxuryDialogs {
         btnNeg.text = "إغلاق"
         btnNeg.setOnClickListener { dialog.dismiss() }
         dialog.show()
+    }
+
+    /**
+     * ربط شريط التبويبات الموحد بين الشاشات لضمان تناسق الحالة النشطة وعدم تكرار المنطق
+     */
+    fun bindSegmentedTabs(
+        context: Context,
+        tabs: List<Pair<TextView, String>>,
+        selectedKey: String,
+        onSelect: (String) -> Unit
+    ) {
+        val onPrimary = ContextCompat.getColor(context, R.color.on_primary)
+        val onSecondary = ContextCompat.getColor(context, R.color.on_surface_dark_secondary)
+
+        fun render(activeKey: String) {
+            tabs.forEach { (tabView, key) ->
+                val active = key == activeKey
+                if (active) {
+                    tabView.setBackgroundResource(R.drawable.bg_segmented_tab_active)
+                    tabView.setTextColor(onPrimary)
+                } else {
+                    tabView.background = null
+                    tabView.setTextColor(onSecondary)
+                }
+            }
+        }
+
+        render(selectedKey)
+        tabs.forEach { (tabView, key) ->
+            tabView.setOnClickListener {
+                render(key)
+                onSelect(key)
+            }
+        }
     }
 }

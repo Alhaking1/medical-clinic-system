@@ -1,71 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- Brand Colors — الهوية البصرية الليلية الفاخرة (طبيبك OLED Deep Royal Navy) -->
-    <!-- ═══════════════════════════════════════════ -->
-    <color name="brand_primary">#2DD4BF</color>
-    <color name="brand_primary_dark">#14B8A6</color>
-    <color name="brand_primary_light">#5EEAD4</color>
-    <color name="brand_primary_soft">#163345</color>
-    <!-- Text/icon drawn on top of brand_primary (dark ink for contrast on bright teal) -->
-    <color name="on_primary">#0B1120</color>
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- الهوية البصرية الليلية الغامقة الفاخرة (Obsidian Royal Emerald) -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <color name="brand_primary">#0D9488</color>
+    <color name="brand_primary_dark">#0B7A6F</color>
+    <color name="brand_primary_light">#2DD4BF</color>
+    <color name="brand_primary_soft">#0B2F36</color>
+    <color name="nav_indicator_active">#292DD4BF</color>
+    <color name="on_primary">#FFFFFF</color>
 
     <color name="brand_secondary">#10B981</color>
-    <color name="brand_secondary_dark">#059669</color>
-    <color name="brand_secondary_soft">#0F382E</color>
+    <color name="brand_secondary_dark">#047857</color>
+    <color name="brand_secondary_soft">#072D25</color>
 
-    <color name="brand_accent">#38BDF8</color>
-    <color name="brand_danger">#F87171</color>
+    <color name="brand_accent">#0EA5E9</color>
+    <color name="brand_danger">#F43F5E</color>
     <color name="brand_success">#34D399</color>
-    <color name="gold_star">#FBBF24</color>
-    <color name="gold_star_soft">#422006</color>
-    <color name="danger_soft">#3F1316</color>
-    <color name="brand_stroke_alpha">#4D2DD4BF</color>
-    <color name="card_gradient_center">#152035</color>
-    <color name="card_gradient_end">#1B2945</color>
-    <color name="card_gradient_stroke">#3338BDF8</color>
+    <color name="gold_star">#F59E0B</color>
+    <color name="gold_star_soft">#331F05</color>
+    <color name="danger_soft">#380F1D</color>
+    <color name="brand_stroke_alpha">#4D14B8A6</color>
+    <color name="card_gradient_center">#101A2E</color>
+    <color name="card_gradient_end">#15223B</color>
+    <color name="card_gradient_stroke">#332DD4BF</color>
 
-    <!-- Exact Reference Palette (Dark Luminous) -->
-    <color name="teal_deep">#14B8A6</color>
+    <!-- Rich Dark Jewel Palette -->
+    <color name="teal_deep">#0D9488</color>
     <color name="teal_fresh">#2DD4BF</color>
-    <color name="teal_soft">#163345</color>
+    <color name="teal_soft">#0B2F36</color>
     <color name="gold_champagne">#F59E0B</color>
     <color name="amber_warning">#FBBF24</color>
-    <color name="red_error">#F87171</color>
+    <color name="red_error">#F43F5E</color>
     <color name="green_success">#34D399</color>
     <color name="navy_ink">#F8FAFC</color>
-    <color name="navy_active">#1E2C48</color>
+    <color name="navy_active">#1A2742</color>
     <color name="gray_mid">#94A3B8</color>
-    <color name="gray_light">#1E293B</color>
-    <color name="pearl_bg">#0B1120</color>
+    <color name="gray_light">#1F324F</color>
+    <color name="pearl_bg">#070B14</color>
 
-    <!-- Specialty Pastel Circles (Luminous Gemstones) -->
-    <color name="pastel_pink_bg">#3E1222</color>
+    <!-- Specialty Gemstone Tiles (Deep Rich Saturated) -->
+    <color name="pastel_pink_bg">#280B18</color>
     <color name="pastel_pink_icon">#FB7185</color>
-    <color name="pastel_teal_bg">#0F3338</color>
+    <color name="pastel_pink_border">#4DFB7185</color>
+    <color name="pastel_teal_bg">#082328</color>
     <color name="pastel_teal_icon">#2DD4BF</color>
-    <color name="pastel_amber_bg">#3B220B</color>
+    <color name="pastel_teal_border">#4D2DD4BF</color>
+    <color name="pastel_amber_bg">#241506</color>
     <color name="pastel_amber_icon">#FBBF24</color>
-    <color name="pastel_cyan_bg">#0C2D42</color>
+    <color name="pastel_amber_border">#4DFBBF24</color>
+    <color name="pastel_cyan_bg">#081D34</color>
     <color name="pastel_cyan_icon">#38BDF8</color>
-    <color name="pastel_purple_bg">#251545</color>
+    <color name="pastel_cyan_border">#4D38BDF8</color>
+    <color name="pastel_purple_bg">#1B0E35</color>
     <color name="pastel_purple_icon">#C084FC</color>
+    <color name="pastel_purple_border">#4DC084FC</color>
 
     <!-- ═══════════════════════════════════════════ -->
-    <!-- Surfaces — أسطح كحلية ملكية عميقة (Deep Sapphire OLED) -->
+    <!-- Surfaces — أسطح أوبسيديان وكحلي ملكي عميقة -->
     <!-- ═══════════════════════════════════════════ -->
-    <color name="surface_dark">#0B1120</color>
-    <color name="surface_dark_elevated">#131D31</color>
-    <color name="surface_dark_card">#131D31</color>
-    <color name="surface_deep">#192640</color>
-    <color name="surface_gradient_start">#0E3E4B</color>
-    <color name="surface_gradient_end">#0284C7</color>
+    <color name="surface_dark">#070B14</color>
+    <color name="surface_dark_elevated">#0F172A</color>
+    <color name="surface_dark_card">#111C33</color>
+    <color name="surface_deep">#16233B</color>
+    <color name="surface_gradient_start">#042F2E</color>
+    <color name="surface_gradient_end">#0A426E</color>
 
     <!-- ═══════════════════════════════════════════ -->
-    <!-- Text — نصوص ناصعة وجذابة فائقة التباين -->
+    <!-- Text — نصوص ناصعة وعالية التباين -->
     <!-- ═══════════════════════════════════════════ -->
-    <color name="on_surface_dark">#FFFFFF</color>
-    <color name="on_surface_dark_secondary">#E2E8F0</color>
+    <color name="on_surface_dark">#F8FAFC</color>
+    <color name="on_surface_dark_secondary">#CBD5E1</color>
     <color name="on_surface_dark_tertiary">#94A3B8</color>
     <color name="on_surface_dark_disabled">#64748B</color>
 
@@ -75,7 +80,7 @@
     <color name="status_waiting">#FBBF24</color>
     <color name="status_in_progress">#38BDF8</color>
     <color name="status_done">#34D399</color>
-    <color name="status_cancelled">#F87171</color>
+    <color name="status_cancelled">#F43F5E</color>
     <color name="status_no_show">#64748B</color>
 
     <!-- ═══════════════════════════════════════════ -->
@@ -84,17 +89,17 @@
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
-    <color name="scrim">#B3000000</color>
-    <color name="divider">#1E2C48</color>
-    <color name="border_field">#223354</color>
-    <color name="google_btn_bg">#131D31</color>
-    <color name="google_btn_border">#223354</color>
-    <color name="shimmer_element">#1E2C48</color>
+    <color name="scrim">#CC000000</color>
+    <color name="divider">#1A2942</color>
+    <color name="border_field">#1F324F</color>
+    <color name="google_btn_bg">#111C33</color>
+    <color name="google_btn_border">#23395B</color>
+    <color name="shimmer_element">#192842</color>
 
     <!-- ═══════════════════════════════════════════ -->
     <!-- Notification & Warning -->
     <!-- ═══════════════════════════════════════════ -->
-    <color name="banner_warning_bg">#361D07</color>
+    <color name="banner_warning_bg">#2D1B06</color>
     <color name="banner_warning_text">#FDE68A</color>
-    <color name="banner_warning_hint">#FCD34D</color>
+    <color name="banner_warning_hint">#FBBF24</color>
 </resources>

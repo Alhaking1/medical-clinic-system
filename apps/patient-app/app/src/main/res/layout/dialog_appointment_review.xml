@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:cardCornerRadius="24dp"
     app:cardElevation="12dp"
-    app:cardBackgroundColor="@color/white">
+    app:strokeColor="@color/brand_stroke_alpha"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="@color/surface_dark_elevated">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -25,7 +27,8 @@
             <TextView
                 android:layout_width="38dp"
                 android:layout_height="38dp"
-                android:background="#FEF3C7"
+                android:background="@drawable/bg_circle_primary"
+                android:backgroundTint="@color/gold_star_soft"
                 android:gravity="center"
                 android:text="@string/dialog_appointment_review_text_1"
                 android:textSize="20sp"
@@ -40,8 +43,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_appointment_review_text_2"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -50,8 +54,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_appointment_review_text_3"
-                    android:textColor="#64748B"
+                    android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -60,7 +65,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
-                app:tint="#94A3B8"
+                app:tint="@color/on_surface_dark_tertiary"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:padding="6dp" />
         </LinearLayout>
@@ -71,7 +76,8 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:background="#ECFDF5"
+            android:background="@drawable/bg_time_pill_soft"
+            android:backgroundTint="@color/brand_secondary_soft"
             android:paddingHorizontal="12dp"
             android:paddingVertical="8dp"
             android:layout_marginTop="12dp">
@@ -87,8 +93,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:fontFamily="@font/font_cairo"
                 android:text="@string/dialog_appointment_review_text_5"
-                android:textColor="#047857"
+                android:textColor="@color/brand_success"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -98,7 +105,7 @@
             android:layout_height="1dp"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="12dp"
-            android:background="#F1F5F9" />
+            android:background="@color/divider" />
 
         <ScrollView
             android:layout_width="match_parent"
@@ -116,7 +123,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:background="#F8FAFC"
+                    android:background="@drawable/bg_time_pill_soft"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="10dp"
                     android:layout_marginBottom="8dp">
@@ -125,8 +132,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="@font/font_cairo"
                         android:text="@string/dialog_appointment_review_text_6"
-                        android:textColor="#1E293B"
+                        android:textColor="@color/on_surface_dark"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -149,7 +157,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:background="#F8FAFC"
+                    android:background="@drawable/bg_time_pill_soft"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="10dp"
                     android:layout_marginBottom="8dp">
@@ -158,8 +166,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="@font/font_cairo"
                         android:text="@string/dialog_appointment_review_text_7"
-                        android:textColor="#1E293B"
+                        android:textColor="@color/on_surface_dark"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -182,7 +191,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:background="#F8FAFC"
+                    android:background="@drawable/bg_time_pill_soft"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="10dp"
                     android:layout_marginBottom="8dp">
@@ -191,8 +200,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="@font/font_cairo"
                         android:text="@string/dialog_appointment_review_text_8"
-                        android:textColor="#1E293B"
+                        android:textColor="@color/on_surface_dark"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -215,7 +225,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:background="#F8FAFC"
+                    android:background="@drawable/bg_time_pill_soft"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="10dp"
                     android:layout_marginBottom="12dp">
@@ -224,8 +234,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="@font/font_cairo"
                         android:text="@string/dialog_appointment_review_text_9"
-                        android:textColor="#1E293B"
+                        android:textColor="@color/on_surface_dark"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -246,8 +257,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/dialog_appointment_review_text_10"
-                    android:textColor="#475569"
+                    android:textColor="@color/on_surface_dark_secondary"
                     android:textSize="12.5sp"
                     android:textStyle="bold"
                     android:layout_marginBottom="6dp" />
@@ -256,10 +268,11 @@
                     android:id="@+id/etReviewComment"
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
+                    android:fontFamily="@font/font_cairo"
                     android:gravity="top|start"
                     android:hint="اكتب رأيك أو مقترحاتك لتطوير الخدمة..."
-                    android:textColorHint="#94A3B8"
-                    android:textColor="#0F172A"
+                    android:textColorHint="@color/on_surface_dark_tertiary"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="13sp"
                     android:background="@drawable/bg_input_field_luxury"
                     android:padding="12dp" />
@@ -276,25 +289,34 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelReview"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="50dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
+                android:fontFamily="@font/font_cairo"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/dialog_appointment_review_text_11"
-                android:textColor="#64748B"
+                android:textAllCaps="false"
+                android:textColor="@color/on_surface_dark_secondary"
                 android:textSize="13.5sp"
                 app:cornerRadius="14dp"
-                app:strokeColor="#CBD5E1"
+                app:strokeColor="@color/border_field"
                 app:strokeWidth="1dp"
-                app:backgroundTint="#F8FAFC" />
+                app:backgroundTint="@color/surface_deep" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSubmitReview"
                 android:layout_width="0dp"
-                android:layout_height="50dp"
+                android:layout_height="48dp"
                 android:layout_weight="2"
                 android:layout_marginStart="6dp"
+                android:fontFamily="@font/font_cairo"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/dialog_appointment_review_text_12"
+                android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold"
@@ -303,4 +325,4 @@
         </LinearLayout>
 
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

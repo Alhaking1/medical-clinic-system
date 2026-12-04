@@ -61,9 +61,9 @@
             android:layout_marginTop="32dp"
             app:cardCornerRadius="20dp"
             app:cardElevation="3dp"
-            app:strokeWidth="1.5dp"
-            app:strokeColor="#330D9488"
-            app:cardBackgroundColor="@color/white">
+            app:strokeWidth="1.2dp"
+            app:strokeColor="@color/brand_stroke_alpha"
+            app:cardBackgroundColor="@color/surface_dark_elevated">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -75,8 +75,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/activity_otp_text_2"
-                    android:textColor="#64748B"
+                    android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="12sp"
                     android:layout_marginBottom="8dp" />
 
@@ -84,9 +85,10 @@
                     android:id="@+id/otpEdit"
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
+                    android:fontFamily="@font/font_cairo"
                     android:hint="• • • • • •"
-                    android:textColorHint="#94A3B8"
-                    android:textColor="#0F172A"
+                    android:textColorHint="@color/on_surface_dark_disabled"
+                    android:textColor="@color/on_surface_dark"
                     android:inputType="number"
                     android:maxLength="6"
                     android:textSize="28sp"
@@ -119,8 +121,10 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="12dp"
+            android:fontFamily="@font/font_cairo"
             android:text="@string/otp_resend"
-            android:textColor="@color/brand_primary"
+            android:textAllCaps="false"
+            android:textColor="@color/brand_primary_light"
             android:textSize="14sp"
             android:textStyle="bold"
             app:cornerRadius="16dp"
@@ -132,8 +136,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
+            android:fontFamily="@font/font_cairo"
             android:text="@string/activity_otp_text_3"
-            android:textColor="#94A3B8"
+            android:textColor="@color/on_surface_dark_tertiary"
             android:textSize="12sp" />
 
     </LinearLayout>

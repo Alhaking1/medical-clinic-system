@@ -118,7 +118,7 @@
         android:id="@+id/layoutRetentionNotice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#ECFDF5"
+        android:background="@color/brand_secondary_soft"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="5dp"
@@ -138,7 +138,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#047857"
+            android:fontFamily="@font/font_cairo"
+            android:textColor="@color/brand_success"
             android:textSize="12sp"
             android:text="@string/activity_chat_text_5" />
     </LinearLayout>

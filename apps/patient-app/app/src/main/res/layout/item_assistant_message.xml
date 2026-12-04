@@ -4,9 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_marginBottom="12dp">
+    android:layout_marginBottom="12dp"
+    android:layoutDirection="rtl">
 
-    <!-- User Message Container (Aligned Right) -->
+    <!-- User Message Container (Aligned Start/Right in RTL) -->
     <LinearLayout
         android:id="@+id/layoutUserMessage"
         android:layout_width="match_parent"
@@ -21,16 +22,17 @@
             android:maxWidth="280dp"
             android:background="@drawable/bg_chat_bubble_user_luxury"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp"
+            android:paddingVertical="11dp"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvUserMessageText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/font_cairo"
                 android:textColor="#FFFFFF"
-                android:textSize="14.5sp"
-                android:lineSpacingExtra="3.5dp" />
+                android:textSize="13.5sp"
+                android:lineSpacingExtra="3dp" />
 
             <TextView
                 android:id="@+id/tvUserMessageTime"
@@ -38,12 +40,13 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="start"
                 android:layout_marginTop="4dp"
+                android:fontFamily="@font/font_cairo"
                 android:textColor="#CCFBF1"
-                android:textSize="12sp" />
+                android:textSize="10.5sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Assistant Message Container (Aligned Left) -->
+    <!-- Assistant Message Container -->
     <LinearLayout
         android:id="@+id/layoutAssistantMessage"
         android:layout_width="match_parent"
@@ -52,15 +55,20 @@
         android:gravity="start"
         android:visibility="visible">
 
-        <TextView
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:gravity="center"
-            android:background="@drawable/bg_circle_primary"
-            android:backgroundTint="#E0F2F1"
-            android:text="@string/item_assistant_message_text_1"
-            android:textSize="20sp"
-            android:layout_marginEnd="8dp" />
+        <FrameLayout
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_circle_soft_teal"
+            android:padding="7dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/ic_doctor_robot"
+                app:tint="@color/brand_primary"
+                android:contentDescription="المساعد الطبي" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -70,30 +78,29 @@
             android:background="@drawable/bg_chat_bubble_bot_luxury"
             android:padding="14dp">
 
-            <!-- Category / Triage Badge -->
             <TextView
                 android:id="@+id/tvAssistantBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_status_upcoming"
-                android:backgroundTint="#CCFBF1"
-                android:textColor="#00695C"
-                android:textSize="12sp"
+                android:background="@drawable/bg_pill_status_confirmed"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/brand_primary_dark"
+                android:textSize="11.5sp"
                 android:textStyle="bold"
-                android:paddingHorizontal="8dp"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="3dp"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
-            <!-- Assistant Reply Text -->
             <TextView
                 android:id="@+id/tvAssistantMessageText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#1E293B"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark"
                 android:textSize="13.5sp"
                 android:lineSpacingExtra="4dp" />
 
-            <!-- Doctors Container (If Clinical Triage Recommends Doctors) -->
             <LinearLayout
                 android:id="@+id/layoutDoctorsContainer"
                 android:layout_width="match_parent"
@@ -102,7 +109,6 @@
                 android:layout_marginTop="10dp"
                 android:visibility="gone" />
 
-            <!-- Action Buttons Container (Vertical Stack for maximum readability) -->
             <LinearLayout
                 android:id="@+id/layoutActionsContainer"
                 android:layout_width="match_parent"
@@ -117,8 +123,9 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="6dp"
-                android:textColor="#94A3B8"
-                android:textSize="12sp" />
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark_tertiary"
+                android:textSize="10.5sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -18,15 +18,12 @@ import java.util.Calendar
  */
 @Composable
 fun AuraTheme(
-    /** null = automatic hour-based choice via paletteForHour(hour). */
-    darkTheme: Boolean? = null,
+    darkTheme: Boolean? = true,
     content: @Composable () -> Unit
 ) {
-    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val palette = when (darkTheme) {
-        null -> paletteForHour(hour)
-        true -> NightCanvasPalette
         false -> HealingCanvasPalette
+        else -> NightCanvasPalette
     }
 
     val scheme = if (palette.isNight) darkColorScheme(

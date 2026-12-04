@@ -109,8 +109,8 @@ class CompletePatientProfileActivity : AppCompatActivity() {
     }
 
     private fun setupDropdowns() {
-        actvGovernorate.setAdapter(ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, yemeniGovernorates))
-        actvBlood.setAdapter(ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, bloodGroups))
+        actvGovernorate.setAdapter(ArrayAdapter(this, R.layout.item_dropdown_cairo, yemeniGovernorates))
+        actvBlood.setAdapter(ArrayAdapter(this, R.layout.item_dropdown_cairo, bloodGroups))
         actvGovernorate.setOnClickListener { actvGovernorate.showDropDown() }
         actvBlood.setOnClickListener { actvBlood.showDropDown() }
     }
@@ -216,7 +216,7 @@ class CompletePatientProfileActivity : AppCompatActivity() {
         }
 
         if (password.length < 6) {
-            showFieldError(tvErrPassword, "6 خانات على الأقل", etPassword)
+            showFieldError(tvErrPassword, "على الأقل 6 خانات", etPassword)
             return
         }
 

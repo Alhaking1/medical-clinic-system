@@ -182,6 +182,7 @@
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
                 android:text="@string/item_offer_card_text_9"
+                android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold"

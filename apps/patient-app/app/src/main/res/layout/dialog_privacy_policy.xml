@@ -56,8 +56,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/font_cairo"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/on_surface_dark_secondary"
+                android:lineSpacingExtra="5dp"
+                android:textColor="@color/on_surface_dark"
                 android:textSize="13sp" />
         </ScrollView>
 

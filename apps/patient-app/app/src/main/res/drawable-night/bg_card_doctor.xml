@@ -4,10 +4,10 @@
     <gradient
         android:type="linear"
         android:angle="135"
-        android:startColor="#131D31"
-        android:endColor="#192640" />
+        android:startColor="#0F172A"
+        android:endColor="#16233B" />
     <corners android:radius="24dp" />
     <stroke
-        android:width="1.5dp"
-        android:color="#3338BDF8" />
+        android:width="1.2dp"
+        android:color="#332DD4BF" />
 </shape>

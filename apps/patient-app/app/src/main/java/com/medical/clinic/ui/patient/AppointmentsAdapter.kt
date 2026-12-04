@@ -103,19 +103,20 @@ class AppointmentsAdapter(
                 item.clinicName ?: "العيادة الطبية"
             }
 
+            val ctx = itemView.context
             // الحجز الذهبي والمقعد الأولي
             if (item.isGolden == 1) {
                 tvGoldenBadge.visibility = View.VISIBLE
                 val qNum = item.queueNumber ?: 1
                 tvQueue.text = "المقعد الذهبي #$qNum 👑"
-                tvQueue.setTextColor(Color.parseColor("#92400E"))
-                tvQueue.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
+                tvQueue.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.banner_warning_text))
+                tvQueue.backgroundTintList = ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(ctx, R.color.banner_warning_bg))
             } else {
                 tvGoldenBadge.visibility = View.GONE
                 val qNum = item.queueNumber ?: 1
                 tvQueue.text = "الدور #$qNum"
-                tvQueue.setTextColor(Color.parseColor("#0A5C5F"))
-                tvQueue.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E6F4F1"))
+                tvQueue.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_primary_light))
+                tvQueue.backgroundTintList = ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_primary_soft))
             }
 
             val formattedDate = com.medical.clinic.utils.DateTimeUtils.formatArabicDate(item.periodDate)
@@ -126,22 +127,22 @@ class AppointmentsAdapter(
             when (item.status) {
                 "confirmed" -> {
                     tvStatus.text = "مؤكدة"
-                    tvStatus.setTextColor(Color.parseColor("#0D9488"))
+                    tvStatus.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_primary_light))
                     tvStatus.setBackgroundResource(R.drawable.bg_pill_status_confirmed)
                 }
                 "completed" -> {
                     tvStatus.text = "مكتملة"
-                    tvStatus.setTextColor(Color.parseColor("#6B7280"))
+                    tvStatus.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.on_surface_dark_secondary))
                     tvStatus.setBackgroundResource(R.drawable.bg_pill_status_completed)
                 }
                 "cancelled" -> {
                     tvStatus.text = "ملغاة"
-                    tvStatus.setTextColor(Color.parseColor("#EF4444")) // matches @color/brand_danger
+                    tvStatus.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.brand_danger))
                     tvStatus.setBackgroundResource(R.drawable.bg_pill_status_cancelled)
                 }
                 else -> {
                     tvStatus.text = "قادمة"
-                    tvStatus.setTextColor(Color.parseColor("#B45309"))
+                    tvStatus.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.banner_warning_hint))
                     tvStatus.setBackgroundResource(R.drawable.bg_pill_status_upcoming)
                 }
             }

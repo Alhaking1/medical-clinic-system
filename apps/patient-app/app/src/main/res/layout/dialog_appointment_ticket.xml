@@ -222,8 +222,8 @@
         app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="#CBD5E1"
-        app:cardBackgroundColor="#F8FAFC"
+        app:strokeColor="@color/border_field"
+        app:cardBackgroundColor="@color/surface_deep"
         android:visibility="gone">
 
         <LinearLayout
@@ -245,9 +245,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:fontFamily="@font/font_cairo"
                 android:text="@string/dialog_appointment_ticket_text_15"
                 android:textSize="13sp"
-                android:textColor="#334155"
+                android:textColor="@color/on_surface_dark"
                 android:textStyle="bold" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

@@ -18,20 +18,20 @@
             android:orientation="vertical"
             android:paddingBottom="32dp">
 
-            <!-- 1. الترويسة العلوية المتدرجة (Gradient Teal Header) -->
+            <!-- 1. الترويسة العلوية الغامقة المتدرجة (Obsidian Emerald Hero Header) -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="210dp"
+                    android:layout_height="200dp"
                     android:orientation="vertical"
                     android:background="@drawable/bg_header_gradient_teal"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
-                    android:paddingTop="24dp"
-                    android:paddingBottom="36dp">
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:paddingTop="20dp"
+                    android:paddingBottom="34dp">
 
                     <!-- الصف العلوي: بيانات المستخدم والأزرار التفاعلية -->
                     <LinearLayout
@@ -40,11 +40,12 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
 
-                        <!-- أفاتار المستخدم بحلقة بيضاء أنيقة -->
+                        <!-- شعار/أفاتار المستخدم بحلقة زجاجية أنيقة -->
                         <FrameLayout
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/bg_avatar_doctor_ring">
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:padding="2dp"
+                            android:background="@drawable/bg_avatar_patient_ring">
 
                             <ImageView
                                 android:id="@+id/ivPatientAvatar"
@@ -62,15 +63,16 @@
                             android:layout_weight="1"
                             android:orientation="vertical"
                             android:paddingStart="10dp"
-                            android:paddingEnd="10dp">
+                            android:paddingEnd="8dp">
 
                             <TextView
                                 android:id="@+id/tvWelcomeGreeting"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/home_greeting_fallback"
-                                android:textColor="#FFFFFF"
-                                android:textSize="13.5sp"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="#F8FAFC"
+                                android:textSize="13sp"
                                 android:textStyle="bold"
                                 android:singleLine="true"
                                 android:ellipsize="marquee"
@@ -86,52 +88,52 @@
                         <!-- زر تبديل الوضع الليلي والنهاري الفوري -->
                         <FrameLayout
                             android:id="@+id/btnHeaderThemeToggle"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
                             android:layout_marginEnd="6dp"
-                            android:background="@drawable/bg_circle_primary"
-                            android:backgroundTint="#33FFFFFF"
+                            android:background="@drawable/bg_top_action_glass"
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
                             android:clickable="true"
                             android:focusable="true">
 
-                            <TextView
-                                android:id="@+id/tvHeaderThemeIcon"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
+                            <ImageView
+                                android:id="@+id/ivHeaderThemeIcon"
+                                android:layout_width="19dp"
+                                android:layout_height="19dp"
                                 android:layout_gravity="center"
-                                android:text="@string/fragment_patient_home_text_1"
-                                android:textSize="16sp" />
+                                android:src="@drawable/ic_theme_sun"
+                                android:contentDescription="تبديل المظهر" />
                         </FrameLayout>
 
                         <!-- زر المحادثات المباشرة -->
                         <FrameLayout
                             android:id="@+id/btnHeaderChat"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
                             android:layout_marginEnd="6dp"
-                            android:background="@drawable/bg_circle_primary"
-                            android:backgroundTint="#33FFFFFF"
+                            android:background="@drawable/bg_top_action_glass"
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
                             android:clickable="true"
                             android:focusable="true">
 
                             <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_chat"
-                                app:tint="#FFFFFF"
+                                app:tint="#F8FAFC"
                                 android:contentDescription="المحادثات" />
 
                             <TextView
                                 android:id="@+id/tvHeaderChatBadge"
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
                                 android:layout_gravity="top|end"
                                 android:layout_marginTop="2dp"
                                 android:layout_marginEnd="2dp"
                                 android:background="@drawable/bg_badge_red_circle"
                                 android:textColor="#FFFFFF"
-                                android:textSize="12sp"
+                                android:textSize="10sp"
                                 android:textStyle="bold"
                                 android:gravity="center"
                                 android:visibility="gone" />
@@ -140,10 +142,10 @@
                         <!-- زر التنبيهات والإشعارات -->
                         <FrameLayout
                             android:id="@+id/btnNotifications"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/bg_circle_primary"
-                            android:backgroundTint="#33FFFFFF"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_top_action_glass"
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
                             android:clickable="true"
                             android:focusable="true">
 
@@ -168,16 +170,17 @@
                         android:elevation="4dp"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
-                        android:paddingHorizontal="18dp"
-                        android:paddingVertical="12dp"
-                        android:layout_marginTop="14dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="10dp"
+                        android:layout_marginTop="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/fragment_patient_home_text_2"
-                            android:textColor="#CCFBF1"
-                            android:textSize="14sp"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="#99F6E4"
+                            android:textSize="12.5sp"
                             android:textStyle="bold"
                             android:singleLine="true" />
 
@@ -187,26 +190,27 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/fragment_patient_home_text_3"
+                            android:fontFamily="@font/font_cairo"
                             android:textColor="#FFFFFF"
-                            android:textSize="15sp"
+                            android:textSize="14sp"
                             android:textStyle="bold"
                             android:singleLine="true"
                             android:maxLines="1"
                             android:ellipsize="end"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginEnd="8dp" />
+                            android:layout_marginStart="6dp"
+                            android:layout_marginEnd="6dp" />
 
                         <TextView
                             android:id="@+id/btnHomeRechargeWallet"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_badge_green_soft"
-                            android:backgroundTint="#33FFFFFF"
-                            android:paddingHorizontal="10dp"
+                            android:background="@drawable/bg_wallet_action_pill"
+                            android:paddingHorizontal="12dp"
                             android:paddingVertical="4dp"
                             android:text="@string/fragment_patient_home_text_4"
-                            android:textColor="#FFFFFF"
-                            android:textSize="12sp"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="#5EEAD4"
+                            android:textSize="11sp"
                             android:textStyle="bold"
                             android:singleLine="true" />
                     </LinearLayout>
@@ -245,6 +249,7 @@
                         android:layout_weight="1"
                         android:background="@null"
                         android:hint="ابحث عن طبيب، مستشفى، أو تخصص..."
+                        android:fontFamily="@font/font_cairo"
                         android:textColorHint="@color/on_surface_dark_disabled"
                         android:textColor="@color/on_surface_dark"
                         android:textSize="13sp"
@@ -262,7 +267,7 @@
                 android:layout_marginStart="20dp"
                 android:layout_marginEnd="20dp"
                 android:layout_marginTop="12dp"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="18dp"
                 app:cardElevation="3dp"
                 app:cardBackgroundColor="@color/transparent">
 
@@ -273,67 +278,67 @@
                     android:gravity="center_vertical"
                     android:background="@drawable/bg_card_offers_teal"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="11dp">
+                    android:paddingVertical="12dp"
+                    android:layoutDirection="rtl">
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
-                        android:paddingEnd="8dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="@string/fragment_patient_home_text_5"
-                                android:fontFamily="@font/font_cairo"
-                                android:textColor="#FFFFFF"
-                                android:textSize="13.5sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:background="@drawable/bg_badge_offer"
-                                android:paddingHorizontal="12dp"
-                                android:paddingVertical="4dp"
-                                android:text="@string/fragment_patient_home_text_6"
-                                android:fontFamily="@font/font_cairo"
-                                android:textColor="#FFFFFF"
-                                android:textSize="12.5sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
+                        android:paddingEnd="10dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:background="@drawable/bg_badge_offer"
+                            android:paddingHorizontal="9dp"
+                            android:paddingVertical="2dp"
+                            android:text="@string/fragment_patient_home_text_6"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:singleLine="true"
+                            android:maxLines="1" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/fragment_patient_home_text_5"
+                            android:fontFamily="@font/font_cairo"
+                            android:textColor="#F8FAFC"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold"
+                            android:maxLines="1"
+                            android:ellipsize="end" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
                             android:text="@string/fragment_patient_home_text_7"
                             android:fontFamily="@font/font_cairo"
-                            android:textColor="#CCFBF1"
-                            android:textSize="12sp"
+                            android:textColor="#CBD5E1"
+                            android:textSize="11sp"
+                            android:maxLines="2"
+                            android:lineSpacingExtra="2dp"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:background="@drawable/bg_circle_primary"
-                        android:backgroundTint="#FFFFFF"
+                        android:layout_height="32dp"
+                        android:background="@drawable/bg_offers_cta_pill"
                         android:gravity="center"
                         android:paddingHorizontal="12dp"
                         android:text="@string/fragment_patient_home_text_8"
                         android:fontFamily="@font/font_cairo"
-                        android:textColor="#0F766E"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:singleLine="true"
+                        android:maxLines="1" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -352,8 +357,9 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/fragment_patient_home_text_9"
+                    android:fontFamily="@font/font_cairo"
                     android:textColor="@color/on_surface_dark"
-                    android:textSize="16sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -361,8 +367,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/fragment_patient_home_text_10"
-                    android:textColor="@color/brand_primary"
-                    android:textSize="12sp"
+                    android:fontFamily="@font/font_cairo"
+                    android:textColor="@color/brand_primary_light"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
                     android:padding="6dp" />
             </LinearLayout>
@@ -383,60 +390,53 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipAll"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.MedicalClinic.CityChip"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
+                        android:layout_height="wrap_content"
                         android:checked="true"
-                        android:text="@string/fragment_patient_home_text_11"
-                        android:textColor="@color/on_surface_dark" />
+                        android:text="@string/fragment_patient_home_text_11" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipSanaa"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.MedicalClinic.CityChip"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/fragment_patient_home_text_12"
-                        android:textColor="@color/on_surface_dark" />
+                        android:layout_height="wrap_content"
+                        android:text="@string/fragment_patient_home_text_12" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipAden"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.MedicalClinic.CityChip"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/fragment_patient_home_text_13"
-                        android:textColor="@color/on_surface_dark" />
+                        android:layout_height="wrap_content"
+                        android:text="@string/fragment_patient_home_text_13" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipTaiz"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.MedicalClinic.CityChip"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/fragment_patient_home_text_14"
-                        android:textColor="@color/on_surface_dark" />
+                        android:layout_height="wrap_content"
+                        android:text="@string/fragment_patient_home_text_14" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipHadramout"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.MedicalClinic.CityChip"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/fragment_patient_home_text_15"
-                        android:textColor="@color/on_surface_dark" />
+                        android:layout_height="wrap_content"
+                        android:text="@string/fragment_patient_home_text_15" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipIbb"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.MedicalClinic.CityChip"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/fragment_patient_home_text_16"
-                        android:textColor="@color/on_surface_dark" />
+                        android:layout_height="wrap_content"
+                        android:text="@string/fragment_patient_home_text_16" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipHodeidah"
-                        style="@style/Widget.Material3.Chip.Filter"
+                        style="@style/Widget.MedicalClinic.CityChip"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/fragment_patient_home_text_17"
-                        android:textColor="@color/on_surface_dark" />
+                        android:layout_height="wrap_content"
+                        android:text="@string/fragment_patient_home_text_17" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
 
@@ -455,8 +455,9 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/fragment_patient_home_text_18"
+                    android:fontFamily="@font/font_cairo"
                     android:textColor="@color/on_surface_dark"
-                    android:textSize="14.5sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -464,8 +465,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/fragment_patient_home_text_10"
-                    android:textColor="@color/brand_primary"
-                    android:textSize="12sp"
+                    android:fontFamily="@font/font_cairo"
+                    android:textColor="@color/brand_primary_light"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
                     android:padding="4dp" />
             </LinearLayout>
@@ -480,12 +482,12 @@
                 android:paddingEnd="12dp"
                 android:clipToPadding="false" />
 
-            <!-- 7. قسم التخصص الطبي بأيقونات الباستيل الناعمة (Specialties Section) -->
+            <!-- 7. قسم التخصص بأيقونات مصقولة مدمجة (Specialties Section) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="20dp">
+                android:layout_marginTop="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -500,30 +502,31 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/fragment_patient_home_text_19"
+                        android:fontFamily="@font/font_cairo"
                         android:textColor="@color/on_surface_dark"
-                        android:textSize="17sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/fragment_patient_home_text_10"
-                        android:textColor="@color/brand_primary"
-                        android:textSize="12sp"
+                        android:fontFamily="@font/font_cairo"
+                        android:textColor="@color/brand_primary_light"
+                        android:textSize="11.5sp"
                         android:textStyle="bold"
                         android:padding="4dp" />
                 </LinearLayout>
 
-                
-                <!-- شريط التخصصات البصرية الكبيرة السريعة والقابلة للنقر المباشر -->
+                <!-- شريط التخصصات السريعة المصغّر والأنيق -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:scrollbars="none"
                     android:clipToPadding="false"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp">
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -533,494 +536,559 @@
                         <!-- الكل -->
                         <LinearLayout
                             android:id="@+id/specCategoryAll"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecAll"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_specialty_active">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecAll"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_20"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_all"
+                                    app:tint="#FFFFFF"
+                                    android:contentDescription="الكل" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecAll"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_21"
-                                android:textColor="@color/brand_primary"
-                                android:textSize="12sp"
+                                android:fontFamily="@font/font_cairo"
+                                android:textColor="@color/brand_primary_light"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- باطنية -->
                         <LinearLayout
                             android:id="@+id/specCategoryInternal"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecInternal"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_teal">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecInternal"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_22"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_internal"
+                                    app:tint="@color/pastel_teal_icon"
+                                    android:contentDescription="باطنية" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecInternal"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_23"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- أطفال -->
                         <LinearLayout
                             android:id="@+id/specCategoryPediatric"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecPediatric"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_amber">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecPediatric"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_24"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_pediatric"
+                                    app:tint="@color/pastel_amber_icon"
+                                    android:contentDescription="أطفال" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecPediatric"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_25"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- قلب -->
                         <LinearLayout
                             android:id="@+id/specCategoryCardio"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecCardio"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_pink">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecCardio"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_26"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_cardio"
+                                    app:tint="@color/pastel_pink_icon"
+                                    android:contentDescription="قلب" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecCardio"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_27"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- عظام -->
                         <LinearLayout
                             android:id="@+id/specCategoryOrtho"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecOrtho"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_cyan">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecOrtho"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_28"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_ortho"
+                                    app:tint="@color/pastel_cyan_icon"
+                                    android:contentDescription="عظام" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecOrtho"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_29"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- عيون -->
                         <LinearLayout
                             android:id="@+id/specCategoryOphthal"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecOphthal"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_teal">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecOphthal"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_30"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_ophthal"
+                                    app:tint="@color/pastel_teal_icon"
+                                    android:contentDescription="عيون" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecOphthal"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_31"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- جلدية -->
                         <LinearLayout
                             android:id="@+id/specCategoryDerma"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecDerma"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_purple">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecDerma"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_32"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_derma"
+                                    app:tint="@color/pastel_purple_icon"
+                                    android:contentDescription="جلدية" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecDerma"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_33"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
-                        <!-- نساء وتوليد -->
+                        <!-- نساء وولادة -->
                         <LinearLayout
                             android:id="@+id/specCategoryGyne"
-                            android:layout_width="66dp"
+                            android:layout_width="58dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecGyne"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_pink">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecGyne"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_34"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_gyne"
+                                    app:tint="@color/pastel_pink_icon"
+                                    android:contentDescription="نساء وولادة" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecGyne"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_35"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- أسنان -->
                         <LinearLayout
                             android:id="@+id/specCategoryDental"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecDental"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_cyan">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecDental"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_36"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_dental"
+                                    app:tint="@color/pastel_cyan_icon"
+                                    android:contentDescription="أسنان" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecDental"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_37"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- مخ وأعصاب -->
                         <LinearLayout
                             android:id="@+id/specCategoryNeuro"
-                            android:layout_width="66dp"
+                            android:layout_width="58dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecNeuro"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_purple">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecNeuro"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_38"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_neuro"
+                                    app:tint="@color/pastel_purple_icon"
+                                    android:contentDescription="مخ وأعصاب" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecNeuro"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_39"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- أنف وأذن وحنجرة -->
                         <LinearLayout
                             android:id="@+id/specCategoryENT"
-                            android:layout_width="66dp"
+                            android:layout_width="58dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecENT"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_amber">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecENT"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_40"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_ent"
+                                    app:tint="@color/pastel_amber_icon"
+                                    android:contentDescription="أنف وأذن" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecENT"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_41"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- مسالك بولية -->
                         <LinearLayout
                             android:id="@+id/specCategoryUrology"
-                            android:layout_width="66dp"
+                            android:layout_width="58dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecUrology"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_teal">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecUrology"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_42"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_urology"
+                                    app:tint="@color/pastel_teal_icon"
+                                    android:contentDescription="مسالك بولية" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecUrology"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_43"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
                         <!-- نفسية -->
                         <LinearLayout
                             android:id="@+id/specCategoryPsych"
-                            android:layout_width="66dp"
+                            android:layout_width="56dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:gravity="center"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground"
-                            android:layout_marginEnd="12dp">
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:layout_marginEnd="8dp">
 
                             <FrameLayout
                                 android:id="@+id/frameSpecPsych"
-                                android:layout_width="54dp"
-                                android:layout_height="54dp"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
                                 android:background="@drawable/bg_circle_pastel_amber">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
+                                <ImageView
+                                    android:id="@+id/ivSpecPsych"
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
                                     android:layout_gravity="center"
-                                    android:text="@string/fragment_patient_home_text_44"
-                                    android:textSize="22sp" />
+                                    android:src="@drawable/ic_spec_psych"
+                                    app:tint="@color/pastel_amber_icon"
+                                    android:contentDescription="نفسية" />
                             </FrameLayout>
 
                             <TextView
                                 android:id="@+id/tvSpecPsych"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/fragment_patient_home_text_45"
+                                android:fontFamily="@font/font_cairo"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
+                                android:maxLines="1"
+                                android:ellipsize="end"
                                 android:gravity="center" />
                         </LinearLayout>
 
@@ -1043,8 +1111,9 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/fragment_patient_home_text_46"
+                    android:fontFamily="@font/font_cairo"
                     android:textColor="@color/on_surface_dark"
-                    android:textSize="17sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -1052,8 +1121,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/fragment_patient_home_text_10"
-                    android:textColor="@color/brand_primary"
-                    android:textSize="12sp"
+                    android:fontFamily="@font/font_cairo"
+                    android:textColor="@color/brand_primary_light"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
                     android:padding="4dp" />
             </LinearLayout>

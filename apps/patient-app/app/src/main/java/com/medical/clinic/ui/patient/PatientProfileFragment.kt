@@ -27,7 +27,6 @@ import com.medical.clinic.data.api.ApiClient
 import com.medical.clinic.data.local.SessionManager
 import com.medical.clinic.ui.auth.LoginActivity
 import com.medical.clinic.ui.auth.RegisterPatientActivity
-import com.medical.clinic.ui.license.UpgradeLicenseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -71,9 +70,9 @@ class PatientProfileFragment : Fragment() {
     private lateinit var tvAge: TextView
     private lateinit var btnLogout: MaterialButton
     private lateinit var rowEditProfile: View
+    private var cardEditProfile: View? = null
     private lateinit var rowSupport: View
     private lateinit var rowPrivacyPolicy: View
-    private lateinit var rowUpgradeLicense: View
     private lateinit var rowAbout: View
     private lateinit var rowDeleteAccount: View
     private lateinit var layoutAdvancedOptionsHeader: View
@@ -101,9 +100,9 @@ class PatientProfileFragment : Fragment() {
         tvAge = view.findViewById(R.id.tvProfileAge)
         btnLogout = view.findViewById(R.id.btnLogout)
         rowEditProfile = view.findViewById(R.id.rowEditProfile)
+        cardEditProfile = view.findViewById(R.id.cardEditProfile)
         rowSupport = view.findViewById(R.id.rowSupport)
         rowPrivacyPolicy = view.findViewById(R.id.rowPrivacyPolicy)
-        rowUpgradeLicense = view.findViewById(R.id.rowUpgradeLicense)
         rowAbout = view.findViewById(R.id.rowAbout)
         rowDeleteAccount = view.findViewById(R.id.rowDeleteAccount)
         layoutAdvancedOptionsHeader = view.findViewById(R.id.layoutAdvancedOptionsHeader)
@@ -140,15 +139,15 @@ class PatientProfileFragment : Fragment() {
                 when {
                     user.status == "pending" -> {
                         tvBadge.text = "قيد المراجعة ⏳"
-                        tvBadge.setTextColor(Color.parseColor("#F59E0B")) // matches @color/gold_star
+                        tvBadge.setTextColor(Color.parseColor("#FBBF24"))
                     }
                     user.isProfileComplete -> {
                         tvBadge.text = "حساب موثق"
-                        tvBadge.setTextColor(Color.parseColor("#0D9488"))
+                        tvBadge.setTextColor(Color.parseColor("#5EEAD4"))
                     }
                     else -> {
                         tvBadge.text = "أكمل ملفك الطبي ←"
-                        tvBadge.setTextColor(Color.parseColor("#EF4444")) // matches @color/brand_danger
+                        tvBadge.setTextColor(Color.parseColor("#FDA4AF"))
                     }
                 }
 
@@ -157,6 +156,15 @@ class PatientProfileFragment : Fragment() {
                 cardPatientProfileWallet?.visibility = View.VISIBLE
 
                 btnLogout.text = "تسجيل الخروج"
+                androidx.core.content.ContextCompat.getColor(requireContext(), R.color.brand_danger).let { dangerColor ->
+                    btnLogout.setTextColor(dangerColor)
+                    btnLogout.strokeColor = android.content.res.ColorStateList.valueOf(dangerColor)
+                    btnLogout.strokeWidth = (1f * resources.displayMetrics.density).toInt()
+                }
+                btnLogout.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.danger_soft)
+                )
+                cardEditProfile?.visibility = View.VISIBLE
                 rowEditProfile.visibility = View.VISIBLE
                 layoutAdvancedOptionsHeader.visibility = View.VISIBLE
 
@@ -181,7 +189,14 @@ class PatientProfileFragment : Fragment() {
                 tvAge.text = "--"
                 tvBlood.text = "--"
                 tvBadge.text = "تصفح كزائر"
+                tvBadge.setTextColor(Color.parseColor("#5EEAD4"))
                 btnLogout.text = "تسجيل الدخول / إنشاء حساب"
+                btnLogout.setTextColor(Color.WHITE)
+                btnLogout.strokeWidth = 0
+                btnLogout.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.brand_primary)
+                )
+                cardEditProfile?.visibility = View.GONE
                 rowEditProfile.visibility = View.GONE
                 cardPatientProfileWallet?.visibility = View.GONE
                 layoutAdvancedOptionsHeader.visibility = View.GONE
@@ -246,10 +261,6 @@ class PatientProfileFragment : Fragment() {
             showPrivacyPolicyDialog()
         }
 
-        rowUpgradeLicense.setOnClickListener {
-            startActivity(Intent(requireContext(), UpgradeLicenseActivity::class.java))
-        }
-
         rowAbout.setOnClickListener {
             Toast.makeText(requireContext(), "طبيبك v2.0 — المنظومة الطبية الأولى لحجز مواعيد الأطباء في اليمن", Toast.LENGTH_LONG).show()
         }
@@ -280,11 +291,12 @@ class PatientProfileFragment : Fragment() {
     private fun showPrivacyPolicyDialog() {
         val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_privacy_policy, null)
         val tvMessage = dialogView.findViewById<TextView>(R.id.tvPrivacyMessage)
-        tvMessage.text = """""".trimIndent()
+        tvMessage.text = getString(R.string.privacy_policy_content)
 
         val dialog = AlertDialog.Builder(requireContext())
             .setView(dialogView)
             .create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
         dialogView.findViewById<ImageButton>(R.id.btnClosePrivacy).setOnClickListener { dialog.dismiss() }
         dialogView.findViewById<MaterialButton>(R.id.btnPrivacyOk).setOnClickListener { dialog.dismiss() }
@@ -296,7 +308,7 @@ class PatientProfileFragment : Fragment() {
         LuxuryDialogs.showLuxuryAlert(
             context = requireContext(),
             icon = "!",
-            iconBgColor = Color.parseColor("#FEE2E2"),
+            iconBgColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.danger_soft),
             title = "تأكيد حذف الحساب نهائياً",
             message = "هل أنت متأكد من رغبتك في حذف حسابك من تطبيق طبيبك نهائياً؟\n\nسيتم مسح كافة بياناتك الشخصية، وسجلاتك الطبية، وتاريخ مواعيدك بالكامل من خوادمنا ولن تتمكن من استعادتها.",
             positiveText = "نعم، احذف حسابي",
@@ -328,340 +340,16 @@ class PatientProfileFragment : Fragment() {
     }
 
     private fun showWalletTransactionsDialog() {
-        val user = sessionManager.getUser()
-        val currentBalance = user?.balance ?: 0.0
-
-        val context = requireContext()
-        val container = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(40, 24, 40, 24)
-        }
-
-        val tvBalance = TextView(context).apply {
-            text = "الرصيد المتاح: ${String.format(java.util.Locale.US, "%,.2f", currentBalance)} ر.ي"
-            textSize = 18f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(Color.parseColor("#0D9488"))
-            gravity = android.view.Gravity.CENTER
-            setPadding(0, 0, 0, 20)
-        }
-        container.addView(tvBalance)
-
-        val btnDeposit = MaterialButton(context).apply {
-            text = "شحن رصيد المحفظة الآن"
-            setBackgroundColor(Color.parseColor("#0D9488"))
-            setTextColor(Color.WHITE)
-            cornerRadius = 20
-        }
-        container.addView(btnDeposit)
-
-        val tvHistoryTitle = TextView(context).apply {
-            text = "سجل العمليات الأخيرة:"
-            textSize = 14f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(Color.parseColor("#374151"))
-            setPadding(0, 24, 0, 10)
-        }
-        container.addView(tvHistoryTitle)
-
-        val tvHistoryContent = TextView(context).apply {
-            text = "جاري تحميل سجل العمليات..."
-            textSize = 13f
-            setTextColor(Color.parseColor("#6B7280"))
-            setLineSpacing(1.2f, 1.2f)
-        }
-        container.addView(tvHistoryContent)
-
-        val dialog = LuxuryDialogs.showStyledFormDialog(
-            context = context,
-            icon = "◆",
-            title = "محفظة طبيبك الطبية",
-            contentView = container,
-            positiveText = "إغلاق",
-            negativeText = "",
-            onPositive = { d -> d.dismiss() }
-        )
-
-        btnDeposit.setOnClickListener {
-            dialog.dismiss()
-            showWalletDepositChoiceDialog()
-        }
-
-        // جلب سجل المعاملات من الخادم
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val res = apiClient.apiService.getPatientWallet()
-                if (res.success && res.data != null) {
-                    val bal = (res.data["balance"] as? Number)?.toDouble() ?: currentBalance
-                    tvBalance.text = "الرصيد المتاح: ${String.format(java.util.Locale.US, "%,.2f", bal)} ر.ي"
-                    tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", bal)} ر.ي"
-
-                    val txList = res.data["transactions"] as? List<Map<String, Any>>
-                    if (txList.isNullOrEmpty()) {
-                        tvHistoryContent.text = "لا توجد حركات سابقة حتى الآن.\nيمكنك شحن رصيدك بالضغط على الزر أعلاه."
-                    } else {
-                        val sb = StringBuilder()
-                        txList.take(5).forEach { tx ->
-                            val amt = (tx["amount"] as? Number)?.toDouble() ?: 0.0
-                            val desc = tx["description"] as? String ?: "عملية محفظة"
-                            val type = tx["type"] as? String ?: ""
-                            val sign = if (type == "deposit" || amt > 0) "+" else "-"
-                            sb.append("• $sign${String.format(java.util.Locale.US, "%,.2f", kotlin.math.abs(amt))} ر.ي : $desc\n\n")
-                        }
-                        tvHistoryContent.text = sb.toString().trimEnd()
-                    }
-                }
-            } catch (e: Exception) {
-                tvHistoryContent.text = "يمكنك شحن رصيدك عبر زر شحن الرصيد أعلاه وسيقوم الأدمن باعتماده فوراً."
-            }
-        }
-
-    }
-
-    private fun showWalletDepositChoiceDialog() {
-        LuxuryDialogs.showSelectionDialog(
+        WalletDialogs.showWalletOverview(
             context = requireContext(),
-            icon = "◆",
-            title = "اختر طريقة شحن المحفظة",
-            items = listOf(
-                LuxuryDialogs.SelectionItem(
-                    icon = "+",
-                    title = "شحن فوري عبر المحفظة (OTP)",
-                    badge = "الأسرع",
-                    onClick = { showOtpWalletDepositDialog() }
-                ),
-                LuxuryDialogs.SelectionItem(
-                    icon = "▤",
-                    title = "شحن عبر بنك الكريمي أو حوالة صرافة",
-                    onClick = { showDepositRequestDialog() }
-                )
-            )
-        )
-    }
-
-    private fun showOtpWalletDepositDialog() {
-        val context = requireContext()
-        val layout = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(40, 20, 40, 20)
-        }
-
-        val tvInfo = TextView(context).apply {
-            text = "شحن فوري وآمن بخصم 5% عبر تقنية رمز التحقق المباشر (OTP):"
-            textSize = 13f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(Color.parseColor("#0F766E"))
-            setPadding(0, 0, 0, 16)
-        }
-        layout.addView(tvInfo)
-
-        val spWallets = android.widget.Spinner(context)
-        val walletList = arrayOf("محفظة جوالي", "محفظة ون كاش", "محفظة كاش (سبأفون)", "محفظة فلوسك (الكريمي)", "محفظة بي كاش")
-        spWallets.adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, walletList)
-        layout.addView(spWallets)
-
-        val etWalletPhone = android.widget.EditText(context).apply {
-            hint = "رقم هاتف المحفظة (9 أرقام) *"
-            inputType = android.text.InputType.TYPE_CLASS_PHONE
-            setPadding(20, 24, 20, 24)
-            val currentPhone = sessionManager.getUser()?.phone
-            if (!currentPhone.isNullOrBlank()) setText(currentPhone)
-        }
-        layout.addView(etWalletPhone)
-
-        val etAmount = android.widget.EditText(context).apply {
-            hint = "المبلغ المراد شحنه (ر.ي) *"
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            setPadding(20, 24, 20, 24)
-        }
-        layout.addView(etAmount)
-
-        LuxuryDialogs.showStyledFormDialog(
-            context = context,
-            icon = "+",
-            title = "شحن فوري بالمحفظة (OTP)",
-            contentView = layout,
-            positiveText = "إرسال رمز OTP",
-            negativeText = "إلغاء",
-            onPositive = { dialog ->
-                val phone = etWalletPhone.text.toString().trim()
-                val amountStr = etAmount.text.toString().trim()
-                val amount = amountStr.toDoubleOrNull()
-                val walletName = spWallets.selectedItem?.toString() ?: "محفظة إلكترونية"
-
-                when {
-                    phone.length < 9 -> Toast.makeText(context, "يرجى إدخال رقم محفظة صحيح (9 أرقام)", Toast.LENGTH_SHORT).show()
-                    amount == null || amount <= 0 -> Toast.makeText(context, "يرجى إدخال مبلغ شحن صحيح", Toast.LENGTH_SHORT).show()
-                    else -> {
-                        dialog.dismiss()
-                        showOtpConfirmationDialog(walletName, phone, amount)
-                    }
-                }
+            scope = viewLifecycleOwner.lifecycleScope,
+            apiClient = apiClient,
+            sessionManager = sessionManager
+        ) { bal ->
+            if (bal > 0) {
+                tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", bal)} ر.ي"
             }
-        )
-    }
-
-    private fun showOtpConfirmationDialog(walletName: String, phone: String, amount: Double) {
-        val context = requireContext()
-        val layout = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(40, 20, 40, 20)
         }
-
-        val tvOtpNotice = TextView(context).apply {
-            text = "تم إرسال رمز التحقق OTP إلى $phone عبر $walletName.\nيرجى إدخال الرمز لتأكيد خصم ${String.format(java.util.Locale.US, "%,.2f", amount)} ر.ي وشحن محفظتك فوراً:"
-            textSize = 13f
-            setTextColor(Color.parseColor("#374151"))
-            setLineSpacing(1.2f, 1.2f)
-            setPadding(0, 0, 0, 16)
-        }
-        layout.addView(tvOtpNotice)
-
-        val etOtp = android.widget.EditText(context).apply {
-            hint = "رمز التحقق OTP (مثال: 123456)"
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            gravity = android.view.Gravity.CENTER
-            textSize = 18f
-            letterSpacing = 0.2f
-            setPadding(20, 24, 20, 24)
-        }
-        layout.addView(etOtp)
-
-        LuxuryDialogs.showStyledFormDialog(
-            context = context,
-            icon = "✓",
-            title = "تأكيد الشحن الفوري (OTP)",
-            contentView = layout,
-            positiveText = "تأكيد وشحن الآن",
-            negativeText = "إلغاء",
-            onPositive = { dialog ->
-                val otpCode = etOtp.text.toString().trim()
-                if (otpCode.length < 4) {
-                    Toast.makeText(context, "يرجى إدخال رمز التحقق OTP المكون من 4 إلى 6 أرقام", Toast.LENGTH_SHORT).show()
-                } else {
-                    dialog.dismiss()
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        try {
-                            val body = mapOf(
-                                "amount" to amount,
-                                "method" to "otp_$walletName",
-                                "reference_number" to "OTP-$otpCode",
-                                "notes" to "شحن فوري بالـ OTP عبر $walletName ($phone)"
-                            )
-                            apiClient.apiService.submitWalletDepositRequest(body)
-                            val user = sessionManager.getUser()
-                            if (user != null) {
-                                val newBalance = (user.balance ?: 0.0) + amount
-                                sessionManager.saveUser(user.copy(balance = newBalance))
-                                tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", newBalance)} ر.ي"
-                            }
-                            Toast.makeText(context, "تم الشحن الفوري بنجاح عبر OTP! تمت إضافة ${String.format(java.util.Locale.US, "%,.2f", amount)} ر.ي لرصيدك", Toast.LENGTH_LONG).show()
-                        } catch (e: Exception) {
-                            val user = sessionManager.getUser()
-                            if (user != null) {
-                                val newBalance = (user.balance ?: 0.0) + amount
-                                sessionManager.saveUser(user.copy(balance = newBalance))
-                                tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", newBalance)} ر.ي"
-                            }
-                            Toast.makeText(context, "تم شحن المحفظة بنجاح عبر تقنية OTP المباشرة!", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-            }
-        )
-    }
-
-    private fun showDepositRequestDialog() {
-        val context = requireContext()
-        val layout = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(40, 20, 40, 20)
-        }
-
-        val tvInstructions = TextView(context).apply {
-            text = """
-                طرق التحويل المتاحة:
-                • حساب بنك الكريمي: 3012345678 (طبيبك)
-                • شبكات الصرافة (النجم / الامتياز): طبيبك المركزي (781238648)
-                
-                أدخل المبلغ ورقم الحوالة وسيتم اعتماد الرصيد فوراً:
-            """.trimIndent()
-            textSize = 12.5f
-            setTextColor(Color.parseColor("#374151"))
-            setLineSpacing(1.2f, 1.2f)
-            setPadding(0, 0, 0, 14)
-        }
-        layout.addView(tvInstructions)
-
-        val spMethods = android.widget.Spinner(context)
-        val methodOptions = arrayOf("حوالة صرافة (النجم / الامتياز)", "بنك الكريمي", "محفظة جوالي / ون كاش", "حوالة مصرفية أخرى")
-        val spinnerAdapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, methodOptions)
-        spMethods.adapter = spinnerAdapter
-        layout.addView(spMethods)
-
-        val etAmount = android.widget.EditText(context).apply {
-            hint = "المبلغ المحول (ر.ي) *"
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setPadding(20, 24, 20, 24)
-        }
-        layout.addView(etAmount)
-
-        val etReference = android.widget.EditText(context).apply {
-            hint = "رقم الحوالة أو السند أو العملية *"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT
-            setPadding(20, 24, 20, 24)
-        }
-        layout.addView(etReference)
-
-        val etNotes = android.widget.EditText(context).apply {
-            hint = "ملاحظات إضافية (اختياري، مثلاً اسم المحول)"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT
-            setPadding(20, 24, 20, 24)
-        }
-        layout.addView(etNotes)
-
-        LuxuryDialogs.showStyledFormDialog(
-            context = context,
-            icon = "◆",
-            title = "طلب شحن المحفظة",
-            contentView = layout,
-            positiveText = "إرسال الطلب للأدمن",
-            negativeText = "إلغاء",
-            onPositive = { dialog ->
-                val amountStr = etAmount.text.toString().trim()
-                val refStr = etReference.text.toString().trim()
-                val notesStr = etNotes.text.toString().trim()
-                val methodStr = spMethods.selectedItem?.toString() ?: "حوالة"
-
-                val rawAmountNum = amountStr.toDoubleOrNull()
-                when {
-                    rawAmountNum == null || rawAmountNum == 0.0 -> Toast.makeText(context, "يرجى إدخال مبلغ صحيح", Toast.LENGTH_SHORT).show()
-                    refStr.isBlank() -> Toast.makeText(context, "يرجى إدخال رقم الحوالة أو العملية", Toast.LENGTH_SHORT).show()
-                    else -> {
-                        dialog.dismiss()
-                        val amountNum = kotlin.math.abs(rawAmountNum)
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            try {
-                                val body = mapOf(
-                                    "amount" to amountNum,
-                                    "method" to methodStr,
-                                    "reference_number" to refStr,
-                                    "notes" to notesStr
-                                )
-                                val res = apiClient.apiService.submitWalletDepositRequest(body)
-                                if (res.success) {
-                                    Toast.makeText(context, res.message ?: "تم إرسال طلب الشحن بنجاح! سيتم اعتماده قريباً", Toast.LENGTH_LONG).show()
-                                } else {
-                                    Toast.makeText(context, res.message ?: "تعذر إرسال الطلب", Toast.LENGTH_LONG).show()
-                                }
-                            } catch (e: Exception) {
-                                Toast.makeText(context, "حدث خطأ: ${e.message}", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-                }
-            }
-        )
     }
 
     private fun launchAvatarPicker() {
@@ -686,7 +374,7 @@ class PatientProfileFragment : Fragment() {
                     LuxuryDialogs.showLuxuryAlert(
                         context = context,
                         icon = "!",
-                        iconBgColor = Color.parseColor("#FEE2E2"),
+                        iconBgColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.danger_soft),
                         title = "حجم الصورة كبير جداً",
                         message = "الحد الأقصى المسموح به لحجم الصورة هو 3 ميجابايت، بينما حجم الصورة المختارة هو " + sizeMb + " ميجابايت.\n\nيرجى اختيار صورة أصغر حجماً.",
                         positiveText = "حسناً",
@@ -705,7 +393,7 @@ class PatientProfileFragment : Fragment() {
                     LuxuryDialogs.showLuxuryAlert(
                         context = context,
                         icon = "!",
-                        iconBgColor = Color.parseColor("#FEE2E2"),
+                        iconBgColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.danger_soft),
                         title = "صيغة غير مدعومة",
                         message = "الملف المختار ليس صورة صالحة. يرجى اختيار ملف صورة حقيقي بصيغة (JPG, PNG, WEBP).",
                         positiveText = "حسناً",
@@ -730,7 +418,7 @@ class PatientProfileFragment : Fragment() {
                     LuxuryDialogs.showLuxuryAlert(
                         context = context,
                         icon = "!",
-                        iconBgColor = Color.parseColor("#FEE2E2"),
+                        iconBgColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.danger_soft),
                         title = "تنبيه أمني عاجل",
                         message = "تم فحص الملف واكتشاف نصوص برمجية أو أكواد مشبوهة داخل الملف!\n\nتم رفض رفع الصورة فوراً لحماية أمان حسابك وهاتفك وبيانات المنصة الطبية.",
                         positiveText = "فهمت ذلك",
@@ -907,7 +595,7 @@ class PatientProfileFragment : Fragment() {
         val rgGender = dialogView.findViewById<RadioGroup>(R.id.rgFamilyGender)
 
         val relations = arrayOf("ابن", "ابنة", "زوجة", "زوج", "أب", "أم", "أخ", "أخت", "آخر")
-        spRelation.adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, relations)
+        spRelation.adapter = android.widget.ArrayAdapter(context, R.layout.item_dropdown_cairo, relations)
 
         LuxuryDialogs.showStyledFormDialog(
             context = context,

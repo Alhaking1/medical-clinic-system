@@ -5,129 +5,148 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/surface_dark">
+    android:background="@color/surface_dark"
+    android:layoutDirection="rtl">
 
-    <!-- 1. الترويسة العلوية المتدرجة (Gradient Teal Header) -->
-    <FrameLayout
+    <!-- 1. الترويسة العلوية المتدرجة -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="136dp"
+        android:orientation="vertical"
+        android:background="@drawable/bg_header_gradient_teal"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="28dp">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="160dp"
-            android:orientation="vertical"
-            android:background="@drawable/bg_header_gradient_teal"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingTop="28dp"
-            android:paddingBottom="24dp">
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <View
+                android:layout_width="40dp"
+                android:layout_height="40dp" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
 
-                <View
-                    android:layout_width="40dp"
-                    android:layout_height="40dp" />
-
-                <!-- عنوان الشاشة في المنتصف تماماً -->
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center">
+                    android:fontFamily="@font/font_cairo"
+                    android:text="@string/fragment_patient_appointments_text_1"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/fragment_patient_appointments_text_1"
-                        android:textColor="#FFFFFF"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/fragment_patient_appointments_text_2"
-                        android:textColor="#CCFBF1"
-                        android:textSize="13sp"
-                        android:layout_marginTop="2dp" />
-                </LinearLayout>
-
-                <!-- أيقونة التقويم / الإضافة في الدائرة -->
-                <FrameLayout
-                    android:id="@+id/btnHeaderCalendar"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_circle_primary"
-                    android:backgroundTint="#33FFFFFF">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_nav_calendar"
-                        app:tint="#FFFFFF" />
-                </FrameLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/font_cairo"
+                    android:text="@string/fragment_patient_appointments_text_2"
+                    android:textColor="#CCFBF1"
+                    android:textSize="12.5sp" />
             </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/btnHeaderCalendar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_top_action_glass"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="المواعيد"
+                    android:src="@drawable/ic_nav_calendar"
+                    app:tint="#F8FAFC" />
+            </FrameLayout>
         </LinearLayout>
-    </FrameLayout>
-
-    <!-- 2. التبويبات العائمة (Pill Tabs Overlapping Header) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginTop="-22dp"
-        android:gravity="center">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupApptStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipUpcoming"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_weight="1"
-                android:textAlignment="center"
-                android:checked="true"
-                android:text="@string/fragment_patient_appointments_text_3" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCompleted"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_weight="1"
-                android:textAlignment="center"
-                android:text="@string/fragment_patient_appointments_text_4" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipCancelled"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_weight="1"
-                android:textAlignment="center"
-                android:text="@string/fragment_patient_appointments_text_5" />
-        </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
 
-    <!-- 3. قائمة المواعيد والبطاقات العائمة -->
+    <!-- 2. شريط التبويبات العائم الموحد (صف واحد متساوي العرض) -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="-24dp"
+        app:cardBackgroundColor="@color/surface_dark_elevated"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="6dp"
+        app:strokeColor="@color/border_field"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:orientation="horizontal"
+            android:padding="4dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tabApptUpcoming"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_segmented_tab_active"
+                android:fontFamily="@font/font_cairo"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="@string/fragment_patient_appointments_text_3"
+                android:textColor="@color/on_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tabApptCompleted"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:fontFamily="@font/font_cairo"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="@string/fragment_patient_appointments_text_4"
+                android:textColor="@color/on_surface_dark_secondary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tabApptCancelled"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:fontFamily="@font/font_cairo"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="@string/fragment_patient_appointments_text_5"
+                android:textColor="@color/on_surface_dark_secondary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 3. قائمة المواعيد والحالة الفارغة -->
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefreshAppointments"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:layout_marginTop="4dp">
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -149,46 +168,62 @@
                 android:layout_height="match_parent"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:padding="24dp"
+                android:padding="28dp"
                 android:visibility="gone">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/fragment_patient_appointments_text_6"
-                    android:textSize="54sp" />
+                <FrameLayout
+                    android:layout_width="82dp"
+                    android:layout_height="82dp"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/brand_primary_soft">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="لا توجد مواعيد"
+                        android:src="@drawable/ic_nav_calendar"
+                        app:tint="@color/brand_primary" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:fontFamily="@font/font_cairo"
+                    android:gravity="center"
                     android:text="@string/fragment_patient_appointments_text_7"
                     android:textColor="@color/on_surface_dark"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="12dp" />
+                    android:textSize="16.5sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/font_cairo"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
                     android:text="@string/fragment_patient_appointments_text_8"
                     android:textColor="@color/on_surface_dark_secondary"
-                    android:textSize="13sp"
-                    android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    android:textSize="13sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEmptyBookAppointment"
                     android:layout_width="wrap_content"
-                    android:layout_height="46dp"
+                    android:layout_height="44dp"
                     android:layout_marginTop="18dp"
+                    android:fontFamily="@font/font_cairo"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="24dp"
                     android:text="@string/fragment_patient_appointments_text_9"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
+                    android:textAllCaps="false"
                     android:textColor="#FFFFFF"
-                    app:cornerRadius="14dp"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold"
                     app:backgroundTint="@color/brand_primary"
-                    android:paddingStart="24dp"
-                    android:paddingEnd="24dp" />
+                    app:cornerRadius="14dp" />
             </LinearLayout>
         </FrameLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

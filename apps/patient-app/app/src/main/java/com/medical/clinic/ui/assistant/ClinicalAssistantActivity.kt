@@ -95,13 +95,13 @@ class ClinicalAssistantActivity : AppCompatActivity() {
     private fun showInitialWelcome() {
         val welcomeMsg = AssistantChatMessage(
             sender = "assistant",
-            badge = "🩺 المساعد الطبي",
-            text = "أهلاً بك في عيادتك الذكية 🩺✨\n\nأنا مساعدك الطبي الفوري، هنا لتوجيهك سريرياً بدقة، واقتراح التخصص وأفضل الأطباء المناسبين لحالتك، والإجابة عن أي استفسار طبي أو حول التطبيق.\n\nكيف يمكنني مساعدتك اليوم؟",
+            badge = "المساعد الطبي",
+            text = "مرحباً بك\nصف لي أعراضك أو اسألني عن أي خدمة، وسأرشدك للرعاية والطبيب الأنسب فوراً.",
             type = "GENERAL_GUIDE",
             actions = listOf(
-                AssistantAction(type = "PROMPT", text = "أعاني من صداع ودوخة", label = "🩺 فحص صداع ودوخة"),
-                AssistantAction(type = "PROMPT", text = "كيف أحجز كشف طبي لدى طبيب؟", label = "📅 طريقة حجز موعد"),
-                AssistantAction(type = "PROMPT", text = "كيف أشحن رصيد المحفظة بالـ OTP؟", label = "⚡ الشحن بالـ OTP")
+                AssistantAction(type = "PROMPT", text = "أعاني من صداع ودوخة", label = "فحص صداع ودوخة"),
+                AssistantAction(type = "PROMPT", text = "كيف أحجز كشف طبي لدى طبيب؟", label = "طريقة حجز موعد"),
+                AssistantAction(type = "PROMPT", text = "كيف أشحن رصيد المحفظة بالـ OTP؟", label = "الشحن بالـ OTP")
             )
         )
         adapter.addMessage(welcomeMsg)

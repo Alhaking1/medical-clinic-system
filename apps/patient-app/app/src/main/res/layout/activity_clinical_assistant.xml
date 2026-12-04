@@ -4,13 +4,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F8FAFC"
+    android:background="@color/surface_dark"
     android:layoutDirection="rtl">
 
     <!-- Header Toolbar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="72dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="@drawable/bg_header_gradient_teal"
@@ -21,24 +21,25 @@
             android:id="@+id/btnBackAssistant"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/bg_circle_primary"
+            android:backgroundTint="#26FFFFFF"
             android:src="@drawable/ic_arrow_back"
             app:tint="#FFFFFF"
             android:contentDescription="رجوع" />
 
         <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp">
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_circle_primary"
+            android:backgroundTint="#FFFFFF"
+            android:padding="7dp">
 
             <ImageView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:padding="6dp"
-                android:background="@drawable/bg_circle_primary"
-                android:backgroundTint="#FFFFFF"
                 android:src="@drawable/ic_doctor_robot"
-                android:contentDescription="روبوت طبيب" />
+                android:contentDescription="المساعد الطبي" />
         </FrameLayout>
 
         <LinearLayout
@@ -51,17 +52,34 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/font_cairo"
                 android:text="@string/activity_clinical_assistant_text_1"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp"
+                android:textSize="16.5sp"
                 android:textStyle="bold" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/activity_clinical_assistant_text_2"
-                android:textColor="#CCFBF1"
-                android:textSize="12sp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="1dp">
+
+                <View
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="#34D399" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
+                    android:text="@string/activity_clinical_assistant_text_2"
+                    android:textColor="#D1FAE5"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
@@ -72,7 +90,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:padding="12dp"
+        android:padding="14dp"
         android:scrollbars="vertical" />
 
     <!-- Thinking Indicator -->
@@ -84,20 +102,21 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:background="#E0F2F1"
+        android:background="@color/brand_primary_soft"
         android:visibility="gone">
 
         <ProgressBar
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:indeterminateTint="#00897B" />
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:indeterminateTint="@color/brand_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
+            android:fontFamily="@font/font_cairo"
             android:text="@string/activity_clinical_assistant_text_3"
-            android:textColor="#00695C"
+            android:textColor="@color/brand_primary_dark"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -108,9 +127,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scrollbars="none"
-        android:paddingHorizontal="12dp"
+        android:paddingHorizontal="14dp"
         android:paddingVertical="8dp"
-        android:background="#F1F5F9">
+        android:background="@color/surface_dark">
 
         <LinearLayout
             android:id="@+id/layoutSuggestions"
@@ -121,104 +140,115 @@
             <TextView
                 android:id="@+id/chipEmergency"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_status_upcoming"
-                android:backgroundTint="#FEE2E2"
-                android:textColor="#B91C1C"
+                android:layout_height="34dp"
+                android:gravity="center"
+                android:background="@drawable/bg_pill_outline_subtle"
+                android:backgroundTint="@color/danger_soft"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/brand_danger"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:singleLine="true"
-                android:lines="1"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
+                android:maxLines="1"
+                android:paddingHorizontal="14dp"
                 android:text="@string/activity_clinical_assistant_text_4"
                 android:layout_marginStart="6dp" />
 
             <TextView
                 android:id="@+id/chipGoldenSeat"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_status_upcoming"
-                android:backgroundTint="#EFF6FF"
-                android:textColor="#1D4ED8"
+                android:layout_height="34dp"
+                android:gravity="center"
+                android:background="@drawable/bg_pill_outline_subtle"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/brand_primary"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:singleLine="true"
-                android:lines="1"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
+                android:maxLines="1"
+                android:paddingHorizontal="14dp"
                 android:text="@string/activity_clinical_assistant_text_5"
                 android:layout_marginStart="6dp" />
 
             <TextView
                 android:id="@+id/chipFamilyBooking"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_status_upcoming"
-                android:backgroundTint="#F0FDF4"
-                android:textColor="#15803D"
+                android:layout_height="34dp"
+                android:gravity="center"
+                android:background="@drawable/bg_pill_outline_subtle"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:singleLine="true"
-                android:lines="1"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
+                android:maxLines="1"
+                android:paddingHorizontal="14dp"
                 android:text="@string/activity_clinical_assistant_text_6"
                 android:layout_marginStart="6dp" />
 
             <TextView
                 android:id="@+id/chipWalletRecharge"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_status_upcoming"
-                android:backgroundTint="#F3E8FF"
-                android:textColor="#7E22CE"
+                android:layout_height="34dp"
+                android:gravity="center"
+                android:background="@drawable/bg_pill_outline_subtle"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="@color/on_surface_dark_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:singleLine="true"
-                android:lines="1"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
+                android:maxLines="1"
+                android:paddingHorizontal="14dp"
                 android:text="@string/activity_clinical_assistant_text_7"
                 android:layout_marginStart="6dp" />
         </LinearLayout>
     </HorizontalScrollView>
 
     <!-- Bottom Input Bar -->
-    <LinearLayout
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="10dp"
-        android:background="#FFFFFF"
-        android:elevation="8dp">
+        app:cardBackgroundColor="@color/surface_dark_elevated"
+        app:cardCornerRadius="0dp"
+        app:cardElevation="8dp"
+        app:strokeColor="@color/border_field"
+        app:strokeWidth="0dp">
 
-        <EditText
-            android:id="@+id/etAssistantInput"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="46dp"
-            android:maxHeight="110dp"
-            android:background="@drawable/bg_input_field"
-            android:hint="صف أعراضك أو اسأل عن ميزات التطبيق..."
-            android:textColor="#1E293B"
-            android:textColorHint="#94A3B8"
-            android:textSize="14sp"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="10dp"
-            android:inputType="textMultiLine" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp">
 
-        <ImageButton
-            android:id="@+id/btnSendAssistant"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_circle_primary"
-            android:backgroundTint="#00897B"
-            android:src="@drawable/ic_send"
-            app:tint="#FFFFFF"
-            android:contentDescription="إرسال" />
-    </LinearLayout>
+            <EditText
+                android:id="@+id/etAssistantInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="46dp"
+                android:maxHeight="110dp"
+                android:background="@drawable/bg_input_field_luxury"
+                android:fontFamily="@font/font_cairo"
+                android:hint="اكتب سؤالك أو صف أعراضك..."
+                android:textColor="@color/on_surface_dark"
+                android:textColorHint="@color/on_surface_dark_tertiary"
+                android:textDirection="rtl"
+                android:textSize="13.5sp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:inputType="textMultiLine" />
+
+            <ImageButton
+                android:id="@+id/btnSendAssistant"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_button_doctor"
+                android:src="@drawable/ic_send"
+                app:tint="#FFFFFF"
+                android:contentDescription="إرسال" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

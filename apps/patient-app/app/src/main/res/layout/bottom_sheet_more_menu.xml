@@ -18,7 +18,7 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="18dp"
-        android:background="#CBD5E1" />
+        android:background="@color/border_field" />
 
     <!-- Header Title -->
     <LinearLayout
@@ -46,16 +46,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/font_cairo"
                 android:text="@string/bottom_sheet_more_menu_text_2"
-                android:textColor="#0F172A"
+                android:textColor="@color/on_surface_dark"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/font_cairo"
                 android:text="@string/bottom_sheet_more_menu_text_3"
-                android:textColor="#64748B"
+                android:textColor="@color/on_surface_dark_tertiary"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
@@ -67,8 +69,8 @@
         app:cardCornerRadius="20dp"
         app:cardElevation="2dp"
         app:strokeWidth="1dp"
-        app:strokeColor="#E2E8F0"
-        app:cardBackgroundColor="@color/white">
+        app:strokeColor="@color/border_field"
+        app:cardBackgroundColor="@color/surface_dark_elevated">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -91,7 +93,8 @@
                 <TextView
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="#EFF6FF"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/pastel_cyan_bg"
                     android:gravity="center"
                     android:text="@string/bottom_sheet_more_menu_text_4"
                     android:textSize="18sp" />
@@ -101,18 +104,20 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:layout_weight="1"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/bottom_sheet_more_menu_text_5"
-                    android:textColor="#1E293B"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:background="#F8FAFC"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/surface_deep"
                     android:gravity="center"
                     android:text="@string/bottom_sheet_more_menu_text_6"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -120,7 +125,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#F1F5F9"
+                android:background="@color/divider"
                 android:layout_marginHorizontal="16dp" />
 
             <!-- المواعيد -->
@@ -139,7 +144,8 @@
                 <TextView
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="#ECFDF5"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/brand_secondary_soft"
                     android:gravity="center"
                     android:text="@string/bottom_sheet_more_menu_text_7"
                     android:textSize="18sp" />
@@ -149,18 +155,20 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:layout_weight="1"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/bottom_sheet_more_menu_text_8"
-                    android:textColor="#1E293B"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:background="#F8FAFC"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/surface_deep"
                     android:gravity="center"
                     android:text="@string/bottom_sheet_more_menu_text_6"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -168,7 +176,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#F1F5F9"
+                android:background="@color/divider"
                 android:layout_marginHorizontal="16dp" />
 
             <!-- المدفوعات -->
@@ -187,7 +195,8 @@
                 <TextView
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="#FEF3C7"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/gold_star_soft"
                     android:gravity="center"
                     android:text="@string/bottom_sheet_more_menu_text_9"
                     android:textSize="18sp" />
@@ -197,18 +206,20 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:layout_weight="1"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/bottom_sheet_more_menu_text_10"
-                    android:textColor="#1E293B"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:background="#F8FAFC"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/surface_deep"
                     android:gravity="center"
                     android:text="@string/bottom_sheet_more_menu_text_6"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -216,7 +227,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#F1F5F9"
+                android:background="@color/divider"
                 android:layout_marginHorizontal="16dp" />
 
             <!-- الملف الشخصي -->
@@ -235,7 +246,8 @@
                 <TextView
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="#F3E8FF"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/pastel_purple_bg"
                     android:gravity="center"
                     android:text="@string/bottom_sheet_more_menu_text_11"
                     android:textSize="18sp" />
@@ -245,18 +257,20 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="14dp"
                     android:layout_weight="1"
+                    android:fontFamily="@font/font_cairo"
                     android:text="@string/bottom_sheet_more_menu_text_12"
-                    android:textColor="#1E293B"
+                    android:textColor="@color/on_surface_dark"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:background="#F8FAFC"
+                    android:background="@drawable/bg_circle_primary"
+                    android:backgroundTint="@color/surface_deep"
                     android:gravity="center"
                     android:text="@string/bottom_sheet_more_menu_text_6"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/on_surface_dark_tertiary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>

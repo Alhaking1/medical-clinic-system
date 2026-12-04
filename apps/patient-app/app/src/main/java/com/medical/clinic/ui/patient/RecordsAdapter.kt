@@ -79,7 +79,7 @@ class RecordsAdapter(
             }
 
             tvStatusBadge?.text = "مفعل"
-            tvStatusBadge?.setTextColor(Color.parseColor("#0D9488"))
+            tvStatusBadge?.setTextColor(androidx.core.content.ContextCompat.getColor(itemView.context, R.color.brand_primary_light))
             tvStatusBadge?.setBackgroundResource(R.drawable.bg_pill_status_confirmed)
 
             tvDate.text = item.periodDate ?: item.createdAt?.take(10) ?: "2026/10/14"

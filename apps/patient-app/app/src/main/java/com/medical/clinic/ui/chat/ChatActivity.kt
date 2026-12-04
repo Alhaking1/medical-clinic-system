@@ -264,11 +264,16 @@ class ChatActivity : AppCompatActivity() {
                 "\nالكلمات المكتشفة: " + filterResult.detectedWords.joinToString(", ")
             } else ""
 
-            AlertDialog.Builder(this)
-                .setTitle("⚠️ تنبيه أمني للرسائل")
-                .setMessage((filterResult.reason ?: "الرسالة تحتوي على أرقام أو محتوى محظور") + forbidden + "\n\nيُمنع استخدام الأرقام الرقمية أو كتابة الأعداد بالحروف أو مشاركة وسائل التواصل لحماية بياناتك والالتزام بسياسة المنصة.")
-                .setPositiveButton("حسناً", null)
-                .show()
+            com.medical.clinic.ui.patient.LuxuryDialogs.showLuxuryAlert(
+                context = this,
+                icon = "!",
+                iconBgColor = androidx.core.content.ContextCompat.getColor(this, R.color.danger_soft),
+                title = "تنبيه أمني للرسائل",
+                message = (filterResult.reason ?: "الرسالة تحتوي على أرقام أو محتوى محظور") + forbidden + "\n\nيُمنع استخدام الأرقام الرقمية أو كتابة الأعداد بالحروف أو مشاركة وسائل التواصل لحماية بياناتك والالتزام بسياسة المنصة.",
+                positiveText = "حسناً",
+                negativeText = null,
+                onPositive = {}
+            )
             return
         }
 

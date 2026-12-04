@@ -5,28 +5,28 @@ import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
 
 /**
- * مدير الوضع الليلي والنهاري (The Healing Canvas / Luxury Theme Engine)
- * يتيح للمستخدم التبديل الصريح بين الوضع الفاتح والداكن والوضع التلقائي
- * مع حفظ التفضيل واستعادته فور تشغيل التطبيق.
+ * مدير الهوية الليلية والنهارية الفاخرة (Obsidian Emerald Theme Engine)
+ * يعتمد الهوية الغامقة الفاخرة افتراضياً مع دعم التبديل الصريح وحفظ التفضيل.
  */
 object ThemeManager {
 
     private const val PREFS_NAME = "medical_clinic_theme_prefs"
-    private const val KEY_THEME_MODE = "theme_mode"
+    private const val KEY_THEME_MODE = "theme_mode_v3"
 
     enum class ThemeMode(val value: String, val titleAr: String) {
         LIGHT("light", "الوضع الفاتح"),
-        DARK("dark", "الوضع الليلي"),
+        DARK("dark", "الوضع الغامق الفاخر"),
         SYSTEM("system", "تلقائي (حسب النظام)")
     }
 
     fun getThemeMode(context: Context): ThemeMode {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val modeStr = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.value)
-        return ThemeMode.values().find { it.value == modeStr } ?: ThemeMode.SYSTEM
+        val modeStr = prefs.getString(KEY_THEME_MODE, ThemeMode.DARK.value)
+        return ThemeMode.values().find { it.value == modeStr } ?: ThemeMode.DARK
     }
 
     fun setThemeMode(context: Context, mode: ThemeMode) {
+        android.util.Log.d("ThemeManager", "setThemeMode -> ${mode.value}")
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_THEME_MODE, mode.value).apply()
         applyTheme(context)
