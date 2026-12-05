@@ -167,7 +167,7 @@
     <string name="activity_doctor_details_text_20" formatted="false">دفع من رصيدي</string>
     <string name="activity_doctor_details_text_21" formatted="false">الرصيد المتاح: 0 ر.ي</string>
     <string name="activity_doctor_details_text_22" formatted="false">خصم 5%</string>
-    <string name="activity_doctor_details_text_23" formatted="false">دفع عبر محفظة إلكترونية</string>
+    <string name="activity_doctor_details_text_23" formatted="false">دفع بالمحفظة الإلكترونية</string>
     <string name="activity_doctor_details_text_24" formatted="false">جوالي • ون كاش • فلوسك • كاش</string>
     <string name="activity_doctor_details_text_25" formatted="false">إجمالي الرسوم</string>
     <string name="activity_doctor_details_text_26" formatted="false">5,000 ر.ي</string>
@@ -192,7 +192,7 @@
     <string name="activity_hospital_details_text_3" formatted="false">صنعاء - شارع حدة</string>
     <string name="activity_hospital_details_text_4" formatted="false">مفتوح الآن</string>
     <string name="activity_hospital_details_text_5" formatted="false">دوام 24 ساعة</string>
-    <string name="activity_hospital_details_text_6" formatted="false">خدمة عملاء طبيبك</string>
+    <string name="activity_hospital_details_text_6" formatted="false">خدمة العملاء</string>
     <string name="activity_hospital_details_text_7" formatted="false">الموقع بالخريطة</string>
     <string name="activity_hospital_details_text_8" formatted="false">الأطباء في هذا المستشفى</string>
     <string name="activity_login_text_1" formatted="false">طبيبك</string>

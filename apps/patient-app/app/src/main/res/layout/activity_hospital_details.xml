@@ -5,63 +5,117 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/surface_dark">
+    android:background="@color/surface_emerald_soft"
+    android:layoutDirection="rtl">
 
-    <!-- Top App Bar -->
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbarHospital"
+    <!-- ترويسة علوية زمردية منحنية أقل غمقاً متطابقة مع هوية التطبيق -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/surface_dark_elevated"
-        app:titleTextColor="@color/on_surface_dark"
-        app:title=""
-        app:navigationIcon="@drawable/ic_arrow_back" />
+        android:layout_height="76dp"
+        android:background="@drawable/bg_header_emerald_lighter"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="6dp">
+
+        <ImageButton
+            android:id="@+id/btnBackHospital"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_top_action_glass_soft"
+            android:contentDescription="رجوع"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="#FFFFFF" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/font_cairo"
+            android:maxLines="1"
+            android:text="تفاصيل المستشفى"
+            android:textColor="#FFFFFF"
+            android:textSize="16.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvHospitalHeaderCity"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_top_badge_glass_emerald"
+            android:fontFamily="@font/font_cairo"
+            android:maxLines="1"
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="3dp"
+            android:singleLine="true"
+            android:text="@string/item_hospital_card_text_4"
+            android:textColor="#ECFDF5"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="24dp">
 
             <!-- بطاقة معلومات المستشفى الرئيسية -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/transparent"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="4dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/border_field"
-                app:cardBackgroundColor="@color/surface_dark_elevated">
+                app:cardElevation="3dp"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_emerald_lighter"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="15dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <FrameLayout
-                            android:layout_width="50dp"
-                            android:layout_height="50dp"
-                            android:background="@drawable/bg_circle_pastel_teal">
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:background="@drawable/bg_tile_emerald">
 
                             <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
+                                android:id="@+id/ivHospitalDetailIcon"
+                                android:layout_width="27dp"
+                                android:layout_height="27dp"
                                 android:layout_gravity="center"
+                                android:contentDescription="مبنى المستشفى"
                                 android:src="@drawable/ic_hospital_building"
-                                app:tint="@color/pastel_teal_icon"
-                                android:contentDescription="مبنى المستشفى" />
+                                app:tint="@color/pastel_teal_icon" />
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/ivHospitalDetailImage"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -69,118 +123,200 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical"
-                            android:paddingStart="14dp"
-                            android:paddingEnd="14dp">
+                            android:paddingStart="13dp">
 
                             <TextView
                                 android:id="@+id/tvHospitalTitle"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/font_cairo"
+                                android:maxLines="2"
                                 android:text="@string/activity_hospital_details_text_2"
                                 android:textColor="@color/on_surface_dark"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
 
-                            <TextView
-                                android:id="@+id/tvHospitalLocation"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/font_cairo"
-                                android:text="@string/activity_hospital_details_text_3"
-                                android:textColor="@color/on_surface_dark_tertiary"
-                                android:textSize="12.5sp"
-                                android:layout_marginTop="2dp" />
-
                             <LinearLayout
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
+                                android:layout_marginTop="3dp"
                                 android:gravity="center_vertical"
-                                android:layout_marginTop="5dp">
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="13dp"
+                                    android:layout_height="13dp"
+                                    android:contentDescription="الموقع"
+                                    android:src="@drawable/ic_location_pin"
+                                    app:tint="@color/brand_primary_light" />
 
                                 <TextView
-                                    android:id="@+id/tvHospitalDetailStatus"
-                                    android:layout_width="wrap_content"
+                                    android:id="@+id/tvHospitalLocation"
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:ellipsize="end"
                                     android:fontFamily="@font/font_cairo"
-                                    android:text="@string/activity_hospital_details_text_4"
-                                    android:textColor="@color/brand_primary_light"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/tvHospitalDetailHours"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:fontFamily="@font/font_cairo"
-                                    android:layout_marginStart="8dp"
-                                    android:text="@string/activity_hospital_details_text_5"
+                                    android:maxLines="1"
+                                    android:text="@string/activity_hospital_details_text_3"
                                     android:textColor="@color/on_surface_dark_secondary"
-                                    android:textSize="12sp" />
+                                    android:textSize="12.5sp" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
+
+                    <!-- شارات الحالة وأوقات العمل -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvHospitalDetailStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_status_hospital_open"
+                            android:fontFamily="@font/font_cairo"
+                            android:maxLines="1"
+                            android:paddingHorizontal="11dp"
+                            android:paddingVertical="3dp"
+                            android:singleLine="true"
+                            android:text="@string/item_hospital_card_text_2"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvHospitalDetailHours"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_info_chip_soft"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/font_cairo"
+                            android:maxLines="1"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:singleLine="true"
+                            android:text="@string/activity_hospital_details_text_5"
+                            android:textColor="@color/on_surface_dark_secondary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- فاصل زمردي ناعم -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="12dp"
+                        android:background="@color/divider_emerald_soft" />
 
                     <!-- أزرار الإجراءات السريعة للمستشفى -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginTop="14dp">
+                        android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCallHospital"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
-                            android:layout_weight="1"
+                            android:layout_height="42dp"
                             android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_button_doctor"
+                            android:ellipsize="end"
                             android:fontFamily="@font/font_cairo"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="8dp"
+                            android:singleLine="true"
                             android:text="@string/activity_hospital_details_text_6"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
-                            android:textSize="12.5sp"
+                            android:textSize="12sp"
                             android:textStyle="bold"
+                            app:backgroundTint="@null"
                             app:cornerRadius="12dp"
-                            app:backgroundTint="@color/brand_primary" />
+                            app:icon="@drawable/ic_phone"
+                            app:iconGravity="textStart"
+                            app:iconPadding="6dp"
+                            app:iconSize="16dp"
+                            app:iconTint="#FFFFFF" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnMapHospital"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
-                            android:layout_weight="1"
+                            android:layout_height="42dp"
                             android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
                             android:fontFamily="@font/font_cairo"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="8dp"
+                            android:singleLine="true"
                             android:text="@string/activity_hospital_details_text_7"
                             android:textAllCaps="false"
-                            android:textSize="12.5sp"
+                            android:textColor="@color/brand_accent_price"
+                            android:textSize="12sp"
                             android:textStyle="bold"
-                            android:textColor="@color/brand_primary_light"
+                            app:backgroundTint="@color/card_emerald_active_bg"
                             app:cornerRadius="12dp"
                             app:icon="@android:drawable/ic_dialog_map"
-                            app:iconTint="@color/brand_primary_light"
-                            app:strokeColor="@color/brand_stroke_alpha"
-                            app:strokeWidth="1dp"
-                            app:backgroundTint="@color/brand_primary_soft" />
+                            app:iconGravity="textStart"
+                            app:iconPadding="6dp"
+                            app:iconSize="16dp"
+                            app:iconTint="@color/brand_accent_price"
+                            app:strokeColor="@color/card_emerald_soft_stroke"
+                            app:strokeWidth="1dp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- عنوان قائمة أطباء هذا المستشفى -->
-            <TextView
-                android:layout_width="wrap_content"
+            <!-- عنوان قائمة أطباء هذا المستشفى مع شارة العدد -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="10dp"
-                android:fontFamily="@font/font_cairo"
-                android:text="@string/activity_hospital_details_text_8"
-                android:textColor="@color/on_surface_dark"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="4dp"
+                    android:layout_height="18dp"
+                    android:background="@drawable/bg_doctor_top_accent" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/font_cairo"
+                    android:text="@string/activity_hospital_details_text_8"
+                    android:textColor="@color/on_surface_dark"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvHospitalDoctorsCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_fee_pill_soft"
+                    android:fontFamily="@font/font_cairo"
+                    android:maxLines="1"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:text="0 أطباء"
+                    android:textColor="@color/brand_accent_price"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvHospitalDoctors"

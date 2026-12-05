@@ -58,7 +58,7 @@ class DoctorsAdapter(
         private val btnBook: Button = itemView.findViewById(R.id.btnBookDoctor)
         private val tvProfileBtn: TextView? = itemView.findViewById(R.id.tvDoctorProfileBtn)
         private val flAvatar: View? = itemView.findViewById(R.id.flDoctorAvatar)
-        private val tvDoctorEmoji: TextView = itemView.findViewById(R.id.tvDoctorEmoji)
+        private val ivDoctorDefaultIcon: View? = itemView.findViewById(R.id.ivDoctorDefaultIcon)
         private val ivDoctorAvatar: android.widget.ImageView = itemView.findViewById(R.id.ivDoctorAvatar)
 
         fun bind(doc: DoctorItem) {
@@ -74,18 +74,18 @@ class DoctorsAdapter(
                 val fullUrl = if (avatarUrl.startsWith("http")) avatarUrl
                 else "${com.medical.clinic.utils.Constants.BASE_URL_LOCAL.removeSuffix("api/v1/")}${avatarUrl.removePrefix("/")}"
                 ivDoctorAvatar.visibility = View.VISIBLE
-                tvDoctorEmoji.visibility = View.GONE
+                ivDoctorDefaultIcon?.visibility = View.GONE
                 com.bumptech.glide.Glide.with(itemView.context)
                     .load(fullUrl)
                     .circleCrop()
                     .into(ivDoctorAvatar)
             } else {
                 ivDoctorAvatar.visibility = View.GONE
-                tvDoctorEmoji.visibility = View.VISIBLE
+                ivDoctorDefaultIcon?.visibility = View.VISIBLE
             }
 
             if (doc.rating != null && doc.rating > 0f) {
-                tvRating.text = "⭐ ${doc.rating}"
+                tvRating.text = "★ ${doc.rating}"
                 tvRating.visibility = View.VISIBLE
             } else {
                 tvRating.visibility = View.GONE

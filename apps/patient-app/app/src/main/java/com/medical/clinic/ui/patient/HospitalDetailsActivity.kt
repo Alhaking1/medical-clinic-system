@@ -1,23 +1,26 @@
 package com.medical.clinic.ui.patient
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.AbsoluteSizeSpan
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.medical.clinic.R
 import com.medical.clinic.data.api.ApiClient
 import com.medical.clinic.data.models.Clinic
 import com.medical.clinic.data.models.DoctorItem
+import com.medical.clinic.utils.Constants
+import com.medical.clinic.utils.ThemeManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,6 +33,7 @@ class HospitalDetailsActivity : AppCompatActivity() {
 
     private lateinit var rvDoctors: RecyclerView
     private lateinit var doctorsAdapter: DoctorsAdapter
+    private var tvDoctorsCount: TextView? = null
 
     private var hospital: Clinic? = null
 
@@ -37,31 +41,55 @@ class HospitalDetailsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_hospital_details)
 
-        hospital = intent.getSerializableExtra("hospital") as? Clinic
-
-        val toolbar = findViewById<Toolbar>(R.id.toolbarHospital)
-        setSupportActionBar(toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener { finish() }
-        val titleText = "تفاصيل المستشفى"
-        toolbar.title = SpannableString(titleText).apply {
-            setSpan(AbsoluteSizeSpan(15, true), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // مزامنة شريط الحالة مع الترويسة الزمردية المريحة
+        window.statusBarColor = ContextCompat.getColor(this, R.color.header_emerald_lighter_top)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.surface_emerald_soft)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = !ThemeManager.isNightActive(this@HospitalDetailsActivity)
         }
 
+        hospital = intent.getSerializableExtra("hospital") as? Clinic
+
+        findViewById<View>(R.id.btnBackHospital)?.setOnClickListener { finish() }
+
+        val tvHeaderCity = findViewById<TextView>(R.id.tvHospitalHeaderCity)
         val tvTitle = findViewById<TextView>(R.id.tvHospitalTitle)
         val tvLocation = findViewById<TextView>(R.id.tvHospitalLocation)
         val tvStatus = findViewById<TextView>(R.id.tvHospitalDetailStatus)
         val tvHours = findViewById<TextView>(R.id.tvHospitalDetailHours)
+        val ivIcon = findViewById<View>(R.id.ivHospitalDetailIcon)
+        val ivImage = findViewById<ImageView>(R.id.ivHospitalDetailImage)
         val btnCall = findViewById<Button>(R.id.btnCallHospital)
         val btnMap = findViewById<Button>(R.id.btnMapHospital)
+        tvDoctorsCount = findViewById(R.id.tvHospitalDoctorsCount)
         rvDoctors = findViewById(R.id.rvHospitalDoctors)
 
+        tvHeaderCity.text = hospital?.governorate?.takeIf { it.isNotBlank() } ?: "اليمن"
         tvTitle.text = hospital?.name ?: "المستشفى"
-        tvLocation.text = listOfNotNull(hospital?.governorate, hospital?.address).joinToString(" - ")
+        val locText = listOfNotNull(hospital?.governorate, hospital?.address)
+            .filter { it.isNotBlank() }
+            .joinToString(" - ")
+        tvLocation.text = locText.ifEmpty { "اليمن" }
+
+        val clinicImg = hospital?.image
+        if (!clinicImg.isNullOrBlank() && ivImage != null) {
+            val fullUrl = if (clinicImg.startsWith("http")) clinicImg
+            else "${Constants.BASE_URL_LOCAL.removeSuffix("api/v1/")}${clinicImg.removePrefix("/")}"
+            Glide.with(this).load(fullUrl).centerCrop().into(ivImage)
+            ivImage.visibility = View.VISIBLE
+            ivIcon?.visibility = View.GONE
+        } else {
+            ivImage?.visibility = View.GONE
+            ivIcon?.visibility = View.VISIBLE
+        }
 
         val isOpen = hospital?.isOpen ?: true
-        tvStatus.text = if (isOpen) "🟢 مفتوح" else "🔴 مغلق"
-        tvStatus.setTextColor(if (isOpen) 0xFF059669.toInt() else 0xFFDC2626.toInt())
+        tvStatus.text = if (isOpen) "مفتوح" else "مغلق"
+        tvStatus.setBackgroundResource(
+            if (isOpen) R.drawable.bg_status_hospital_open else R.drawable.bg_status_hospital_closed
+        )
+        tvStatus.setTextColor(Color.WHITE)
 
         val hoursDisplay = hospital?.workingHoursDisplay
         if (!hoursDisplay.isNullOrBlank()) {
@@ -70,6 +98,8 @@ class HospitalDetailsActivity : AppCompatActivity() {
         } else {
             tvHours.visibility = View.GONE
         }
+
+        btnCall.text = if (!hospital?.phone.isNullOrBlank()) "اتصال مباشر" else "خدمة العملاء"
 
         btnCall.setOnClickListener {
             val phone = hospital?.phone
@@ -126,7 +156,7 @@ class HospitalDetailsActivity : AppCompatActivity() {
                 val res = apiClient.apiService.getDoctors(clinic = hospital?.name)
                 if (res.success && res.data != null) {
                     val activeDocs = res.data.filter { (it.isActive ?: 1) == 1 && (it.status ?: "approved") == "approved" }
-                    doctorsAdapter.updateData(activeDocs)
+                    bindDoctorsList(activeDocs)
                 } else {
                     fallbackDoctors()
                 }
@@ -142,7 +172,21 @@ class HospitalDetailsActivity : AppCompatActivity() {
             DoctorItem(1, "أحمد خالد", "استشاري طب وجراحة العيون", hName, "صنعاء", "حدة", null, "استشاري طب وجراحة العيون", 12, 5000, 20, 4.9f, 8),
             DoctorItem(4, "محمد اليريمي", "أخصائي جراحة المسالك البولية", hName, "صنعاء", "حدة", null, "أخصائي جراحة المسالك البولية", 10, 4500, 20, 4.8f, 6)
         )
-        doctorsAdapter.updateData(sample)
+        bindDoctorsList(sample)
+    }
+
+    private fun bindDoctorsList(docs: List<DoctorItem>) {
+        doctorsAdapter.updateData(docs)
+        tvDoctorsCount?.apply {
+            text = when (docs.size) {
+                0 -> "لا يوجد أطباء"
+                1 -> "طبيب واحد"
+                2 -> "طبيبان"
+                in 3..10 -> "${docs.size} أطباء"
+                else -> "${docs.size} طبيب"
+            }
+            visibility = View.VISIBLE
+        }
     }
 
     private fun openDoctorBooking(doc: DoctorItem) {

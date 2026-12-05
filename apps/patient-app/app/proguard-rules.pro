@@ -1,63 +1,59 @@
 # ═══════════════════════════════════════════
-# ProGuard Rules — MedicalClinicApp
+# ProGuard / R8 Rules — MedicalClinicApp (Optimized)
 # ═══════════════════════════════════════════
 
-# Keep line numbers for debugging
+# Keep SourceFile & LineNumberTable for readable stack traces
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
+# Annotations & Generics (required for Retrofit + Gson + Hilt)
+-keepattributes Signature,InnerClasses,EnclosingMethod
+-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
+-keepattributes *Annotation*
+
 # Retrofit
--keepattributes Signature, InnerClasses, EnclosingMethod
--keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
 -keepclassmembers,allowshrinking,allowobfuscation interface * {
     @retrofit2.http.* <methods>;
 }
 -dontwarn retrofit2.**
--keep class retrofit2.** { *; }
+-keep,allowshrinking,allowoptimization class retrofit2.** { *; }
 
 # OkHttp
 -dontwarn okhttp3.**
 -dontwarn okio.**
--keep class okhttp3.** { *; }
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
 
-# Gson
--keepattributes Signature
--keep class com.google.gson.** { *; }
+# Gson & TypeToken & Data Models
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
 -keepclassmembers,allowobfuscation class * {
     @com.google.gson.annotations.SerializedName <fields>;
 }
-
-# Data Models (Gson)
 -keep class com.medical.clinic.data.models.** { *; }
+-keep class com.medical.clinic.data.api.** { *; }
+-keep class com.medical.clinic.aura.data.** { *; }
 
-# Hilt
+# Hilt & Dependency Injection
 -keep class dagger.hilt.** { *; }
 -keep class javax.inject.** { *; }
 -keep class * extends dagger.hilt.android.internal.managers.ViewComponentManager$FragmentContextWrapper { *; }
+
+# AndroidManifest / NFC / Keep components
+-keep @androidx.annotation.Keep class * { *; }
+-keepclassmembers class * {
+    @androidx.annotation.Keep *;
+}
+-keep class com.medical.clinic.nfc.PatientHceService { *; }
 
 # Glide
 -keep public class * implements com.bumptech.glide.module.GlideModule
 -keep class * extends com.bumptech.glide.module.AppGlideModule { <init>(...); }
 
-# Lottie
--dontwarn com.airbnb.lottie.**
-
-# MPAndroidChart
--keep class com.github.mikephil.charting.** { *; }
-
 # Coroutines
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
-# Keep entire app package intact
--keep class com.medical.clinic.** { *; }
--dontwarn **
+-keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
 
-
-# Ensure API & Models are never obfuscated or stripped by R8
--keep class com.medical.clinic.data.api.** { *; }
--keepclassmembers class com.medical.clinic.data.api.** { *; }
--keep class com.medical.clinic.data.models.** { *; }
--keepclassmembers class com.medical.clinic.data.models.** { *; }
--keepclassmembers class * {
-    @com.google.gson.annotations.SerializedName <fields>;
-}
--keepattributes *Annotation*
+# Avoid R8 warnings on optional platform references
+-dontwarn java.lang.invoke.**
+-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement

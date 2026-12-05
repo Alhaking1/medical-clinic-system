@@ -40,7 +40,7 @@ object LuxuryDialogs {
         (view.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
 
         val ivAvatar = view.findViewById<ImageView>(R.id.ivSheetDocAvatar)
-        val tvEmoji = view.findViewById<TextView>(R.id.tvSheetDocEmoji)
+        val ivDefaultIcon = view.findViewById<View?>(R.id.ivSheetDocDefaultIcon)
         val tvName = view.findViewById<TextView>(R.id.tvSheetDocName)
         val tvSpecialty = view.findViewById<TextView>(R.id.tvSheetDocSpecialty)
         val tvClinic = view.findViewById<TextView>(R.id.tvSheetDocClinic)
@@ -55,11 +55,11 @@ object LuxuryDialogs {
         tvName.text = doctor.displayName
         tvSpecialty.text = doctor.specialty
         val locationParts = listOfNotNull(doctor.clinicName, doctor.governorate).filter { it.isNotBlank() }
-        tvClinic.text = if (locationParts.isNotEmpty()) "🏥 ${locationParts.joinToString(" • ")}" else "🏥 عيادة تخصصية"
+        tvClinic.text = if (locationParts.isNotEmpty()) locationParts.joinToString(" • ") else "عيادة تخصصية"
 
         val years = doctor.experienceYears ?: 0
         tvExp.text = if (years > 0) "$years سنوات" else "معتمد"
-        tvRating.text = if (doctor.rating != null && doctor.rating > 0f) "⭐ ${doctor.rating}" else "⭐ جديد"
+        tvRating.text = if (doctor.rating != null && doctor.rating > 0f) "★ ${doctor.rating}" else "★ جديد"
         val finalFee = doctor.discountedFee ?: doctor.consultationFee ?: 0
         tvFee.text = "${String.format(java.util.Locale.US, "%,d", finalFee)} ر.ي"
 
@@ -67,7 +67,7 @@ object LuxuryDialogs {
             ?: "طبيب معتمد في منظومة طبيبك لتقديم الاستشارات والفحوصات الطبية بدقة وعناية."
 
         if (!doctor.clinicWorkingHours.isNullOrBlank()) {
-            tvHours.text = "🕒 أوقات الدوام: ${doctor.clinicWorkingHours}"
+            tvHours.text = "أوقات الدوام: ${doctor.clinicWorkingHours}"
             tvHours.visibility = View.VISIBLE
         } else {
             tvHours.visibility = View.GONE
@@ -80,10 +80,10 @@ object LuxuryDialogs {
                 if (avatarUrl.startsWith("/")) avatarUrl else "/$avatarUrl"
             Glide.with(context).load(fullUrl).circleCrop().into(ivAvatar)
             ivAvatar.visibility = View.VISIBLE
-            tvEmoji.visibility = View.GONE
+            ivDefaultIcon?.visibility = View.GONE
         } else {
             ivAvatar.visibility = View.GONE
-            tvEmoji.visibility = View.VISIBLE
+            ivDefaultIcon?.visibility = View.VISIBLE
         }
 
         btnBook.setOnClickListener {

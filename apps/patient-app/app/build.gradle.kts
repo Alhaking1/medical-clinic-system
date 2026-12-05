@@ -34,6 +34,9 @@ android {
 
         // 🆕 BuildConfig — BASE_URL (الخادم المحلي عبر الشبكة)
         buildConfigField("String", "BASE_URL", "\"http://192.168.0.45:8080/api/v1/\"")
+
+        // تقليص حزم اللغات غير المستخدمة في الموارد والمكتبات إلى العربية والإنجليزية فقط
+        resourceConfigurations += listOf("ar", "en")
     }
 
     signingConfigs {
@@ -54,8 +57,8 @@ android {
         }
         release {
             isMinifyEnabled = true
-            isShrinkResources = false
-            signingConfig = signingConfigs.findByName("release")
+            isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -84,6 +87,11 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/*.version"
+            excludes += "/META-INF/DEPENDENCIES"
+            excludes += "/META-INF/LICENSE*"
+            excludes += "/META-INF/NOTICE*"
+            excludes += "DebugProbesKt.bin"
         }
     }
 
@@ -113,9 +121,6 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
 
-    implementation("androidx.navigation:navigation-fragment-ktx:2.8.4")
-    implementation("androidx.navigation:navigation-ui-ktx:2.8.4")
-
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
 
@@ -125,21 +130,16 @@ dependencies {
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
 
     implementation("com.google.dagger:hilt-android:2.52")
     kapt("com.google.dagger:hilt-compiler:2.52")
     implementation("androidx.hilt:hilt-navigation-fragment:1.2.0")
 
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("androidx.biometric:biometric:1.1.0")
 
     implementation("com.google.code.gson:gson:2.11.0")
     implementation("com.github.bumptech.glide:glide:4.16.0")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.79")
-    // Standard ActivityResultContracts
-    implementation("com.airbnb.android:lottie:6.6.0")
 
     // ═══════════════════════════════════════════
     // Google Sign-In (Credential Manager)
@@ -149,8 +149,6 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("com.google.android.gms:play-services-base:18.5.0")
     implementation("com.google.android.gms:play-services-auth:21.2.0")
-    implementation("com.facebook.shimmer:shimmer:0.5.0")
-    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 
     // ═══════════════════════════════════════════
     // AURA — Jetpack Compose
@@ -159,7 +157,7 @@ dependencies {
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")

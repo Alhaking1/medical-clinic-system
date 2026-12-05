@@ -5,20 +5,20 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginVertical="6dp"
-    app:cardBackgroundColor="@color/surface_dark_elevated"
-    app:cardCornerRadius="22dp"
-    app:cardElevation="4dp"
-    app:strokeColor="@color/border_field"
-    app:strokeWidth="1dp">
+    app:cardBackgroundColor="@color/transparent"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="3dp"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_card_emerald_lighter"
         android:orientation="vertical"
         android:padding="14dp"
         android:layoutDirection="rtl">
 
-        <!-- القسم العلوي: صورة الطبيب والمعلومات والتقييم -->
+        <!-- القسم العلوي: أيقونة/صورة الطبيب والمعلومات والتقييم -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,28 +27,22 @@
 
             <FrameLayout
                 android:id="@+id/flDoctorAvatar"
-                android:layout_width="58dp"
-                android:layout_height="58dp">
+                android:layout_width="56dp"
+                android:layout_height="56dp">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:layout_gravity="center"
-                    app:cardBackgroundColor="@color/brand_primary_soft"
-                    app:cardCornerRadius="29dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/brand_primary"
-                    app:strokeWidth="1.5dp">
+                <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_avatar_doctor_soft">
 
-                    <TextView
-                        android:id="@+id/tvDoctorEmoji"
+                    <ImageView
+                        android:id="@+id/ivDoctorDefaultIcon"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@drawable/bg_avatar_doctor"
-                        android:gravity="center"
-                        android:text="@string/item_doctor_card_text_1"
-                        android:textColor="#FFFFFF"
-                        android:textSize="24sp" />
+                        android:padding="13dp"
+                        android:src="@drawable/ic_doctor"
+                        app:tint="@color/brand_accent_price"
+                        android:contentDescription="الطبيب" />
 
                     <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/ivDoctorAvatar"
@@ -57,7 +51,7 @@
                         android:scaleType="centerCrop"
                         android:visibility="gone"
                         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
-                </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
             </FrameLayout>
 
             <LinearLayout
@@ -94,11 +88,11 @@
                         android:background="@drawable/bg_rating_gold"
                         android:fontFamily="@font/font_cairo"
                         android:maxLines="1"
-                        android:paddingHorizontal="8dp"
+                        android:paddingHorizontal="9dp"
                         android:paddingVertical="2dp"
                         android:singleLine="true"
                         android:text="@string/item_doctor_card_text_3"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/rating_pill_text"
                         android:textSize="10.5sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
@@ -113,30 +107,45 @@
                     android:fontFamily="@font/font_cairo"
                     android:maxLines="1"
                     android:text="@string/item_doctor_card_text_4"
-                    android:textColor="@color/brand_primary"
+                    android:textColor="@color/brand_primary_light"
                     android:textSize="12.5sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvDoctorClinic"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:ellipsize="end"
-                    android:fontFamily="@font/font_cairo"
-                    android:maxLines="1"
-                    android:text="@string/item_doctor_card_text_5"
-                    android:textColor="@color/on_surface_dark_tertiary"
-                    android:textSize="11.5sp" />
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:src="@drawable/ic_hospital_building"
+                        app:tint="@color/brand_primary_light"
+                        android:contentDescription="العيادة" />
+
+                    <TextView
+                        android:id="@+id/tvDoctorClinic"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/font_cairo"
+                        android:maxLines="1"
+                        android:text="@string/item_doctor_card_text_5"
+                        android:textColor="@color/on_surface_dark_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- خط فاصل ناعم -->
+        <!-- خط فاصل زمردي ناعم -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginVertical="10dp"
-            android:background="@color/divider" />
+            android:background="@color/divider_emerald_soft" />
 
         <!-- الشريط السفلي: سعر الكشف + ملف الطبيب + حجز -->
         <LinearLayout
@@ -148,17 +157,16 @@
             <TextView
                 android:id="@+id/tvDoctorFee"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_status_confirmed"
-                android:backgroundTint="@color/brand_primary_soft"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_fee_pill_soft"
                 android:fontFamily="@font/font_cairo"
+                android:gravity="center"
                 android:maxLines="1"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
+                android:paddingHorizontal="11dp"
                 android:singleLine="true"
                 android:text="@string/item_doctor_card_text_6"
-                android:textColor="@color/brand_primary"
-                android:textSize="12sp"
+                android:textColor="@color/brand_accent_price"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -176,7 +184,7 @@
                 android:id="@+id/tvDoctorProfileBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
-                android:background="@drawable/bg_pill_outline_subtle"
+                android:background="@drawable/bg_pill_outline_emerald_soft"
                 android:fontFamily="@font/font_cairo"
                 android:gravity="center"
                 android:maxLines="1"
@@ -197,7 +205,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="74dp"
-                android:paddingHorizontal="14dp"
+                android:paddingHorizontal="15dp"
                 android:text="@string/item_doctor_card_text_8"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"

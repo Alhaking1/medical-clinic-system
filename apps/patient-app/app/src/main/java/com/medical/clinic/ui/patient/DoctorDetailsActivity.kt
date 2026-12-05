@@ -18,6 +18,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.card.MaterialCardView
 import com.medical.clinic.BuildConfig
@@ -32,6 +34,7 @@ import com.medical.clinic.ui.auth.RegisterPatientActivity
 import com.medical.clinic.ui.chat.ChatActivity
 import com.medical.clinic.ui.main.MainActivity
 import com.medical.clinic.utils.DateTimeUtils
+import com.medical.clinic.utils.ThemeManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -85,6 +88,14 @@ class DoctorDetailsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_doctor_details)
 
+        // مزامنة شريط الحالة والتنقل مع شاشة الحجز المريحة
+        window.statusBarColor = ContextCompat.getColor(this, R.color.header_emerald_lighter_top)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.surface_emerald_soft)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = !ThemeManager.isNightActive(this@DoctorDetailsActivity)
+        }
+
         doctor = intent.getSerializableExtra("doctor") as? DoctorItem
 
         findViewById<ImageButton>(R.id.btnBackBooking)?.setOnClickListener { finish() }
@@ -112,7 +123,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
 
         val docRating = doctor?.rating
         if (docRating != null && docRating > 0f) {
-            tvRatingPill?.text = "⭐ $docRating"
+            tvRatingPill?.text = "★ $docRating"
             tvRatingPill?.visibility = View.VISIBLE
         } else {
             tvRatingPill?.visibility = View.GONE
@@ -154,7 +165,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
         refreshPatientWalletBalance()
 
         val btnChat = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDoctorChat)
-        btnChat?.text = "💬 مراسلة العيادة"
+        btnChat?.text = "مراسلة العيادة"
 
         btnChat?.setOnClickListener {
             if (!sessionManager.isLoggedIn()) {
@@ -259,14 +270,16 @@ class DoctorDetailsActivity : AppCompatActivity() {
     }
 
     private fun setupOptionCardsSelection() {
-        val activeColor = ContextCompat.getColor(this, R.color.brand_primary)
-        val activeSoftBg = ContextCompat.getColor(this, R.color.brand_primary_soft)
-        val idleSurface = ContextCompat.getColor(this, R.color.surface_dark_elevated)
-        val idleBorder = ContextCompat.getColor(this, R.color.border_field)
+        val activeStrokeColor = ContextCompat.getColor(this, R.color.brand_primary_light)
+        val activeTextColor = ContextCompat.getColor(this, R.color.brand_accent_price)
+        val activeSoftBg = ContextCompat.getColor(this, R.color.card_emerald_active_bg)
+        val idleSurface = ContextCompat.getColor(this, R.color.card_emerald_soft_bg)
+        val idleBorder = ContextCompat.getColor(this, R.color.card_emerald_soft_stroke)
         val secondaryText = ContextCompat.getColor(this, R.color.on_surface_dark_secondary)
         val density = resources.displayMetrics.density
         val activeStroke = (1.6f * density).toInt()
         val idleStroke = (1f * density).toInt()
+        val activeElevation = 2f * density
 
         val cardClinic = findViewById<MaterialCardView>(R.id.cardTypeClinic)
         val cardOnlineType = findViewById<MaterialCardView>(R.id.cardTypeOnline)
@@ -275,15 +288,15 @@ class DoctorDetailsActivity : AppCompatActivity() {
 
         fun applyConsultationType(isOnline: Boolean) {
             selectedConsultationType = if (isOnline) "online" else "clinic"
-            cardClinic?.strokeColor = if (!isOnline) activeColor else idleBorder
+            cardClinic?.strokeColor = if (!isOnline) activeStrokeColor else idleBorder
             cardClinic?.strokeWidth = if (!isOnline) activeStroke else idleStroke
             cardClinic?.setCardBackgroundColor(if (!isOnline) activeSoftBg else idleSurface)
-            tvClinicCheck?.setTextColor(if (!isOnline) activeColor else secondaryText)
+            tvClinicCheck?.setTextColor(if (!isOnline) activeTextColor else secondaryText)
 
-            cardOnlineType?.strokeColor = if (isOnline) activeColor else idleBorder
+            cardOnlineType?.strokeColor = if (isOnline) activeStrokeColor else idleBorder
             cardOnlineType?.strokeWidth = if (isOnline) activeStroke else idleStroke
             cardOnlineType?.setCardBackgroundColor(if (isOnline) activeSoftBg else idleSurface)
-            tvOnlineCheck?.setTextColor(if (isOnline) activeColor else secondaryText)
+            tvOnlineCheck?.setTextColor(if (isOnline) activeTextColor else secondaryText)
         }
         cardClinic?.setOnClickListener { applyConsultationType(false) }
         cardOnlineType?.setOnClickListener { applyConsultationType(true) }
@@ -301,12 +314,24 @@ class DoctorDetailsActivity : AppCompatActivity() {
             rbWallet?.isChecked = method == "wallet"
             rbOnlinePay?.isChecked = method == "online"
 
-            cardCash?.strokeColor = if (method == "cash") activeColor else idleBorder
-            cardCash?.strokeWidth = if (method == "cash") activeStroke else idleStroke
-            cardWallet?.strokeColor = if (method == "wallet") activeColor else idleBorder
-            cardWallet?.strokeWidth = if (method == "wallet") activeStroke else idleStroke
-            cardPayOnline?.strokeColor = if (method == "online") activeColor else idleBorder
-            cardPayOnline?.strokeWidth = if (method == "online") activeStroke else idleStroke
+            val cashSelected = method == "cash"
+            val walletSelected = method == "wallet"
+            val onlineSelected = method == "online"
+
+            cardCash?.strokeColor = if (cashSelected) activeStrokeColor else idleBorder
+            cardCash?.strokeWidth = if (cashSelected) activeStroke else idleStroke
+            cardCash?.setCardBackgroundColor(if (cashSelected) activeSoftBg else idleSurface)
+            cardCash?.cardElevation = if (cashSelected) activeElevation else 0f
+
+            cardWallet?.strokeColor = if (walletSelected) activeStrokeColor else idleBorder
+            cardWallet?.strokeWidth = if (walletSelected) activeStroke else idleStroke
+            cardWallet?.setCardBackgroundColor(if (walletSelected) activeSoftBg else idleSurface)
+            cardWallet?.cardElevation = if (walletSelected) activeElevation else 0f
+
+            cardPayOnline?.strokeColor = if (onlineSelected) activeStrokeColor else idleBorder
+            cardPayOnline?.strokeWidth = if (onlineSelected) activeStroke else idleStroke
+            cardPayOnline?.setCardBackgroundColor(if (onlineSelected) activeSoftBg else idleSurface)
+            cardPayOnline?.cardElevation = if (onlineSelected) activeElevation else 0f
 
             updatePriceDisplay()
         }
@@ -404,7 +429,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
         tvTotalPrice.text = String.format(Locale.US, "%,d ر.ي", finalFee)
         val priceColor = ContextCompat.getColor(
             this,
-            if (isDiscountEligible) R.color.brand_primary else R.color.on_surface_dark
+            if (isDiscountEligible) R.color.brand_accent_price else R.color.on_surface_dark
         )
         tvTotalPrice.setTextColor(priceColor)
     }
@@ -452,21 +477,32 @@ class DoctorDetailsActivity : AppCompatActivity() {
         rgPeriods.removeAllViews()
         selectedPeriodId = -1
 
+        val cairoFont = ResourcesCompat.getFont(this, R.font.font_cairo)
+        val density = resources.displayMetrics.density
+        val padH = (14 * density).toInt()
+        val padV = (11 * density).toInt()
+        val tintList = android.content.res.ColorStateList.valueOf(
+            ContextCompat.getColor(this, R.color.brand_primary_light)
+        )
+
         var firstSelectableSet = false
         for (period in periods) {
             val rb = RadioButton(this).apply {
                 id = View.generateViewId()
                 tag = period.id
                 text = period.displayText
+                typeface = cairoFont
+                buttonTintList = tintList
                 setTextColor(ContextCompat.getColor(this@DoctorDetailsActivity, R.color.on_surface_dark))
                 textSize = 13f
-                setPadding(24, 24, 24, 24)
-                setBackgroundResource(R.drawable.bg_input_field)
+                setPadding(padH, padV, padH, padV)
+                setBackgroundResource(R.drawable.bg_period_slot_selector)
+                alpha = if (period.isFull) 0.55f else 1f
                 val params = RadioGroup.LayoutParams(
                     RadioGroup.LayoutParams.MATCH_PARENT,
                     RadioGroup.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    bottomMargin = 16
+                    bottomMargin = (8 * density).toInt()
                 }
                 layoutParams = params
                 isEnabled = !period.isFull

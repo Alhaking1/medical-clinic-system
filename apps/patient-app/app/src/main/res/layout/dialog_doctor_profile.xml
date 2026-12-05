@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/bg_patient_bottom_nav"
+    android:background="@drawable/bg_bottom_sheet_emerald_soft"
     android:paddingHorizontal="20dp"
     android:paddingTop="12dp"
     android:paddingBottom="22dp"
@@ -17,7 +17,7 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_pill_status_upcoming"
-        android:backgroundTint="@color/border_field"
+        android:backgroundTint="@color/card_emerald_soft_stroke"
         android:layout_marginBottom="16dp" />
 
     <!-- رأس ملف الطبيب -->
@@ -30,16 +30,16 @@
         <FrameLayout
             android:layout_width="64dp"
             android:layout_height="64dp"
-            android:background="@drawable/bg_circle_primary"
-            android:backgroundTint="@color/brand_primary_soft">
+            android:background="@drawable/bg_avatar_doctor_soft">
 
-            <TextView
-                android:id="@+id/tvSheetDocEmoji"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="@string/dialog_doctor_profile_text_1"
-                android:textSize="28sp" />
+            <ImageView
+                android:id="@+id/ivSheetDocDefaultIcon"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="15dp"
+                android:src="@drawable/ic_doctor"
+                app:tint="@color/brand_accent_price"
+                android:contentDescription="الطبيب" />
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/ivSheetDocAvatar"
@@ -72,13 +72,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:background="@drawable/bg_pill_status_confirmed"
-                android:backgroundTint="@color/brand_primary_soft"
+                android:background="@drawable/bg_fee_pill_soft"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="2dp"
                 android:text="@string/dialog_doctor_profile_text_3"
                 android:fontFamily="@font/font_cairo"
-                android:textColor="@color/brand_primary"
+                android:textColor="@color/brand_accent_price"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -110,8 +109,8 @@
             app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/border_field"
-            app:cardBackgroundColor="@color/surface_dark">
+            app:strokeColor="@color/card_emerald_soft_stroke"
+            app:cardBackgroundColor="@color/card_emerald_soft_bg">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -147,8 +146,8 @@
             app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/border_field"
-            app:cardBackgroundColor="@color/surface_dark">
+            app:strokeColor="@color/card_emerald_soft_stroke"
+            app:cardBackgroundColor="@color/card_emerald_soft_bg">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -184,8 +183,8 @@
             app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/border_field"
-            app:cardBackgroundColor="@color/surface_dark">
+            app:strokeColor="@color/card_emerald_soft_stroke"
+            app:cardBackgroundColor="@color/card_emerald_soft_bg">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -222,8 +221,8 @@
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/border_field"
-        app:cardBackgroundColor="@color/surface_dark">
+        app:strokeColor="@color/card_emerald_soft_stroke"
+        app:cardBackgroundColor="@color/card_emerald_soft_bg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -277,6 +276,7 @@
             android:layout_height="46dp"
             android:layout_weight="1.5"
             android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_button_doctor"
             android:text="@string/dialog_doctor_profile_text_14"
             android:fontFamily="@font/font_cairo"
             android:textColor="#FFFFFF"
@@ -285,7 +285,7 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             app:cornerRadius="13dp"
-            app:backgroundTint="@color/brand_primary" />
+            app:backgroundTint="@null" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSheetCloseDoc"
@@ -302,7 +302,8 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             app:cornerRadius="13dp"
-            app:strokeColor="@color/border_field"
+            app:backgroundTint="@color/card_emerald_soft_bg"
+            app:strokeColor="@color/card_emerald_soft_stroke"
             app:strokeWidth="1dp" />
     </LinearLayout>
 </LinearLayout>

@@ -5,33 +5,32 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="3dp"
     android:layout_marginBottom="4dp"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="1.5dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/brand_stroke_alpha"
-    app:cardBackgroundColor="@color/surface_dark_elevated">
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+    app:strokeWidth="0dp"
+    app:cardBackgroundColor="@color/transparent">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="@drawable/bg_card_3d_glass"
-        android:padding="10dp"
+        android:background="@drawable/bg_card_emerald_lighter"
+        android:padding="11dp"
         android:layoutDirection="rtl">
 
         <FrameLayout
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/bg_circle_soft_teal">
+            android:background="@drawable/bg_avatar_doctor_soft">
 
             <ImageView
                 android:id="@+id/ivDocCardAvatar"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_nav_profile"
-                app:tint="@color/brand_primary"
+                android:src="@drawable/ic_doctor"
+                app:tint="@color/brand_accent_price"
                 android:contentDescription="صورة الطبيب" />
         </FrameLayout>
 
@@ -79,8 +78,9 @@
             android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
-            app:backgroundTint="@color/brand_primary"
-            app:cornerRadius="10dp"
+            android:background="@drawable/bg_button_doctor"
+            app:backgroundTint="@null"
+            app:cornerRadius="11dp"
             android:paddingHorizontal="12dp"
             android:insetTop="0dp"
             android:insetBottom="0dp" />
