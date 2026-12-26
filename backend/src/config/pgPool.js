@@ -9,7 +9,18 @@ const { Pool, types } = pg;
 // Return BIGINT / int8 (including COUNT(*)) as JS numbers to match better-sqlite3 behavior
 types.setTypeParser(20, (val) => (val === null ? null : Number(val)));
 
-const connectionString = process.env.DATABASE_URL;
+let connectionString = process.env.DATABASE_URL;
+const isServerless = Boolean(process.env.VERCEL);
+
+// On serverless (Vercel), automatically use Supabase Transaction Pooler (port 6543)
+// to avoid EMAXCONNSESSION (pool_size: 15) on Session Pooler (port 5432).
+if (
+  isServerless &&
+  connectionString &&
+  /\.pooler\.supabase\.com:5432\b/i.test(connectionString)
+) {
+  connectionString = connectionString.replace(/:5432\b/, ':6543');
+}
 
 export const isPostgresConfigured = Boolean(
   connectionString &&
@@ -21,9 +32,10 @@ export const pgPool = isPostgresConfigured
   ? new Pool({
       connectionString,
       ssl: { rejectUnauthorized: false },
-      max: Number(process.env.PG_POOL_MAX || (process.env.VERCEL ? 5 : 10)),
-      idleTimeoutMillis: 30000,
+      max: Number(process.env.PG_POOL_MAX || (isServerless ? 2 : 10)),
+      idleTimeoutMillis: isServerless ? 5000 : 30000,
       connectionTimeoutMillis: 25000,
+      allowExitOnIdle: isServerless,
     })
   : null;
 

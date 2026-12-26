@@ -10,17 +10,19 @@ let db;
 if (isPostgresConfigured) {
   db = pgDb;
   console.log('✅ قاعدة البيانات: وضع PostgreSQL / Supabase مفعل');
-  checkSupabaseConnection()
-    .then((status) => {
-      if (status.connected) {
-        console.log(`   🐘 Supabase متصل بنجاح (${status.tables} جدول)`);
-      } else {
-        console.warn('   ⚠️ تعذر الاتصال بـ Supabase:', status.reason);
-      }
-    })
-    .catch((err) => {
-      console.error('   ❌ خطأ فحص اتصال Supabase:', err.message);
-    });
+  if (!process.env.VERCEL) {
+    checkSupabaseConnection()
+      .then((status) => {
+        if (status.connected) {
+          console.log(`   🐘 Supabase متصل بنجاح (${status.tables} جدول)`);
+        } else {
+          console.warn('   ⚠️ تعذر الاتصال بـ Supabase:', status.reason);
+        }
+      })
+      .catch((err) => {
+        console.error('   ❌ خطأ فحص اتصال Supabase:', err.message);
+      });
+  }
 } else {
   const { default: Database } = await import('better-sqlite3');
   const dbPath = process.env.DATABASE_PATH || './data/medical.db';
