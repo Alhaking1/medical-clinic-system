@@ -21,7 +21,7 @@ export const pgPool = isPostgresConfigured
   ? new Pool({
       connectionString,
       ssl: { rejectUnauthorized: false },
-      max: Number(process.env.PG_POOL_MAX || 10),
+      max: Number(process.env.PG_POOL_MAX || (process.env.VERCEL ? 5 : 10)),
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 25000,
     })

@@ -134,29 +134,28 @@ export function calculateClinicWorkingStatus(clinic) {
 router.get('/', async (req, res) => {
   try {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    const clinics = await db.prepare('SELECT * FROM clinics WHERE is_active = 1 ORDER BY name').all();
+    const clinics = await db.prepare(`
+      SELECT c.*,
+        (SELECT COUNT(DISTINCT d.id)
+         FROM doctors d
+         LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
+         WHERE (dc.clinic_id = c.id OR d.clinic_name = c.name)
+           AND d.is_deleted = 0
+           AND d.status = 'approved'
+           AND d.is_active = 1) AS doctors_count,
+        (SELECT COUNT(*) FROM secretaries s WHERE s.clinic_id = c.id) AS secretaries_count
+      FROM clinics c
+      WHERE c.is_active = 1
+      ORDER BY c.name
+    `).all();
 
-    const stmtDoctorCount = db.prepare(`
-      SELECT COUNT(DISTINCT d.id) as count
-      FROM doctors d
-      LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
-      WHERE (dc.clinic_id = ? OR d.clinic_name = ?)
-      AND d.is_deleted = 0
-      AND d.status = 'approved'
-      AND d.is_active = 1
-    `);
-
-    const stmtSecCount = db.prepare('SELECT COUNT(*) as count FROM secretaries WHERE clinic_id = ?');
-
-    const result = await Promise.all(clinics.map(async (clinic) => {
-      const count = await stmtDoctorCount.get(clinic.id, clinic.name);
-      const secCount = await stmtSecCount.get(clinic.id);
+    const result = clinics.map((clinic) => {
       const sched = calculateClinicWorkingStatus(clinic);
 
       return {
         ...clinic,
-        doctors_count: count ? count.count : 0,
-        secretaries_count: secCount ? secCount.count : 0,
+        doctors_count: clinic.doctors_count || 0,
+        secretaries_count: clinic.secretaries_count || 0,
         is_24_hours: sched.is_24_hours,
         schedule_type: sched.schedule_type,
         is_open: sched.is_open,
@@ -166,7 +165,7 @@ router.get('/', async (req, res) => {
         close_time: sched.close_time,
         weekly_schedule: sched.weekly_schedule
       };
-    }));
+    });
 
     res.json({ success: true, data: result });
   } catch (err) {
