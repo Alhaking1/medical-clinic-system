@@ -297,34 +297,7 @@ router.post('/google-login-staff', async (req, res) => {
     const newUser = await db.prepare(`SELECT * FROM ${table} WHERE id = ?`).
     get(result.lastInsertRowid);
 
-    // ✅ إضافة registration_request
-    try {
-      const rrRes = await db.prepare(`
-        INSERT INTO registration_requests (type, user_id, data, status)
-        VALUES (?, ?, ?, 'pending')
-      `).run(
-        role,
-        newUser.id,
-        JSON.stringify({
-          full_name: fullName,
-          email: email,
-          method: 'google',
-          role: role
-        })
-      );
-
-      const roleAr = role === 'doctor' ? 'طبيب' : 'سكرتيرة';
-      await notifyAdmins(
-        `طلب اعتماد ${roleAr} جديد (Google) 🩺`,
-        `سجل ${roleAr} جديد: ${fullName || email} عبر Google وهو بانتظار الاعتماد.`,
-        `${role}_registration_request`,
-        { request_id: rrRes.lastInsertRowid, user_id: newUser.id, type: role }
-      );
-    } catch (e) {
-      console.error('⚠️ فشل إنشاء registration_request:', e.message);
-    }
-
-    // إصدار جلسة قصيرة المدة مع Refresh Token
+    // لا نُنشئ طلب مراجعة (registration_request) حتى يُكمل الطبيب/السكرتيرة بياناته فعلياً
     const session = await issueUserSession(newUser, role);
 
     return res.status(201).json({
@@ -336,7 +309,7 @@ router.post('/google-login-staff', async (req, res) => {
       user: {
         id: newUser.id,
         full_name: newUser.full_name,
-        email: newUser.email,
+        email: newUser.email || email,
         avatar: newUser.avatar,
         role,
         type: role,
