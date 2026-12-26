@@ -158,12 +158,12 @@ router.post('/google-login-staff', async (req, res) => {
 
     if (role === 'doctor') {
       user = await db.prepare(
-        'SELECT * FROM doctors WHERE LOWER(email) = ? AND is_deleted = 0'
-      ).get(email);
+        'SELECT * FROM doctors WHERE LOWER(TRIM(email)) = LOWER(?) AND is_deleted = 0 ORDER BY (CASE WHEN status = \'approved\' THEN 0 ELSE 1 END), id DESC LIMIT 1'
+      ).get(email.trim());
     } else {
       user = await db.prepare(
-        'SELECT * FROM secretaries WHERE LOWER(email) = ?'
-      ).get(email);
+        'SELECT * FROM secretaries WHERE LOWER(TRIM(email)) = LOWER(?) ORDER BY (CASE WHEN status = \'approved\' THEN 0 ELSE 1 END), id DESC LIMIT 1'
+      ).get(email.trim());
     }
 
     // ═══════════════════════════════════════════
