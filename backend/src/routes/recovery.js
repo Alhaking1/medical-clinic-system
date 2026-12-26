@@ -1,24 +1,36 @@
 import express from 'express';
+import crypto from 'crypto';
+import { OAuth2Client } from 'google-auth-library';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
+import { authLimiter } from '../middleware/rateLimiters.js';
 
 const router = express.Router();
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_WEB_CLIENT_ID || '399127188969-459at9sedg9ech13b45m3cm2ok6oh2ra.apps.googleusercontent.com';
+const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
+
+function createSingleUseResetToken() {
+  const resetToken = crypto.randomBytes(32).toString('hex');
+  const resetTokenHash = crypto.createHash('sha256').update(resetToken).digest('hex');
+  const resetExpiresAt = Date.now() + 15 * 60 * 1000; // 15 دقيقة فقط
+  return { resetToken, resetTokenHash, resetExpiresAt };
+}
 
 // ═══════════════════════════════════════════
 // 🔓 PUBLIC — حالة طلب الاستعادة (للتطبيق)
 // ═══════════════════════════════════════════
-router.get('/status/:phone', (req, res) => {
+router.get('/status/:phone', authLimiter, async (req, res) => {
   try {
     const cleanPhone = String(req.params.phone || '').trim().replace(/^(\+?967)/, '');
 
     if (!/^[0-9]{9}$/.test(cleanPhone)) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف غير صحيح',
+        message: 'رقم الهاتف غير صحيح'
       });
     }
 
-    const request = db.prepare(`
+    const request = await db.prepare(`
       SELECT id, user_id, status, data, created_at, reviewed_at, notes
       FROM registration_requests
       WHERE type = 'password_reset'
@@ -32,13 +44,13 @@ router.get('/status/:phone', (req, res) => {
         success: true,
         has_request: false,
         status: null,
-        message: 'لا يوجد طلب استعادة سابق',
+        message: 'لا يوجد طلب استعادة سابق'
       });
     }
 
     // اقرأ user_type المحفوظ في data
     let submittedData = {};
-    try { submittedData = JSON.parse(request.data || '{}'); } catch (e) {}
+    try {submittedData = JSON.parse(request.data || '{}');} catch (e) {}
 
     const savedUserType = submittedData.user_type;
 
@@ -48,48 +60,47 @@ router.get('/status/:phone', (req, res) => {
     // اعتمد على user_type المحفوظ أولاً
     if (savedUserType) {
       if (savedUserType === 'patient') {
-        const p = db.prepare('SELECT full_name FROM patients WHERE id = ?').get(request.user_id);
-        if (p) { userName = p.full_name; userRole = 'patient'; }
+        const p = await db.prepare('SELECT full_name FROM patients WHERE id = ?').get(request.user_id);
+        if (p) {userName = p.full_name;userRole = 'patient';}
       } else if (savedUserType === 'doctor') {
-        const d = db.prepare('SELECT full_name FROM doctors WHERE id = ?').get(request.user_id);
-        if (d) { userName = d.full_name; userRole = 'doctor'; }
+        const d = await db.prepare('SELECT full_name FROM doctors WHERE id = ?').get(request.user_id);
+        if (d) {userName = d.full_name;userRole = 'doctor';}
       } else if (savedUserType === 'secretary') {
-        const s = db.prepare('SELECT full_name FROM secretaries WHERE id = ?').get(request.user_id);
-        if (s) { userName = s.full_name; userRole = 'secretary'; }
+        const s = await db.prepare('SELECT full_name FROM secretaries WHERE id = ?').get(request.user_id);
+        if (s) {userName = s.full_name;userRole = 'secretary';}
       }
     }
 
     // fallback: ابحث في كل الجداول
     if (!userName) {
-      const patient = db.prepare('SELECT full_name FROM patients WHERE id = ?').get(request.user_id);
-      if (patient) { userName = patient.full_name; userRole = 'patient'; }
+      const patient = await db.prepare('SELECT full_name FROM patients WHERE id = ?').get(request.user_id);
+      if (patient) {userName = patient.full_name;userRole = 'patient';}
 
       if (!userName) {
-        const doctor = db.prepare('SELECT full_name FROM doctors WHERE id = ?').get(request.user_id);
-        if (doctor) { userName = doctor.full_name; userRole = 'doctor'; }
+        const doctor = await db.prepare('SELECT full_name FROM doctors WHERE id = ?').get(request.user_id);
+        if (doctor) {userName = doctor.full_name;userRole = 'doctor';}
       }
 
       if (!userName) {
-        const secretary = db.prepare('SELECT full_name FROM secretaries WHERE id = ?').get(request.user_id);
-        if (secretary) { userName = secretary.full_name; userRole = 'secretary'; }
+        const secretary = await db.prepare('SELECT full_name FROM secretaries WHERE id = ?').get(request.user_id);
+        if (secretary) {userName = secretary.full_name;userRole = 'secretary';}
       }
     }
 
     let message = 'طلبك قيد المراجعة من قبل الإدارة';
-    if (request.status === 'approved') message = 'تم اعتماد طلبك. يرجى تعيين كلمة مرور جديدة';
-    else if (request.status === 'rejected') message = request.notes || 'تم رفض طلبك. تواصل مع الدعم';
+    if (request.status === 'approved') message = 'تم اعتماد طلبك. يرجى تعيين كلمة مرور جديدة';else
+    if (request.status === 'rejected') message = request.notes || 'تم رفض طلبك. تواصل مع الدعم';
 
     return res.json({
       success: true,
       has_request: true,
       request_id: request.id,
       status: request.status,
-      user_name: userName,
       user_role: userRole,
       created_at: request.created_at,
       reviewed_at: request.reviewed_at,
       notes: request.notes,
-      message,
+      message
     });
   } catch (err) {
     console.error('❌ خطأ في recovery/status:', err);
@@ -100,11 +111,11 @@ router.get('/status/:phone', (req, res) => {
 // ═══════════════════════════════════════════
 // 🔐 ADMIN — قائمة طلبات الاستعادة
 // ═══════════════════════════════════════════
-router.get('/requests', authenticate, authorize('admin'), (req, res) => {
+router.get('/requests', authenticate, authorize('admin'), async (req, res) => {
   try {
     const statusFilter = req.query.status || 'pending';
 
-    const requests = db.prepare(`
+    const requests = await db.prepare(`
       SELECT
         rr.id, rr.type, rr.user_id, rr.data, rr.status,
         rr.reviewed_by, rr.reviewed_at, rr.notes, rr.created_at
@@ -114,21 +125,21 @@ router.get('/requests', authenticate, authorize('admin'), (req, res) => {
       ORDER BY rr.created_at DESC
     `).all(statusFilter);
 
-    const enriched = requests.map((r) => {
+    const enriched = await Promise.all(requests.map(async (r) => {
       let data = {};
-      try { data = JSON.parse(r.data || '{}'); } catch (e) {}
+      try {data = JSON.parse(r.data || '{}');} catch (e) {}
 
       let registeredUser = null;
 
       if (data.phone) {
-        const patient = db.prepare(`
+        const patient = await db.prepare(`
           SELECT id, full_name, phone, email, status, is_blocked
           FROM patients WHERE phone = ?
         `).get(data.phone);
         if (patient) registeredUser = { ...patient, user_type: 'patient' };
 
         if (!registeredUser) {
-          const doctor = db.prepare(`
+          const doctor = await db.prepare(`
             SELECT id, full_name, phone, email, status, is_deleted
             FROM doctors WHERE phone = ? AND is_deleted = 0
           `).get(data.phone);
@@ -136,7 +147,7 @@ router.get('/requests', authenticate, authorize('admin'), (req, res) => {
         }
 
         if (!registeredUser) {
-          const secretary = db.prepare(`
+          const secretary = await db.prepare(`
             SELECT id, full_name, phone, email, status
             FROM secretaries WHERE phone = ?
           `).get(data.phone);
@@ -153,14 +164,14 @@ router.get('/requests', authenticate, authorize('admin'), (req, res) => {
         notes: r.notes,
         submitted: data,
         registered: registeredUser,
-        match_confirmed: !!registeredUser,
+        match_confirmed: !!registeredUser
       };
-    });
+    }));
 
     res.json({
       success: true,
       count: enriched.length,
-      data: enriched,
+      data: enriched
     });
   } catch (err) {
     console.error('❌ خطأ في recovery/requests:', err);
@@ -171,19 +182,19 @@ router.get('/requests', authenticate, authorize('admin'), (req, res) => {
 // ═══════════════════════════════════════════
 // 🔐 ADMIN — إحصائيات
 // ═══════════════════════════════════════════
-router.get('/stats', authenticate, authorize('admin'), (req, res) => {
+router.get('/stats', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const pending = db.prepare(`SELECT COUNT(*) as c FROM registration_requests WHERE type = 'password_reset' AND status = 'pending'`).get();
-    const approved = db.prepare(`SELECT COUNT(*) as c FROM registration_requests WHERE type = 'password_reset' AND status = 'approved'`).get();
-    const rejected = db.prepare(`SELECT COUNT(*) as c FROM registration_requests WHERE type = 'password_reset' AND status = 'rejected'`).get();
+    const pending = await db.prepare(`SELECT COUNT(*) as c FROM registration_requests WHERE type = 'password_reset' AND status = 'pending'`).get();
+    const approved = await db.prepare(`SELECT COUNT(*) as c FROM registration_requests WHERE type = 'password_reset' AND status = 'approved'`).get();
+    const rejected = await db.prepare(`SELECT COUNT(*) as c FROM registration_requests WHERE type = 'password_reset' AND status = 'rejected'`).get();
 
     res.json({
       success: true,
       data: {
         pending: pending.c,
         approved: approved.c,
-        rejected: rejected.c,
-      },
+        rejected: rejected.c
+      }
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -193,12 +204,12 @@ router.get('/stats', authenticate, authorize('admin'), (req, res) => {
 // ═══════════════════════════════════════════
 // 🔐 ADMIN — موافقة
 // ═══════════════════════════════════════════
-router.patch('/requests/:id/approve', authenticate, authorize('admin'), (req, res) => {
+router.patch('/requests/:id/approve', authenticate, authorize('admin'), async (req, res) => {
   try {
     const requestId = Number(req.params.id);
     const adminId = req.user.id;
 
-    const request = db.prepare(`
+    const request = await db.prepare(`
       SELECT * FROM registration_requests
       WHERE id = ? AND type = 'password_reset'
     `).get(requestId);
@@ -210,24 +221,34 @@ router.patch('/requests/:id/approve', authenticate, authorize('admin'), (req, re
     if (request.status !== 'pending') {
       return res.status(400).json({
         success: false,
-        message: `الطلب ليس قيد المراجعة (الحالة: ${request.status})`,
+        message: `الطلب ليس قيد المراجعة (الحالة: ${request.status})`
       });
     }
 
-    db.prepare(`
+    let reqData = {};
+    try {reqData = JSON.parse(request.data || '{}');} catch (_) {}
+    const { resetToken, resetTokenHash, resetExpiresAt } = createSingleUseResetToken();
+    reqData.reset_token_hash = resetTokenHash;
+    reqData.reset_expires_at = resetExpiresAt;
+    if (!reqData.phone && reqData.login) reqData.phone = reqData.login;
+
+    await db.prepare(`
       UPDATE registration_requests
       SET status = 'approved',
+          data = ?,
           reviewed_by = ?,
           reviewed_at = CURRENT_TIMESTAMP,
           notes = ?
       WHERE id = ?
-    `).run(adminId, 'تم اعتماد طلب الاستعادة', requestId);
+    `).run(JSON.stringify(reqData), adminId, 'تم اعتماد طلب الاستعادة وإصدار رمز مؤقت', requestId);
 
     console.log(`✅ [Recovery] اعتماد الطلب #${requestId} بواسطة الأدمن #${adminId}`);
 
     res.json({
       success: true,
-      message: 'تم اعتماد الطلب. المستخدم سيتمكن من تعيين كلمة مرور جديدة.',
+      message: 'تم اعتماد الطلب وإصدار رمز استعادة مؤقت صالح لمدة 15 دقيقة.',
+      reset_token: resetToken,
+      expires_in_minutes: 15
     });
   } catch (err) {
     console.error('❌ خطأ في approve:', err);
@@ -238,13 +259,13 @@ router.patch('/requests/:id/approve', authenticate, authorize('admin'), (req, re
 // ═══════════════════════════════════════════
 // 🔐 ADMIN — رفض
 // ═══════════════════════════════════════════
-router.patch('/requests/:id/reject', authenticate, authorize('admin'), (req, res) => {
+router.patch('/requests/:id/reject', authenticate, authorize('admin'), async (req, res) => {
   try {
     const requestId = Number(req.params.id);
     const adminId = req.user.id;
     const { reason } = req.body;
 
-    const request = db.prepare(`
+    const request = await db.prepare(`
       SELECT * FROM registration_requests
       WHERE id = ? AND type = 'password_reset'
     `).get(requestId);
@@ -256,11 +277,11 @@ router.patch('/requests/:id/reject', authenticate, authorize('admin'), (req, res
     if (request.status !== 'pending') {
       return res.status(400).json({
         success: false,
-        message: `الطلب ليس قيد المراجعة (الحالة: ${request.status})`,
+        message: `الطلب ليس قيد المراجعة (الحالة: ${request.status})`
       });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE registration_requests
       SET status = 'rejected',
           reviewed_by = ?,
@@ -273,7 +294,7 @@ router.patch('/requests/:id/reject', authenticate, authorize('admin'), (req, res
 
     res.json({
       success: true,
-      message: 'تم رفض الطلب',
+      message: 'تم رفض الطلب'
     });
   } catch (err) {
     console.error('❌ خطأ في reject:', err);
@@ -285,7 +306,7 @@ router.patch('/requests/:id/reject', authenticate, authorize('admin'), (req, res
 // 🔓 POST /check-account
 //    التحقق من وجود الحساب قبل الاستعادة
 // ═══════════════════════════════════════════
-router.post('/check-account', (req, res) => {
+router.post('/check-account', authLimiter, async (req, res) => {
   try {
     const rawLogin = req.body.login || req.body.phone || req.body.email;
     const requestedRole = req.body.role || null;
@@ -293,7 +314,7 @@ router.post('/check-account', (req, res) => {
     if (!rawLogin) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف أو البريد الإلكتروني مطلوب',
+        message: 'رقم الهاتف أو البريد الإلكتروني مطلوب'
       });
     }
 
@@ -307,7 +328,7 @@ router.post('/check-account', (req, res) => {
     if (!isEmail && !isPhone) {
       return res.status(400).json({
         success: false,
-        message: 'أدخل رقم هاتف صحيح (9 أرقام) أو بريد إلكتروني صحيح',
+        message: 'أدخل رقم هاتف صحيح (9 أرقام) أو بريد إلكتروني صحيح'
       });
     }
 
@@ -315,34 +336,34 @@ router.post('/check-account', (req, res) => {
     let user = null;
     let userType = null;
 
-    const findDoctor = () => {
-      if (isEmail) return db.prepare('SELECT * FROM doctors WHERE LOWER(email) = ? AND is_deleted = 0').get(cleanLogin.toLowerCase());
-      return db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(cleanPhone);
+    const findDoctor = async () => {
+      if (isEmail) return await db.prepare('SELECT * FROM doctors WHERE LOWER(email) = ? AND is_deleted = 0').get(cleanLogin.toLowerCase());
+      return await db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(cleanPhone);
     };
-    const findSecretary = () => {
-      if (isEmail) return db.prepare('SELECT * FROM secretaries WHERE LOWER(email) = ?').get(cleanLogin.toLowerCase());
-      return db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(cleanPhone);
+    const findSecretary = async () => {
+      if (isEmail) return await db.prepare('SELECT * FROM secretaries WHERE LOWER(email) = ?').get(cleanLogin.toLowerCase());
+      return await db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(cleanPhone);
     };
-    const findPatient = () => {
-      if (isEmail) return db.prepare('SELECT * FROM patients WHERE LOWER(email) = ?').get(cleanLogin.toLowerCase());
-      return db.prepare('SELECT * FROM patients WHERE phone = ?').get(cleanPhone);
+    const findPatient = async () => {
+      if (isEmail) return await db.prepare('SELECT * FROM patients WHERE LOWER(email) = ?').get(cleanLogin.toLowerCase());
+      return await db.prepare('SELECT * FROM patients WHERE phone = ?').get(cleanPhone);
     };
 
     if (requestedRole === 'doctor') {
-      user = findDoctor();
+      user = await findDoctor();
       if (user) userType = 'doctor';
-      if (!user) { user = findSecretary(); if (user) userType = 'secretary'; }
-      if (!user) { user = findPatient(); if (user) userType = 'patient'; }
+      if (!user) {user = await findSecretary();if (user) userType = 'secretary';}
+      if (!user) {user = await findPatient();if (user) userType = 'patient';}
     } else if (requestedRole === 'secretary') {
-      user = findSecretary();
+      user = await findSecretary();
       if (user) userType = 'secretary';
-      if (!user) { user = findDoctor(); if (user) userType = 'doctor'; }
-      if (!user) { user = findPatient(); if (user) userType = 'patient'; }
+      if (!user) {user = await findDoctor();if (user) userType = 'doctor';}
+      if (!user) {user = await findPatient();if (user) userType = 'patient';}
     } else {
-      user = findPatient();
+      user = await findPatient();
       if (user) userType = 'patient';
-      if (!user) { user = findDoctor(); if (user) userType = 'doctor'; }
-      if (!user) { user = findSecretary(); if (user) userType = 'secretary'; }
+      if (!user) {user = await findDoctor();if (user) userType = 'doctor';}
+      if (!user) {user = await findSecretary();if (user) userType = 'secretary';}
     }
 
     // ═══ الحساب غير موجود ═══
@@ -352,17 +373,17 @@ router.post('/check-account', (req, res) => {
         success: true,
         account_exists: false,
         action: 'register_new',
-        message: 'هذا الحساب غير مسجل. سيتم توجيهك لإنشاء حساب جديد.',
+        message: 'هذا الحساب غير مسجل. سيتم توجيهك لإنشاء حساب جديد.'
       });
     }
 
     // ═══ الحساب موجود ═══
-    const hasPassword = !!(user.password_hash);
-    const hasGoogle = !!(user.google_id);
-    const hasEmail = !!(user.email);
+    const hasPassword = !!user.password_hash;
+    const hasGoogle = !!user.google_id;
+    const hasEmail = !!user.email;
 
     // فحص هل يوجد طلب استعادة سابق معلق
-    const pendingReq = db.prepare(`
+    const pendingReq = await db.prepare(`
       SELECT id FROM registration_requests
       WHERE type = 'password_reset' AND user_id = ? AND status = 'pending'
       LIMIT 1
@@ -381,8 +402,6 @@ router.post('/check-account', (req, res) => {
       has_email: hasEmail,
       requires_password_verification: hasPassword,
       is_google_only: !hasPassword && hasGoogle,
-      user_name: user.full_name,
-      display_name: user.full_name,
       pending_request: !!pendingReq,
       status: user.status
     });
@@ -397,15 +416,15 @@ router.post('/check-account', (req, res) => {
 // 🔓 POST /request
 //    طلب استعادة + التحقق من pw القديمة
 // ═══════════════════════════════════════════
-router.post('/request', async (req, res) => {
+router.post('/request', authLimiter, async (req, res) => {
   try {
     const rawLogin = req.body.login || req.body.phone || req.body.email;
-    const { old_password, full_name, reason, method } = req.body;
+    const { old_password, full_name, reason, method, idToken } = req.body;
 
     if (!rawLogin) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف أو البريد الإلكتروني مطلوب',
+        message: 'رقم الهاتف أو البريد الإلكتروني مطلوب'
       });
     }
 
@@ -419,27 +438,27 @@ router.post('/request', async (req, res) => {
     let userType = null;
 
     if (isEmail) {
-      user = db.prepare('SELECT * FROM patients WHERE LOWER(email) = ?').get(cleanLogin.toLowerCase());
+      user = await db.prepare('SELECT * FROM patients WHERE LOWER(email) = ?').get(cleanLogin.toLowerCase());
       if (user) userType = 'patient';
     } else {
-      user = db.prepare('SELECT * FROM patients WHERE phone = ?').get(cleanPhone);
+      user = await db.prepare('SELECT * FROM patients WHERE phone = ?').get(cleanPhone);
       if (user) userType = 'patient';
     }
 
     if (!user) {
       if (isEmail) {
-        user = db.prepare('SELECT * FROM doctors WHERE LOWER(email) = ? AND is_deleted = 0').get(cleanLogin.toLowerCase());
+        user = await db.prepare('SELECT * FROM doctors WHERE LOWER(email) = ? AND is_deleted = 0').get(cleanLogin.toLowerCase());
       } else {
-        user = db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(cleanPhone);
+        user = await db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(cleanPhone);
       }
       if (user) userType = 'doctor';
     }
 
     if (!user) {
       if (isEmail) {
-        user = db.prepare('SELECT * FROM secretaries WHERE LOWER(email) = ?').get(cleanLogin.toLowerCase());
+        user = await db.prepare('SELECT * FROM secretaries WHERE LOWER(email) = ?').get(cleanLogin.toLowerCase());
       } else {
-        user = db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(cleanPhone);
+        user = await db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(cleanPhone);
       }
       if (user) userType = 'secretary';
     }
@@ -448,40 +467,79 @@ router.post('/request', async (req, res) => {
       return res.status(404).json({
         success: false,
         message: 'الحساب غير موجود',
-        action: 'register_new',
+        action: 'register_new'
       });
     }
 
-    const hasPassword = !!(user.password_hash);
-    const hasGoogle = !!(user.google_id);
+    const hasPassword = !!user.password_hash;
+    const hasGoogle = !!user.google_id;
 
     // ═══════════════════════════════════════════
-    // الحالة 1: حساب Google (بدون pw) → اعتماد فوري
+    // الحالة 1: حساب بدون كلمة مرور ← لا يُعتمد تلقائياً إلا برمز Google مُتحقق منه
     // ═══════════════════════════════════════════
     if (!hasPassword) {
-      console.log(`🚀 [Recovery] حساب Google — اعتماد تلقائي: ${cleanLogin}`);
+      if (idToken && user.email) {
+        try {
+          const ticket = await googleClient.verifyIdToken({ idToken, audience: GOOGLE_CLIENT_ID });
+          const payload = ticket.getPayload();
+          if (payload?.email && payload.email.toLowerCase() === user.email.toLowerCase()) {
+            const { resetToken, resetTokenHash, resetExpiresAt } = createSingleUseResetToken();
+            const requestData = JSON.stringify({
+              full_name: cleanName || user.full_name,
+              login: cleanLogin,
+              phone: user.phone || cleanPhone,
+              user_type: userType,
+              has_google: true,
+              reset_token_hash: resetTokenHash,
+              reset_expires_at: resetExpiresAt,
+              requested_at: new Date().toISOString()
+            });
 
+            const result = await db.prepare(`
+              INSERT INTO registration_requests (type, user_id, data, status, reviewed_at, notes)
+              VALUES ('password_reset', ?, ?, 'approved', CURRENT_TIMESTAMP, 'اعتماد بتوقيع Google')
+            `).run(user.id, requestData);
+
+            return res.json({
+              success: true,
+              message: 'تم التحقق من حسابك. يمكنك تعيين كلمة مرور جديدة خلال 15 دقيقة.',
+              request_id: result.lastInsertRowid,
+              status: 'approved',
+              auto_approved: true,
+              reset_token: resetToken,
+              expires_in_minutes: 15,
+              user_type: userType,
+              user_role: userType
+            });
+          }
+        } catch (_) {}
+      }
+
+      // بدون إثبات ملكية موثق: يُحال لمراجعة الإدارة ولا يُعتمد تلقائياً
       const requestData = JSON.stringify({
         full_name: cleanName || user.full_name,
         login: cleanLogin,
+        phone: user.phone || cleanPhone,
         user_type: userType,
-        has_google: true,
-        requested_at: new Date().toISOString(),
+        has_google: hasGoogle,
+        reason: reason || null,
+        requested_at: new Date().toISOString()
       });
 
-      const result = db.prepare(`
-        INSERT INTO registration_requests (type, user_id, data, status, reviewed_at, notes)
-        VALUES ('password_reset', ?, ?, 'approved', CURRENT_TIMESTAMP, 'اعتماد تلقائي — حساب Google')
+      const result = await db.prepare(`
+        INSERT INTO registration_requests (type, user_id, data, status, notes)
+        VALUES ('password_reset', ?, ?, 'pending', 'بانتظار مراجعة الإدارة — يتطلب توثيق الملكية')
       `).run(user.id, requestData);
 
       return res.json({
         success: true,
-        message: 'تم التحقق من حسابك. يمكنك تعيين كلمة مرور جديدة.',
+        message: 'تم إرسال طلب الاستعادة للمراجعة الإدارية.',
         request_id: result.lastInsertRowid,
-        status: 'approved',
-        auto_approved: true,
+        status: 'pending',
+        auto_approved: false,
+        requires_admin_review: true,
         user_type: userType,
-        user_role: userType,
+        user_role: userType
       });
     }
 
@@ -491,38 +549,43 @@ router.post('/request', async (req, res) => {
     if (!old_password) {
       return res.status(400).json({
         success: false,
-        message: 'كلمة المرور القديمة مطلوبة',
+        message: 'كلمة المرور القديمة مطلوبة'
       });
     }
 
     const bcrypt = (await import('bcryptjs')).default;
     const isPasswordCorrect = bcrypt.compareSync(old_password, user.password_hash);
 
-    // ═══ 2a: pw صحيحة → اعتماد فوري ═══
+    // ═══ 2a: pw صحيحة → اعتماد فوري برمز أحادي الاستخدام لمدة 15 دقيقة ═══
     if (isPasswordCorrect) {
-      console.log(`🚀 [Recovery] اعتماد تلقائي (pw صحيحة): ${cleanLogin}`);
+      const { resetToken, resetTokenHash, resetExpiresAt } = createSingleUseResetToken();
 
       const requestData = JSON.stringify({
         full_name: cleanName || user.full_name,
         login: cleanLogin,
+        phone: user.phone || cleanPhone,
         user_type: userType,
         password_verified: true,
-        requested_at: new Date().toISOString(),
+        reset_token_hash: resetTokenHash,
+        reset_expires_at: resetExpiresAt,
+        requested_at: new Date().toISOString()
       });
 
-      const result = db.prepare(`
+      const result = await db.prepare(`
         INSERT INTO registration_requests (type, user_id, data, status, reviewed_at, notes)
         VALUES ('password_reset', ?, ?, 'approved', CURRENT_TIMESTAMP, 'اعتماد تلقائي — تطابق كلمة المرور')
       `).run(user.id, requestData);
 
       return res.json({
         success: true,
-        message: 'تم التحقق من كلمة المرور. يمكنك تعيين كلمة مرور جديدة.',
+        message: 'تم التحقق من كلمة المرور. يمكنك تعيين كلمة مرور جديدة خلال 15 دقيقة.',
         request_id: result.lastInsertRowid,
         status: 'approved',
         auto_approved: true,
+        reset_token: resetToken,
+        expires_in_minutes: 15,
         user_type: userType,
-        user_role: userType,
+        user_role: userType
       });
     }
 
@@ -540,7 +603,7 @@ router.post('/request', async (req, res) => {
       console.log(`❌ [Recovery] رفض (pw خطأ + اسم ضعيف ${Math.round(matchRatio * 100)}%): ${cleanLogin}`);
       return res.status(403).json({
         success: false,
-        message: 'كلمة المرور غير صحيحة والبيانات المُدخلة لا تتطابق مع السجلات.',
+        message: 'كلمة المرور غير صحيحة والبيانات المُدخلة لا تتطابق مع السجلات.'
       });
     }
 
@@ -553,10 +616,10 @@ router.post('/request', async (req, res) => {
       user_type: userType,
       password_verified: false,
       match_ratio: matchRatio,
-      requested_at: new Date().toISOString(),
+      requested_at: new Date().toISOString()
     });
 
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO registration_requests (type, user_id, data, status, notes)
       VALUES ('password_reset', ?, ?, 'pending', 'كلمة المرور خاطئة — يحتاج مراجعة')
     `).run(user.id, requestData);
@@ -570,7 +633,7 @@ router.post('/request', async (req, res) => {
       requires_admin_review: true,
       user_type: userType,
       user_role: userType,
-      match_ratio: matchRatio,
+      match_ratio: matchRatio
     });
 
   } catch (err) {

@@ -1,7 +1,7 @@
 import express from 'express';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
-import { requirePermission, canManageDoctor, getManageableDoctorIds } from '../middleware/permissions.js';
+import { requirePermission, canManageDoctor, canStaffManageDoctor, getManageableDoctorIds } from '../middleware/permissions.js';
 
 const router = express.Router();
 
@@ -22,10 +22,10 @@ function getYemenMinutes() {
 
 function toMinutes(time) {
   if (!time) return 0;
-  const clean = String(time)
-    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-    .trim();
+  const clean = String(time).
+  replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).
+  replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).
+  trim();
   const parts = clean.split(':');
   const h = parseInt(parts[0], 10) || 0;
   const m = parseInt(parts[1], 10) || 0;
@@ -48,10 +48,10 @@ function formatDate(date) {
  * @param {number} daysAhead - عدد الأيام للأمام (افتراضي 90 = 3 شهور)
  * @returns {{created: number, skipped: number}}
  */
-function generatePeriodsFromSchedule(doctorId, daysAhead = 90) {
-  const schedules = db
-    .prepare('SELECT * FROM doctor_schedules WHERE doctor_id = ? AND is_active = 1')
-    .all(doctorId);
+async function generatePeriodsFromSchedule(doctorId, daysAhead = 90) {
+  const schedules = await db.
+  prepare('SELECT * FROM doctor_schedules WHERE doctor_id = ? AND is_active = 1').
+  all(doctorId);
 
   if (schedules.length === 0) {
     return { created: 0, skipped: 0, message: 'لا يوجد قالب أسبوعي' };
@@ -74,11 +74,11 @@ function generatePeriodsFromSchedule(doctorId, daysAhead = 90) {
     const dateStr = formatDate(currentDate);
     const dayOfWeek = currentDate.getDay();
 
-    const daySchedules = schedules.filter(s => s.day_of_week === dayOfWeek);
+    const daySchedules = schedules.filter((s) => s.day_of_week === dayOfWeek);
 
     for (const schedule of daySchedules) {
       try {
-        const result = insert.run(
+        const result = await insert.run(
           doctorId,
           dateStr,
           schedule.start_time,
@@ -105,7 +105,7 @@ function generatePeriodsFromSchedule(doctorId, daysAhead = 90) {
 
 // ==================== قائمة الفترات المتاحة للمريض ====================
 // ✅ للعامة (لا يحتاج تسجيل دخول)
-function getPeriodsForPatient(doctorId, queryParams, res) {
+async function getPeriodsForPatient(doctorId, queryParams, res) {
   try {
     const { date, from } = queryParams;
     const docId = Number(doctorId);
@@ -144,19 +144,19 @@ function getPeriodsForPatient(doctorId, queryParams, res) {
 
     query += ' ORDER BY date, start_time';
 
-    const periods = db.prepare(query).all(...params);
+    const periods = await db.prepare(query).all(...params);
 
     // إضافة حقل slots_available وفلترة الفترات المنتهية فوراً
-    const enriched = periods.map(p => {
-      const endM = toMinutes(p.end_time) || (toMinutes(p.start_time) + 60);
-      const isPast = (p.date < today) || (p.date === today && endM <= currentMinutes);
+    const enriched = periods.map((p) => {
+      const endM = toMinutes(p.end_time) || toMinutes(p.start_time) + 60;
+      const isPast = p.date < today || p.date === today && endM <= currentMinutes;
       return {
         ...p,
         slots_available: isPast ? 0 : Math.max(0, p.max_bookings - p.booked_count),
         is_full: p.booked_count >= p.max_bookings || isPast,
-        is_expired: isPast,
+        is_expired: isPast
       };
-    }).filter(p => !p.is_expired);
+    }).filter((p) => !p.is_expired);
 
     res.json({ success: true, data: enriched });
   } catch (err) {
@@ -165,20 +165,20 @@ function getPeriodsForPatient(doctorId, queryParams, res) {
   }
 }
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   const doctorId = req.query.doctor_id || req.query.doctorId;
   if (!doctorId) {
     return res.status(400).json({ success: false, message: 'doctor_id مطلوب' });
   }
-  return getPeriodsForPatient(doctorId, req.query, res);
+  return await getPeriodsForPatient(doctorId, req.query, res);
 });
 
-router.get('/doctor/:doctorId', (req, res) => {
-  return getPeriodsForPatient(req.params.doctorId, req.query, res);
+router.get('/doctor/:doctorId', async (req, res) => {
+  return await getPeriodsForPatient(req.params.doctorId, req.query, res);
 });
 
 // ==================== كل الفترات (للأدمن/السكرتيرة) ====================
-router.get('/admin/doctor/:doctorId', authenticate, (req, res) => {
+router.get('/admin/doctor/:doctorId', authenticate, async (req, res) => {
   try {
     const { date, from, to, include_past } = req.query;
     const doctorId = Number(req.params.doctorId);
@@ -211,13 +211,13 @@ router.get('/admin/doctor/:doctorId', authenticate, (req, res) => {
 
     query += ' ORDER BY date, start_time';
 
-    const periods = db.prepare(query).all(...params);
+    const periods = await db.prepare(query).all(...params);
 
     // فلترة الفترات المنتهية بحيث تختفي فور انتهاء وقتها
-    const filtered = include_past === 'true' ? periods : periods.filter(p => {
+    const filtered = include_past === 'true' ? periods : periods.filter((p) => {
       if (p.date < today) return false;
       if (p.date === today) {
-        const endM = toMinutes(p.end_time) || (toMinutes(p.start_time) + 60);
+        const endM = toMinutes(p.end_time) || toMinutes(p.start_time) + 60;
         return endM > currentMinutes;
       }
       return true;
@@ -230,7 +230,7 @@ router.get('/admin/doctor/:doctorId', authenticate, (req, res) => {
 });
 
 // ==================== إضافة فترة عمل محددة مباشرة ====================
-router.post('/', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.post('/', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { doctor_id, date, start_time, end_time, max_bookings, notes } = req.body;
     if (!doctor_id || !start_time || !end_time) {
@@ -239,7 +239,7 @@ router.post('/', authenticate, authorize('admin', 'doctor', 'secretary'), (req, 
 
     const role = req.user.role || req.user.type;
     if (role === 'secretary') {
-      if (!canManageDoctor(req.user.id, Number(doctor_id))) {
+      if (!(await canManageDoctor(req.user.id, Number(doctor_id)))) {
         return res.status(403).json({ success: false, message: 'لا تملك صلاحية إدارة هذا الطبيب' });
       }
     }
@@ -251,7 +251,7 @@ router.post('/', authenticate, authorize('admin', 'doctor', 'secretary'), (req, 
     if (targetDate < todayYemen) {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن إضافة فترة عمل لتاريخ سابق. يرجى اختيار تاريخ اليوم أو تاريخ قادم.',
+        message: 'لا يمكن إضافة فترة عمل لتاريخ سابق. يرجى اختيار تاريخ اليوم أو تاريخ قادم.'
       });
     }
 
@@ -261,19 +261,19 @@ router.post('/', authenticate, authorize('admin', 'doctor', 'secretary'), (req, 
     if (startMin >= endMin) {
       return res.status(400).json({
         success: false,
-        message: 'وقت بداية الفترة يجب أن يكون قبل وقت نهايتها.',
+        message: 'وقت بداية الفترة يجب أن يكون قبل وقت نهايتها.'
       });
     }
 
     if (targetDate === todayYemen && endMin <= currentMinutes) {
       return res.status(400).json({
         success: false,
-        message: 'عذراً، انتهى وقت هذه الفترة اليوم. يرجى اختيار أوقات قادمة.',
+        message: 'عذراً، انتهى وقت هذه الفترة اليوم. يرجى اختيار أوقات قادمة.'
       });
     }
 
     // 🕒 التحقق من عدم تداخل الفترات للطبيب في نفس اليوم، وأن بداية الفترة الثانية تكون وقت أو بعد انتهاء الفترة السابقة
-    const existingDoctorPeriods = db.prepare(`
+    const existingDoctorPeriods = await db.prepare(`
       SELECT id, start_time, end_time FROM doctor_periods
       WHERE doctor_id = ? AND date = ? AND is_cancelled = 0
     `).all(Number(doctor_id), targetDate);
@@ -292,7 +292,7 @@ router.post('/', authenticate, authorize('admin', 'doctor', 'secretary'), (req, 
     }
 
 
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO doctor_periods (doctor_id, date, start_time, end_time, max_bookings, notes, is_cancelled, is_stopped)
       VALUES (?, ?, ?, ?, ?, ?, 0, 0)
     `).run(Number(doctor_id), targetDate, start_time, end_time, Number(max_bookings) || 10, notes || null);
@@ -316,37 +316,41 @@ router.post('/', authenticate, authorize('admin', 'doctor', 'secretary'), (req, 
 });
 
 // ==================== إضافة قالب أسبوعي ====================
-router.post('/schedule', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.post('/schedule', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { doctor_id, day_of_week, start_time, end_time, max_bookings } = req.body;
 
     if (!doctor_id || day_of_week === undefined || !start_time || !end_time) {
       return res.status(400).json({
         success: false,
-        message: 'جميع الحقول مطلوبة',
+        message: 'جميع الحقول مطلوبة'
       });
+    }
+
+    if (!(await canStaffManageDoctor(req.user, doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بإدارة جدول هذا الطبيب' });
     }
 
     if (day_of_week < 0 || day_of_week > 6) {
       return res.status(400).json({
         success: false,
-        message: 'day_of_week يجب أن يكون بين 0 و 6',
+        message: 'day_of_week يجب أن يكون بين 0 و 6'
       });
     }
 
     if (start_time >= end_time) {
       return res.status(400).json({
         success: false,
-        message: 'وقت البداية يجب أن يكون قبل وقت النهاية',
+        message: 'وقت البداية يجب أن يكون قبل وقت النهاية'
       });
     }
 
     // التحقق من عدم تداخل القوالب لنفس اليوم
     const startM = toMinutes(start_time);
     const endM = toMinutes(end_time);
-    const daySchedules = db
-      .prepare('SELECT * FROM doctor_schedules WHERE doctor_id = ? AND day_of_week = ?')
-      .all(doctor_id, day_of_week);
+    const daySchedules = await db.
+    prepare('SELECT * FROM doctor_schedules WHERE doctor_id = ? AND day_of_week = ?').
+    all(doctor_id, day_of_week);
 
     for (const s of daySchedules) {
       const sStart = toMinutes(s.start_time);
@@ -354,21 +358,21 @@ router.post('/schedule', authenticate, authorize('admin', 'doctor', 'secretary')
       if (startM < sEnd && endM > sStart) {
         return res.status(400).json({
           success: false,
-          message: `يوجد تعارض مع فترة سابقة (${s.start_time} - ${s.end_time}). يجب أن تبدأ الفترة عند أو بعد انتهاء الفترة السابقة.`,
+          message: `يوجد تعارض مع فترة سابقة (${s.start_time} - ${s.end_time}). يجب أن تبدأ الفترة عند أو بعد انتهاء الفترة السابقة.`
         });
       }
     }
 
 
-    const result = db
-      .prepare(`
+    const result = await db.
+    prepare(`
         INSERT INTO doctor_schedules (doctor_id, day_of_week, start_time, end_time, max_bookings)
         VALUES (?, ?, ?, ?, ?)
-      `)
-      .run(doctor_id, day_of_week, start_time, end_time, max_bookings || 10);
+      `).
+    run(doctor_id, day_of_week, start_time, end_time, max_bookings || 10);
 
     // ✅ توليد فترات تلقائياً
-    const genResult = generatePeriodsFromSchedule(doctor_id, 90);
+    const genResult = await generatePeriodsFromSchedule(doctor_id, 90);
 
     res.status(201).json({
       success: true,
@@ -376,8 +380,8 @@ router.post('/schedule', authenticate, authorize('admin', 'doctor', 'secretary')
       data: {
         schedule_id: result.lastInsertRowid,
         periods_created: genResult.created,
-        periods_skipped: genResult.skipped,
-      },
+        periods_skipped: genResult.skipped
+      }
     });
   } catch (err) {
     console.error('Error in POST /periods/schedule:', err);
@@ -386,7 +390,7 @@ router.post('/schedule', authenticate, authorize('admin', 'doctor', 'secretary')
 });
 
 // ==================== حفظ قالب أسبوعي مجمّع لكل أيام الأسبوع ====================
-router.post('/schedule/batch', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.post('/schedule/batch', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { doctor_id, schedules, replace_all = true } = req.body;
 
@@ -394,7 +398,7 @@ router.post('/schedule/batch', authenticate, authorize('admin', 'doctor', 'secre
       return res.status(400).json({ success: false, message: 'doctor_id وقائمة schedules مطلوبة' });
     }
 
-    if (req.user.type === 'secretary' && !canManageDoctor(req.user.id, doctor_id)) {
+    if (req.user.type === 'secretary' && !(await canManageDoctor(req.user.id, doctor_id))) {
       return res.status(403).json({ success: false, message: 'لا تملك صلاحية إدارة هذا الطبيب' });
     }
 
@@ -402,9 +406,9 @@ router.post('/schedule/batch', authenticate, authorize('admin', 'doctor', 'secre
       return res.status(403).json({ success: false, message: 'غير مصرح بتعديل جدول طبيب آخر' });
     }
 
-    const tx = db.transaction(() => {
+    const tx = db.transaction(async () => {
       if (replace_all) {
-        db.prepare('DELETE FROM doctor_schedules WHERE doctor_id = ?').run(doctor_id);
+        await db.prepare('DELETE FROM doctor_schedules WHERE doctor_id = ?').run(doctor_id);
       }
 
       const insert = db.prepare(`
@@ -414,7 +418,7 @@ router.post('/schedule/batch', authenticate, authorize('admin', 'doctor', 'secre
 
       for (const item of schedules) {
         if (item.day_of_week !== undefined && item.start_time && item.end_time) {
-          insert.run(
+          await insert.run(
             doctor_id,
             Number(item.day_of_week),
             item.start_time,
@@ -425,12 +429,12 @@ router.post('/schedule/batch', authenticate, authorize('admin', 'doctor', 'secre
       }
     });
 
-    tx();
+    await tx();
 
     // ✅ توليد الفترات تلقائياً لـ 90 يوماً
-    const genResult = generatePeriodsFromSchedule(doctor_id, 90);
+    const genResult = await generatePeriodsFromSchedule(doctor_id, 90);
 
-    const savedSchedules = db.prepare(`
+    const savedSchedules = await db.prepare(`
       SELECT * FROM doctor_schedules WHERE doctor_id = ? AND is_active = 1 ORDER BY day_of_week, start_time
     `).all(doctor_id);
 
@@ -451,15 +455,15 @@ router.post('/schedule/batch', authenticate, authorize('admin', 'doctor', 'secre
 });
 
 // ==================== عرض القالب الأسبوعي ====================
-router.get('/schedule/doctor/:doctorId', authenticate, (req, res) => {
+router.get('/schedule/doctor/:doctorId', authenticate, async (req, res) => {
   try {
-    const schedules = db
-      .prepare(`
+    const schedules = await db.
+    prepare(`
         SELECT * FROM doctor_schedules
         WHERE doctor_id = ? AND is_active = 1
         ORDER BY day_of_week, start_time
-      `)
-      .all(req.params.doctorId);
+      `).
+    all(req.params.doctorId);
 
     res.json({ success: true, data: schedules });
   } catch (err) {
@@ -468,17 +472,21 @@ router.get('/schedule/doctor/:doctorId', authenticate, (req, res) => {
 });
 
 // ==================== حذف قالب ====================
-router.delete('/schedule/:id', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.delete('/schedule/:id', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const schedule = db
-      .prepare('SELECT * FROM doctor_schedules WHERE id = ?')
-      .get(req.params.id);
+    const schedule = await db.
+    prepare('SELECT * FROM doctor_schedules WHERE id = ?').
+    get(req.params.id);
 
     if (!schedule) {
       return res.status(404).json({ success: false, message: 'القالب غير موجود' });
     }
 
-    db.prepare('DELETE FROM doctor_schedules WHERE id = ?').run(req.params.id);
+    if (!(await canStaffManageDoctor(req.user, schedule.doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بحذف قالب هذا الطبيب' });
+    }
+
+    await db.prepare('DELETE FROM doctor_schedules WHERE id = ?').run(req.params.id);
 
     res.json({ success: true, message: 'تم حذف القالب' });
   } catch (err) {
@@ -487,7 +495,7 @@ router.delete('/schedule/:id', authenticate, authorize('admin', 'doctor', 'secre
 });
 
 // ==================== توليد فترات (يدوي) ====================
-router.post('/generate', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.post('/generate', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { doctor_id, days } = req.body;
 
@@ -495,13 +503,17 @@ router.post('/generate', authenticate, authorize('admin', 'doctor', 'secretary')
       return res.status(400).json({ success: false, message: 'doctor_id مطلوب' });
     }
 
+    if (!(await canStaffManageDoctor(req.user, doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بتوليد فترات لهذا الطبيب' });
+    }
+
     const daysAhead = Number(days) || 90;
-    const result = generatePeriodsFromSchedule(doctor_id, daysAhead);
+    const result = await generatePeriodsFromSchedule(doctor_id, daysAhead);
 
     res.json({
       success: true,
       message: `تم توليد ${result.created} فترة`,
-      data: result,
+      data: result
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -509,7 +521,7 @@ router.post('/generate', authenticate, authorize('admin', 'doctor', 'secretary')
 });
 
 // ==================== إعادة توليد (بعد تعديل القالب) ====================
-router.post('/regenerate', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.post('/regenerate', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { doctor_id, days } = req.body;
 
@@ -517,23 +529,27 @@ router.post('/regenerate', authenticate, authorize('admin', 'doctor', 'secretary
       return res.status(400).json({ success: false, message: 'doctor_id مطلوب' });
     }
 
+    if (!(await canStaffManageDoctor(req.user, doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بإعادة توليد فترات لهذا الطبيب' });
+    }
+
     const daysAhead = Number(days) || 90;
 
     // ⚠️ لا نحذف الفترات المحجوزة — فقط الفارغة المستقبلية
     const today = formatDate(new Date());
-    db.prepare(`
+    await db.prepare(`
       DELETE FROM doctor_periods
       WHERE doctor_id = ?
         AND date >= ?
         AND booked_count = 0
     `).run(doctor_id, today);
 
-    const result = generatePeriodsFromSchedule(doctor_id, daysAhead);
+    const result = await generatePeriodsFromSchedule(doctor_id, daysAhead);
 
     res.json({
       success: true,
       message: `تم إعادة توليد ${result.created} فترة`,
-      data: result,
+      data: result
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -541,19 +557,23 @@ router.post('/regenerate', authenticate, authorize('admin', 'doctor', 'secretary
 });
 
 // ==================== إلغاء فترة (الدكتور مريض) ====================
-router.patch('/:id/cancel', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.patch('/:id/cancel', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { notes } = req.body;
 
-    const period = db
-      .prepare('SELECT * FROM doctor_periods WHERE id = ?')
-      .get(req.params.id);
+    const period = await db.
+    prepare('SELECT * FROM doctor_periods WHERE id = ?').
+    get(req.params.id);
 
     if (!period) {
       return res.status(404).json({ success: false, message: 'الفترة غير موجودة' });
     }
 
-    db.prepare(`
+    if (!(await canStaffManageDoctor(req.user, period.doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بإلغاء فترة هذا الطبيب' });
+    }
+
+    await db.prepare(`
       UPDATE doctor_periods
       SET is_cancelled = 1, notes = ?
       WHERE id = ?
@@ -566,17 +586,21 @@ router.patch('/:id/cancel', authenticate, authorize('admin', 'doctor', 'secretar
 });
 
 // ==================== إعادة تفعيل فترة ====================
-router.patch('/:id/uncancel', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.patch('/:id/uncancel', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const period = db
-      .prepare('SELECT * FROM doctor_periods WHERE id = ?')
-      .get(req.params.id);
+    const period = await db.
+    prepare('SELECT * FROM doctor_periods WHERE id = ?').
+    get(req.params.id);
 
     if (!period) {
       return res.status(404).json({ success: false, message: 'الفترة غير موجودة' });
     }
 
-    db.prepare(`
+    if (!(await canStaffManageDoctor(req.user, period.doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بتفعيل فترة هذا الطبيب' });
+    }
+
+    await db.prepare(`
       UPDATE doctor_periods
       SET is_cancelled = 0, notes = NULL
       WHERE id = ?
@@ -589,24 +613,28 @@ router.patch('/:id/uncancel', authenticate, authorize('admin', 'doctor', 'secret
 });
 
 // ==================== حذف فترة ====================
-router.delete('/:id', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.delete('/:id', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const period = db
-      .prepare('SELECT * FROM doctor_periods WHERE id = ?')
-      .get(req.params.id);
+    const period = await db.
+    prepare('SELECT * FROM doctor_periods WHERE id = ?').
+    get(req.params.id);
 
     if (!period) {
       return res.status(404).json({ success: false, message: 'الفترة غير موجودة' });
     }
 
+    if (!(await canStaffManageDoctor(req.user, period.doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بحذف فترة هذا الطبيب' });
+    }
+
     if (period.booked_count > 0) {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن حذف فترة فيها حجوزات',
+        message: 'لا يمكن حذف فترة فيها حجوزات'
       });
     }
 
-    db.prepare('DELETE FROM doctor_periods WHERE id = ?').run(req.params.id);
+    await db.prepare('DELETE FROM doctor_periods WHERE id = ?').run(req.params.id);
 
     res.json({ success: true, message: 'تم حذف الفترة' });
   } catch (err) {
@@ -618,32 +646,30 @@ router.delete('/:id', authenticate, authorize('admin', 'doctor', 'secretary'), (
 // ═══════════════════════════════════════════
 // 🆕 إيقاف فترة (stop)
 // ═══════════════════════════════════════════
-router.patch('/:id/stop', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.patch('/:id/stop', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { notes } = req.body;
     const periodId = Number(req.params.id);
 
-    const period = db.prepare('SELECT * FROM doctor_periods WHERE id = ?').get(periodId);
+    const period = await db.prepare('SELECT * FROM doctor_periods WHERE id = ?').get(periodId);
 
     if (!period) {
       return res.status(404).json({ success: false, message: 'الفترة غير موجودة' });
     }
 
-    if (req.user.type === 'secretary') {
-      if (!canManageDoctor(req.user.id, period.doctor_id)) {
-        return res.status(403).json({
-          success: false,
-          message: 'لا تملك صلاحية إدارة هذا الطبيب'
-        });
-      }
+    if (!(await canStaffManageDoctor(req.user, period.doctor_id))) {
+      return res.status(403).json({
+        success: false,
+        message: 'لا تملك صلاحية إدارة هذا الطبيب'
+      });
     }
 
     if (period.is_stopped === 1) {
       return res.status(400).json({ success: false, message: 'الفترة متوقفة مسبقاً' });
     }
 
-    db.prepare('UPDATE doctor_periods SET is_stopped = 1, notes = COALESCE(?, notes) WHERE id = ?')
-      .run(notes || 'تم إيقاف استقبال الحجوزات', periodId);
+    await db.prepare('UPDATE doctor_periods SET is_stopped = 1, notes = COALESCE(?, notes) WHERE id = ?').
+    run(notes || 'تم إيقاف استقبال الحجوزات', periodId);
 
     res.json({ success: true, message: 'تم إيقاف الفترة مؤقتاً' });
   } catch (err) {
@@ -655,30 +681,28 @@ router.patch('/:id/stop', authenticate, authorize('admin', 'doctor', 'secretary'
 // ═══════════════════════════════════════════
 // 🆕 استئناف فترة (resume)
 // ═══════════════════════════════════════════
-router.patch('/:id/resume', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.patch('/:id/resume', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const periodId = Number(req.params.id);
 
-    const period = db.prepare('SELECT * FROM doctor_periods WHERE id = ?').get(periodId);
+    const period = await db.prepare('SELECT * FROM doctor_periods WHERE id = ?').get(periodId);
 
     if (!period) {
       return res.status(404).json({ success: false, message: 'الفترة غير موجودة' });
     }
 
-    if (req.user.type === 'secretary') {
-      if (!canManageDoctor(req.user.id, period.doctor_id)) {
-        return res.status(403).json({
-          success: false,
-          message: 'لا تملك صلاحية إدارة هذا الطبيب'
-        });
-      }
+    if (!(await canStaffManageDoctor(req.user, period.doctor_id))) {
+      return res.status(403).json({
+        success: false,
+        message: 'لا تملك صلاحية إدارة هذا الطبيب'
+      });
     }
 
     if (period.is_stopped !== 1) {
       return res.status(400).json({ success: false, message: 'الفترة ليست متوقفة' });
     }
 
-    db.prepare('UPDATE doctor_periods SET is_stopped = 0 WHERE id = ?').run(periodId);
+    await db.prepare('UPDATE doctor_periods SET is_stopped = 0 WHERE id = ?').run(periodId);
 
     res.json({ success: true, message: 'تم استئناف الفترة' });
   } catch (err) {
@@ -690,7 +714,7 @@ router.patch('/:id/resume', authenticate, authorize('admin', 'doctor', 'secretar
 // ═══════════════════════════════════════════
 // 🆕 تعديل الحد الأقصى للحجوزات (max-bookings)
 // ═══════════════════════════════════════════
-router.patch('/:id/max-bookings', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.patch('/:id/max-bookings', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const periodId = Number(req.params.id);
     const { max_bookings } = req.body;
@@ -705,14 +729,14 @@ router.patch('/:id/max-bookings', authenticate, authorize('admin', 'doctor', 'se
       return res.status(400).json({ success: false, message: 'max_bookings يجب أن يكون بين 0 و 1000' });
     }
 
-    const period = db.prepare('SELECT * FROM doctor_periods WHERE id = ?').get(periodId);
+    const period = await db.prepare('SELECT * FROM doctor_periods WHERE id = ?').get(periodId);
 
     if (!period) {
       return res.status(404).json({ success: false, message: 'الفترة غير موجودة' });
     }
 
     if (req.user.type === 'secretary') {
-      if (!canManageDoctor(req.user.id, period.doctor_id)) {
+      if (!(await canManageDoctor(req.user.id, period.doctor_id))) {
         return res.status(403).json({
           success: false,
           message: 'لا تملك صلاحية إدارة هذا الطبيب'
@@ -720,7 +744,7 @@ router.patch('/:id/max-bookings', authenticate, authorize('admin', 'doctor', 'se
       }
     }
 
-    const actualBookings = db.prepare(`
+    const actualBookings = await db.prepare(`
       SELECT COUNT(*) as count FROM appointments 
       WHERE period_id = ? AND status NOT IN ('cancelled', 'no_show')
     `).get(periodId);
@@ -733,7 +757,7 @@ router.patch('/:id/max-bookings', authenticate, authorize('admin', 'doctor', 'se
       });
     }
 
-    db.prepare('UPDATE doctor_periods SET max_bookings = ? WHERE id = ?').run(newMax, periodId);
+    await db.prepare('UPDATE doctor_periods SET max_bookings = ? WHERE id = ?').run(newMax, periodId);
 
     res.json({
       success: true,

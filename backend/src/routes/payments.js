@@ -6,7 +6,7 @@ import { createNotification } from './notifications.js';
 const router = express.Router();
 
 // قائمة المدفوعات
-router.get('/', authenticate, authorize('admin', 'secretary'), (req, res) => {
+router.get('/', authenticate, authorize('admin', 'secretary'), async (req, res) => {
   try {
     const { status } = req.query;
 
@@ -31,7 +31,7 @@ router.get('/', authenticate, authorize('admin', 'secretary'), (req, res) => {
 
     query += ' ORDER BY pay.created_at DESC';
 
-    const payments = db.prepare(query).all(...params);
+    const payments = await db.prepare(query).all(...params);
     res.json({ success: true, data: payments });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -39,17 +39,17 @@ router.get('/', authenticate, authorize('admin', 'secretary'), (req, res) => {
 });
 
 // تأكيد دفع
-router.patch('/:id/confirm', authenticate, authorize('admin', 'secretary'), (req, res) => {
+router.patch('/:id/confirm', authenticate, authorize('admin', 'secretary'), async (req, res) => {
   try {
-    const payment = db
-      .prepare('SELECT * FROM payments WHERE id = ?')
-      .get(req.params.id);
+    const payment = await db.
+    prepare('SELECT * FROM payments WHERE id = ?').
+    get(req.params.id);
 
     if (!payment) {
       return res.status(404).json({ success: false, message: 'الدفعة غير موجودة' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE payments SET
         status = 'confirmed',
         confirmed_by = ?,
@@ -58,14 +58,14 @@ router.patch('/:id/confirm', authenticate, authorize('admin', 'secretary'), (req
     `).run(req.user.id, req.params.id);
 
     // تحديث حالة الحجز والترقية للمقعد الذهبي إن وُجد مقعد شاغر
-    const appointment = db.prepare('SELECT * FROM appointments WHERE id = ?').get(payment.appointment_id);
+    const appointment = await db.prepare('SELECT * FROM appointments WHERE id = ?').get(payment.appointment_id);
     let upgradedQueueNumber = appointment ? appointment.queue_number : null;
     let upgradedIsGolden = appointment ? appointment.is_golden : 0;
 
     if (appointment) {
       if (appointment.is_golden !== 1) {
         let goldenSeatsCount = 3;
-        const setting = db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
+        const setting = await db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
         if (setting && setting.value) goldenSeatsCount = parseInt(setting.value, 10) || 3;
 
         let queryTaken = 'SELECT queue_number FROM appointments WHERE doctor_id = ? AND status != "cancelled"';
@@ -77,7 +77,7 @@ router.patch('/:id/confirm', authenticate, authorize('admin', 'secretary'), (req
           queryTaken += ' AND slot_id = ?';
           paramsTaken.push(appointment.slot_id);
         }
-        const takenNumbers = db.prepare(queryTaken).all(...paramsTaken).map(r => r.queue_number);
+        const takenNumbers = (await db.prepare(queryTaken).all(...paramsTaken)).map((r) => r.queue_number);
 
         for (let s = 1; s <= goldenSeatsCount; s++) {
           if (!takenNumbers.includes(s)) {
@@ -88,36 +88,36 @@ router.patch('/:id/confirm', authenticate, authorize('admin', 'secretary'), (req
         }
       }
 
-      db.prepare(`
+      await db.prepare(`
         UPDATE appointments
         SET payment_status = 'paid', queue_number = ?, is_golden = ?, updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
       `).run(upgradedQueueNumber, upgradedIsGolden, appointment.id);
 
       try {
-        createNotification(
+        await createNotification(
           appointment.user_id,
           'patient',
           upgradedIsGolden === 1 ? 'تهانينا! تم تأكيد دفعك وترقية حجزك للمقعد الذهبي 👑' : 'تم تأكيد دفع حجزك بنجاح ✅',
-          upgradedIsGolden === 1 
-            ? `تم تأكيد استلام الحوالة لحجزك #${appointment.booking_code}. حصلت على المقعد الأولي ذو الأولوية رقم #${upgradedQueueNumber}!`
-            : `تم تأكيد سداد حجزك #${appointment.booking_code} بنجاح. دورك في العيادة هو رقم #${upgradedQueueNumber}.`,
+          upgradedIsGolden === 1 ?
+          `تم تأكيد استلام الحوالة لحجزك #${appointment.booking_code}. حصلت على المقعد الأولي ذو الأولوية رقم #${upgradedQueueNumber}!` :
+          `تم تأكيد سداد حجزك #${appointment.booking_code} بنجاح. دورك في العيادة هو رقم #${upgradedQueueNumber}.`,
           'payment_confirmed',
           { appointment_id: appointment.id, booking_code: appointment.booking_code, queue_number: upgradedQueueNumber }
         );
-      if (appointment.doctor_id) {
-        try {
-          createNotification(
-            appointment.doctor_id,
-            'doctor',
-            `تأكيد دفع الحجز #${appointment.booking_code} 💳`,
-            `تم تأكيد سداد الحجز #${appointment.booking_code} للمريض. رقم الدور: #${upgradedQueueNumber}.`,
-            'payment_confirmed',
-            { appointment_id: appointment.id, booking_code: appointment.booking_code }
-          );
-        } catch (_) {}
-      }
-    } catch (ne) {}
+        if (appointment.doctor_id) {
+          try {
+            await createNotification(
+              appointment.doctor_id,
+              'doctor',
+              `تأكيد دفع الحجز #${appointment.booking_code} 💳`,
+              `تم تأكيد سداد الحجز #${appointment.booking_code} للمريض. رقم الدور: #${upgradedQueueNumber}.`,
+              'payment_confirmed',
+              { appointment_id: appointment.id, booking_code: appointment.booking_code }
+            );
+          } catch (_) {}
+        }
+      } catch (ne) {}
     }
 
     res.json({
@@ -130,11 +130,11 @@ router.patch('/:id/confirm', authenticate, authorize('admin', 'secretary'), (req
 });
 
 // رفض دفع
-router.patch('/:id/reject', authenticate, authorize('admin'), (req, res) => {
+router.patch('/:id/reject', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const payment = db.prepare('SELECT p.*, a.booking_code, a.user_id as patient_id FROM payments p LEFT JOIN appointments a ON p.appointment_id = a.id WHERE p.id = ?').get(req.params.id);
+    const payment = await db.prepare('SELECT p.*, a.booking_code, a.user_id as patient_id FROM payments p LEFT JOIN appointments a ON p.appointment_id = a.id WHERE p.id = ?').get(req.params.id);
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE payments SET
         status = 'rejected',
         confirmed_by = ?,
@@ -144,7 +144,7 @@ router.patch('/:id/reject', authenticate, authorize('admin'), (req, res) => {
 
     if (payment && payment.patient_id) {
       try {
-        createNotification(
+        await createNotification(
           payment.patient_id,
           'patient',
           'تعذر تأكيد الحوالة ⚠️',

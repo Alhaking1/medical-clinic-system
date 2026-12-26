@@ -3,8 +3,9 @@ import PDFDocument from 'pdfkit';
 import express from 'express';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
+import { canAccessAppointment, canManageDoctor } from '../middleware/permissions.js';
 import { generateBookingCode } from '../utils/helpers.js';
-import rateLimit from 'express-rate-limit'; 
+import rateLimit from 'express-rate-limit';
 import { createNotification } from './notifications.js';
 import { notifyQueueProgress } from './queue.js';
 const router = express.Router();
@@ -40,10 +41,10 @@ function getYemenMinutes() {
 // ═══════════════════════════════════════════
 function toMinutes(time) {
   if (!time) return 0;
-  const clean = String(time)
-    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-    .trim();
+  const clean = String(time).
+  replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).
+  replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).
+  trim();
   const parts = clean.split(':');
   const h = parseInt(parts[0], 10) || 0;
   const m = parseInt(parts[1], 10) || 0;
@@ -67,7 +68,7 @@ function normalizeDate(d) {
 // 4. لا يمكن حجز مواعيد متداخلة زمنياً في نفس اليوم
 // 5. يجب فاصل 30 دقيقة على الأقل بين أي موعدين
 // ═══════════════════════════════════════════
-function checkBookingConflicts(userId, doctorId, periodInfo) {
+async function checkBookingConflicts(userId, doctorId, periodInfo) {
   const targetDate = normalizeDate(periodInfo.date);
 
   console.log(`🔍 [Conflict] user=${userId}, date='${periodInfo.date}' → '${targetDate}', doctor=${doctorId}`);
@@ -77,9 +78,9 @@ function checkBookingConflicts(userId, doctorId, periodInfo) {
     return { conflict: false };
   }
 
-  const targetDoctor = db.prepare('SELECT id, full_name, clinic_id, clinic_name FROM doctors WHERE id = ?').get(doctorId);
+  const targetDoctor = await db.prepare('SELECT id, full_name, clinic_id, clinic_name FROM doctors WHERE id = ?').get(doctorId);
 
-  const existing = db.prepare(`
+  const existing = await db.prepare(`
     SELECT a.id, a.booking_code, a.doctor_id, a.status,
            d.full_name as doctor_name,
            d.clinic_id as doctor_clinic_id,
@@ -99,7 +100,7 @@ function checkBookingConflicts(userId, doctorId, periodInfo) {
   `).all(userId, targetDate);
 
   console.log(`🔍 [Conflict] found ${existing.length} bookings on ${targetDate}`);
-  existing.forEach(a => {
+  existing.forEach((a) => {
     console.log(`   → ${a.doctor_name} (${a.doctor_clinic_name}) | ${a.period_start_time}-${a.period_end_time} | ${a.status}`);
   });
 
@@ -114,9 +115,9 @@ function checkBookingConflicts(userId, doctorId, periodInfo) {
 
   // القاعدة 2: الحجزان يجب أن يكونا في عيادتين مختلفتين
   if (targetDoctor && existing.length > 0) {
-    const sameClinic = existing.find(a =>
-      (targetDoctor.clinic_id && a.doctor_clinic_id && targetDoctor.clinic_id === a.doctor_clinic_id) ||
-      (targetDoctor.clinic_name && a.doctor_clinic_name && targetDoctor.clinic_name.trim() === a.doctor_clinic_name.trim())
+    const sameClinic = existing.find((a) =>
+    targetDoctor.clinic_id && a.doctor_clinic_id && targetDoctor.clinic_id === a.doctor_clinic_id ||
+    targetDoctor.clinic_name && a.doctor_clinic_name && targetDoctor.clinic_name.trim() === a.doctor_clinic_name.trim()
     );
     if (sameClinic) {
       console.log(`⚠️ [Conflict] Same clinic: ${targetDoctor.clinic_name}`);
@@ -128,7 +129,7 @@ function checkBookingConflicts(userId, doctorId, periodInfo) {
   }
 
   // القاعدة 3: لا يمكن الحجز في نفس الفترة
-  const samePeriod = existing.find(a => a.period_id === periodInfo.id);
+  const samePeriod = existing.find((a) => a.period_id === periodInfo.id);
   if (samePeriod) {
     console.log(`⚠️ [Conflict] Same period: ${periodInfo.id}`);
     return {
@@ -138,7 +139,7 @@ function checkBookingConflicts(userId, doctorId, periodInfo) {
   }
 
   // القاعدة 4: نفس الطبيب في نفس اليوم
-  const sameDoctor = existing.find(a => a.doctor_id === doctorId);
+  const sameDoctor = existing.find((a) => a.doctor_id === doctorId);
   if (sameDoctor) {
     console.log(`⚠️ [Conflict] Same doctor: ${sameDoctor.doctor_name}`);
     return {
@@ -196,12 +197,12 @@ function checkBookingConflicts(userId, doctorId, periodInfo) {
 // ═══════════════════════════════════════════
 // Helper: إكمال المواعيد المنتهية تلقائياً وإشعار المريض بالتقييم
 // ═══════════════════════════════════════════
-export function autoCompleteExpiredAppointments() {
+export async function autoCompleteExpiredAppointments() {
   try {
     const todayYemen = getYemenDateString();
     const nowMinutesYemen = getYemenMinutes();
 
-    const activeAppts = db.prepare(`
+    const activeAppts = await db.prepare(`
       SELECT a.id, a.user_id, a.doctor_id, a.booking_code, a.status,
              d.full_name as doctor_name,
              per.date as period_date, per.start_time as period_start_time, per.end_time as period_end_time,
@@ -225,7 +226,7 @@ export function autoCompleteExpiredAppointments() {
       } else if (apptDate === todayYemen) {
         const rawEnd = appt.period_end_time || appt.slot_end_time;
         const rawStart = appt.period_start_time || appt.slot_time;
-        const endMin = toMinutes(rawEnd) || (toMinutes(rawStart) + 60);
+        const endMin = toMinutes(rawEnd) || toMinutes(rawStart) + 60;
         if (endMin > 0 && endMin <= nowMinutesYemen) {
           isExpired = true;
         }
@@ -242,13 +243,13 @@ export function autoCompleteExpiredAppointments() {
       const noShowCancelStmt = db.prepare("UPDATE appointments SET status = 'no_show', attendance_status = 'no_show', updated_at = CURRENT_TIMESTAMP WHERE id = ?");
 
       for (const appt of toComplete) {
-        const isUnverifiedNoShow = (!appt.location_verified_at || appt.location_verified_at === null) &&
-                                   (appt.attendance_status === 'pending' || !appt.attendance_status);
+        const isUnverifiedNoShow = (!appt.location_verified_at || appt.location_verified_at === null) && (
+        appt.attendance_status === 'pending' || !appt.attendance_status);
 
         if (isUnverifiedNoShow) {
-          noShowCancelStmt.run(appt.id);
+          await noShowCancelStmt.run(appt.id);
           try {
-            createNotification(
+            await createNotification(
               appt.user_id,
               'patient',
               'إلغاء الحجز لعدم الحضور ⚠️',
@@ -260,10 +261,10 @@ export function autoCompleteExpiredAppointments() {
           continue;
         }
 
-        completeStmt.run(appt.id);
+        await completeStmt.run(appt.id);
 
         try {
-          createNotification(
+          await createNotification(
             appt.user_id,
             'patient',
             'اكتمل موعدك الطبي 🌟',
@@ -285,9 +286,8 @@ export function autoCompleteExpiredAppointments() {
 setInterval(autoCompleteExpiredAppointments, 60 * 1000);
 
 // ==================== قائمة الحجوزات (للأدمن) ====================
-router.get('/', authenticate, (req, res) => {
+router.get('/', authenticate, async (req, res) => {
   try {
-    autoCompleteExpiredAppointments();
     const { status, search } = req.query;
 
     let query = `
@@ -333,7 +333,7 @@ router.get('/', authenticate, (req, res) => {
       params.push(req.user.id);
     } else if (userRole === 'secretary') {
       // السكرتيرة ترى حجوزات أطباء عيادتها أو الأطباء المربوطين بها
-      const secretary = db.prepare(
+      const secretary = await db.prepare(
         'SELECT id, clinic_id FROM secretaries WHERE id = ?'
       ).get(req.user.id);
 
@@ -370,6 +370,12 @@ router.get('/', authenticate, (req, res) => {
       } else {
         query += ' AND 1=0';
       }
+    } else if (userRole === 'patient') {
+      // المريض يرى حجوزاته فقط
+      query += ' AND a.user_id = ?';
+      params.push(req.user.id);
+    } else if (userRole !== 'admin') {
+      query += ' AND 1=0';
     }
     // أدمن: لا فلترة (يرى الكل)
 
@@ -385,7 +391,7 @@ router.get('/', authenticate, (req, res) => {
 
     query += ' ORDER BY a.created_at DESC';
 
-    const appointments = db.prepare(query).all(...params);
+    const appointments = await db.prepare(query).all(...params);
     res.json({ success: true, data: appointments });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -393,18 +399,17 @@ router.get('/', authenticate, (req, res) => {
 });
 
 // ==================== حجوزات المريض الحالي ====================
-router.get('/my', authenticate, (req, res) => {
+router.get('/my', authenticate, async (req, res) => {
   try {
-    autoCompleteExpiredAppointments();
     if (req.user.type !== 'patient') {
       return res.status(403).json({
         success: false,
-        message: 'هذا المسار للمرضى فقط',
+        message: 'هذا المسار للمرضى فقط'
       });
     }
 
-    const appointments = db
-      .prepare(`
+    const appointments = await db.
+    prepare(`
         SELECT a.*,
                d.full_name as doctor_name,
                d.specialty as doctor_specialty,
@@ -429,8 +434,8 @@ router.get('/my', authenticate, (req, res) => {
         LEFT JOIN doctor_periods per ON a.period_id = per.id
         WHERE a.user_id = ?
         ORDER BY a.created_at DESC
-      `)
-      .all(req.user.id);
+      `).
+    all(req.user.id);
 
     res.json({ success: true, data: appointments });
   } catch (err) {
@@ -439,10 +444,10 @@ router.get('/my', authenticate, (req, res) => {
 });
 
 // ==================== حجز واحد ====================
-router.get('/:id', authenticate, (req, res) => {
+router.get('/:id', authenticate, async (req, res) => {
   try {
-    const appointment = db
-      .prepare(`
+    const appointment = await db.
+    prepare(`
         SELECT a.*,
                COALESCE(a.patient_name, p.full_name) as patient_name,
                COALESCE(a.patient_relationship, 'صاحب الحساب') as patient_relationship,
@@ -472,21 +477,16 @@ router.get('/:id', authenticate, (req, res) => {
         LEFT JOIN slots s ON a.slot_id = s.id
         LEFT JOIN doctor_periods per ON a.period_id = per.id
         WHERE a.id = ?
-      `)
-      .get(req.params.id);
+      `).
+    get(req.params.id);
 
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
     }
 
-    // 🛡️ IDOR Protection: Patient can only view their own booking; Doctor can only view bookings for their clinic/doctor_id
-    const userRole = req.user.role || req.user.type;
-    const userId = req.user.id;
-    if (userRole === 'patient' && appointment.user_id !== userId) {
+    // 🛡️ IDOR Protection
+    if (!(await canAccessAppointment(req.user, appointment))) {
       return res.status(403).json({ success: false, message: 'غير مصرح لك بعرض هذا الحجز' });
-    }
-    if (userRole === 'doctor' && appointment.doctor_id !== userId) {
-      return res.status(403).json({ success: false, message: 'غير مصرح لك بعرض حجز لطبيب آخر' });
     }
 
     res.json({ success: true, data: appointment });
@@ -500,10 +500,10 @@ router.get('/:id', authenticate, (req, res) => {
 // ═══════════════════════════════════════════════════════════════════
 // 🔒 FIX 1: ATOMIC BOOKING TRANSACTION (ACID Compliant + Concurrency Safe)
 // ═══════════════════════════════════════════════════════════════════
-const executeBookingTransaction = db.transaction((data) => {
+const executeBookingTransaction = db.transaction(async (data) => {
   // 1. إذا كان الدفع عبر المحفظة: التحقق والخصم الذري الصارم
   if (data.payment_method === 'wallet') {
-    const walletUpdate = db.prepare(`
+    const walletUpdate = await db.prepare(`
       UPDATE patients
       SET balance = balance - ?
       WHERE id = ? AND balance >= ?
@@ -516,7 +516,7 @@ const executeBookingTransaction = db.transaction((data) => {
 
   // 2. فحص وتحديث الفترة أو السلوت ذرياً لمنع التسابق والحجز الزائد
   if (data.period_id) {
-    const periodUpdate = db.prepare(`
+    const periodUpdate = await db.prepare(`
       UPDATE doctor_periods
       SET booked_count = booked_count + 1
       WHERE id = ?
@@ -529,7 +529,7 @@ const executeBookingTransaction = db.transaction((data) => {
       throw new Error('SLOT_FULL');
     }
   } else if (data.slot_id) {
-    const slotUpdate = db.prepare(`
+    const slotUpdate = await db.prepare(`
       UPDATE slots
       SET is_booked = 1
       WHERE id = ? AND is_booked = 0 AND is_closed = 0
@@ -541,7 +541,7 @@ const executeBookingTransaction = db.transaction((data) => {
   }
 
   // 3. إدراج الحجز
-  const insertAppointment = db.prepare(`
+  const insertAppointment = await db.prepare(`
     INSERT INTO appointments
     (booking_code, user_id, doctor_id, slot_id, period_id, status, payment_method, payment_status, reason, fee, queue_number, is_golden, transaction_id, attendance_status, sequential_booking_number, family_member_id, patient_name, patient_relationship, patient_age, patient_gender)
     VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?)
@@ -570,17 +570,17 @@ const executeBookingTransaction = db.transaction((data) => {
 
   // 4. تسجيل المدفوعات والمعاملات المالية
   if (data.payment_method === 'online') {
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO payments (appointment_id, amount, method, status, transaction_id)
       VALUES (?, ?, 'online', 'pending', ?)
     `).run(appointmentId, data.appointmentFee, data.transactionId ? String(data.transactionId).trim() : null);
   } else if (data.payment_method === 'wallet') {
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO wallet_transactions (patient_id, amount, type, description, appointment_id, created_by)
       VALUES (?, ?, 'payment', ?, ?, 'patient')
     `).run(data.userId, -data.appointmentFee, `دفع رسوم الحجز #${data.bookingCode}`, appointmentId);
 
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO payments (appointment_id, amount, method, status)
       VALUES (?, ?, 'wallet', 'completed')
     `).run(appointmentId, data.appointmentFee);
@@ -589,17 +589,17 @@ const executeBookingTransaction = db.transaction((data) => {
   return appointmentId;
 });
 
-router.post('/', authenticate, bookingLimiter, (req, res) => {
+router.post('/', authenticate, bookingLimiter, async (req, res) => {
   try {
     if (req.user.type !== 'patient') {
       return res.status(403).json({
         success: false,
-        message: 'هذا الإجراء للمرضى فقط',
+        message: 'هذا الإجراء للمرضى فقط'
       });
     }
 
     // 🔒 إلزام إكمال الملف الشخصي قبل الحجز (الاسم ثلاثي/رباعي، الهاتف، العمر، المحافظة)
-    const currentPatient = db.prepare('SELECT * FROM patients WHERE id = ?').get(req.user.id);
+    const currentPatient = await db.prepare('SELECT * FROM patients WHERE id = ?').get(req.user.id);
     const pWords = (currentPatient?.full_name || '').trim().split(/\s+/).filter(Boolean);
     if (!currentPatient || pWords.length < 3 || !currentPatient.phone || !currentPatient.age || !currentPatient.governorate) {
       return res.status(400).json({
@@ -621,7 +621,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
 
     let familyMember = null;
     if (family_member_id) {
-      familyMember = db.prepare('SELECT * FROM family_members WHERE id = ? AND user_id = ?').get(family_member_id, req.user.id);
+      familyMember = await db.prepare('SELECT * FROM family_members WHERE id = ? AND user_id = ?').get(family_member_id, req.user.id);
       if (!familyMember) {
         return res.status(404).json({
           success: false,
@@ -633,25 +633,25 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
     if (!period_id && !slot_id) {
       return res.status(400).json({
         success: false,
-        message: 'period_id أو slot_id مطلوب',
+        message: 'period_id أو slot_id مطلوب'
       });
     }
 
     if (!doctor_id) {
       return res.status(400).json({
         success: false,
-        message: 'doctor_id مطلوب',
+        message: 'doctor_id مطلوب'
       });
     }
 
-    const doctor = db
-      .prepare('SELECT * FROM doctors WHERE id = ? AND is_deleted = 0 AND is_active = 1')
-      .get(doctor_id);
+    const doctor = await db.
+    prepare('SELECT * FROM doctors WHERE id = ? AND is_deleted = 0 AND is_active = 1').
+    get(doctor_id);
 
     if (!doctor) {
       return res.status(404).json({
         success: false,
-        message: 'الطبيب غير موجود',
+        message: 'الطبيب غير موجود'
       });
     }
 
@@ -659,21 +659,21 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
     let slotInfo = null;
 
     if (period_id) {
-      periodInfo = db
-        .prepare('SELECT * FROM doctor_periods WHERE id = ? AND doctor_id = ?')
-        .get(period_id, doctor_id);
+      periodInfo = await db.
+      prepare('SELECT * FROM doctor_periods WHERE id = ? AND doctor_id = ?').
+      get(period_id, doctor_id);
 
       if (!periodInfo) {
         return res.status(404).json({
           success: false,
-          message: 'الفترة غير موجودة',
+          message: 'الفترة غير موجودة'
         });
       }
 
       if (periodInfo.is_cancelled === 1) {
         return res.status(400).json({
           success: false,
-          message: 'هذه الفترة ملغاة',
+          message: 'هذه الفترة ملغاة'
         });
       }
 
@@ -681,7 +681,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
         return res.status(409).json({
           success: false,
           code: 'SLOT_FULL',
-          message: 'الفترة مكتملة — اختر فترة أخرى',
+          message: 'الفترة مكتملة — اختر فترة أخرى'
         });
       }
 
@@ -693,36 +693,36 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
       if (targetDate < yemenToday) {
         return res.status(400).json({
           success: false,
-          message: 'لا يمكن حجز موعد لتاريخ سابق. يرجى اختيار تاريخ قادم.',
+          message: 'لا يمكن حجز موعد لتاريخ سابق. يرجى اختيار تاريخ قادم.'
         });
       }
 
       if (targetDate === yemenToday && toMinutes(periodInfo.end_time) <= yemenMinutes) {
         return res.status(400).json({
           success: false,
-          message: 'عذراً، انتهى وقت هذه الفترة اليوم. يرجى اختيار موعد قادم.',
+          message: 'عذراً، انتهى وقت هذه الفترة اليوم. يرجى اختيار موعد قادم.'
         });
       }
 
       // فحص 1: حجز مكرر لنفس الفترة
-      const existingSamePeriod = db
-        .prepare(`
+      const existingSamePeriod = await db.
+      prepare(`
           SELECT * FROM appointments
           WHERE user_id = ? AND period_id = ? 
             AND status NOT IN ('cancelled', 'no_show')
-        `)
-        .get(req.user.id, period_id);
+        `).
+      get(req.user.id, period_id);
 
       if (existingSamePeriod) {
         console.log(`⚠️ [Booking] Duplicate period: user=${req.user.id}, period=${period_id}`);
         return res.status(400).json({
           success: false,
-          message: 'لديك حجز مكرر لنفس الفترة. لا يمكن الحجز مرتين في نفس الموعد.',
+          message: 'لديك حجز مكرر لنفس الفترة. لا يمكن الحجز مرتين في نفس الموعد.'
         });
       }
 
       // فحص 2: عدد حجوزات اليوم (دفاع مزدوج)
-      const todayCount = db.prepare(`
+      const todayCount = await db.prepare(`
         SELECT COUNT(*) as count
         FROM appointments a
         JOIN doctor_periods per ON a.period_id = per.id
@@ -737,42 +737,42 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
         console.log(`⚠️ [Booking] MAX 2/day reached: ${todayCount.count}`);
         return res.status(400).json({
           success: false,
-          message: 'لا يمكنك حجز أكثر من موعدين في اليوم الواحد. ألغِ أحد الحجوزات أولاً.',
+          message: 'لا يمكنك حجز أكثر من موعدين في اليوم الواحد. ألغِ أحد الحجوزات أولاً.'
         });
       }
 
       // فحص 3: تعارضات زمنية + نفس الطبيب
-      const conflictCheck = checkBookingConflicts(req.user.id, doctor_id, periodInfo);
+      const conflictCheck = await checkBookingConflicts(req.user.id, doctor_id, periodInfo);
       if (conflictCheck.conflict) {
         return res.status(409).json({
           success: false,
-          message: conflictCheck.message,
+          message: conflictCheck.message
         });
       }
 
     } else {
-      slotInfo = db
-        .prepare('SELECT * FROM slots WHERE id = ? AND doctor_id = ?')
-        .get(slot_id, doctor_id);
+      slotInfo = await db.
+      prepare('SELECT * FROM slots WHERE id = ? AND doctor_id = ?').
+      get(slot_id, doctor_id);
 
       if (!slotInfo) {
         return res.status(404).json({
           success: false,
-          message: 'الموعد غير موجود',
+          message: 'الموعد غير موجود'
         });
       }
 
       if (slotInfo.is_booked === 1) {
         return res.status(400).json({
           success: false,
-          message: 'الموعد محجوز بالفعل',
+          message: 'الموعد محجوز بالفعل'
         });
       }
 
       if (slotInfo.is_closed === 1) {
         return res.status(400).json({
           success: false,
-          message: 'الموعد مغلق',
+          message: 'الموعد مغلق'
         });
       }
 
@@ -784,14 +784,14 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
       if (targetDate < yemenToday) {
         return res.status(400).json({
           success: false,
-          message: 'لا يمكن حجز موعد لتاريخ سابق. يرجى اختيار تاريخ قادم.',
+          message: 'لا يمكن حجز موعد لتاريخ سابق. يرجى اختيار تاريخ قادم.'
         });
       }
 
       if (targetDate === yemenToday && toMinutes(slotInfo.start_time) <= yemenMinutes) {
         return res.status(400).json({
           success: false,
-          message: 'عذراً، انتهى وقت هذا الموعد اليوم. يرجى اختيار موعد قادم.',
+          message: 'عذراً، انتهى وقت هذا الموعد اليوم. يرجى اختيار موعد قادم.'
         });
       }
     }
@@ -805,7 +805,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
 
     // 🏷️ فحص العروض الطبية النشطة للطبيب أو العيادة بالكامل وتطبيق نسبة الخصم تلقائياً
     try {
-      const activeOffer = db.prepare(`
+      const activeOffer = await db.prepare(`
         SELECT id, title, discount_percent
         FROM offers
         WHERE (doctor_id = ? OR (doctor_id IS NULL AND (clinic_id = ? OR clinic_id = (SELECT clinic_id FROM doctors WHERE id = ?))))
@@ -832,7 +832,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
 
     // 🔒 فحص رصيد المحفظة إذا كانت طريقة الدفع هي المحفظة
     if (payment_method === 'wallet') {
-      const patientUser = db.prepare('SELECT balance FROM patients WHERE id = ?').get(req.user.id);
+      const patientUser = await db.prepare('SELECT balance FROM patients WHERE id = ?').get(req.user.id);
       const currentBal = patientUser?.balance || 0;
       if (currentBal < appointmentFee) {
         return res.status(400).json({
@@ -848,7 +848,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
     // ⚡ حساب رقم الدور ونوع الحجز (حجز ذهبي ذو أولوية أم حجز عادي)
     let goldenSeatsCount = 3;
     try {
-      const setting = db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
+      const setting = await db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
       if (setting && setting.value) goldenSeatsCount = parseInt(setting.value, 10) || 3;
     } catch (e) {}
 
@@ -856,13 +856,13 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
     let isGolden = 0;
 
     if (period_id) {
-      const existingInPeriod = db.prepare(`
+      const existingInPeriod = await db.prepare(`
         SELECT queue_number, is_golden, payment_status, payment_method
         FROM appointments
         WHERE period_id = ? AND status NOT IN ('cancelled', 'no_show')
       `).all(period_id);
 
-      const takenNumbers = new Set(existingInPeriod.map(a => a.queue_number));
+      const takenNumbers = new Set(existingInPeriod.map((a) => a.queue_number));
 
       // إذا تم اختيار الدفع الإلكتروني أو المحفظة: محاولة منحه مقعد ذهبي أولي
       const isOnlineWithTx = payment_method === 'online' && transaction_id && String(transaction_id).trim().length > 0;
@@ -871,7 +871,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
       if (isOnlineWithTx || isWalletPay) {
         // فحص رصيد المحفظة إذا كانت طريقة الدفع هي المحفظة
         if (isWalletPay) {
-          const patientUser = db.prepare('SELECT balance FROM patients WHERE id = ?').get(req.user.id);
+          const patientUser = await db.prepare('SELECT balance FROM patients WHERE id = ?').get(req.user.id);
           const currentBal = patientUser?.balance || 0;
           if (currentBal < appointmentFee) {
             return res.status(400).json({
@@ -899,7 +899,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
       } else {
         // حجز عادي (نقداً عند الحضور): يبدأ الترتيب من بعد المقاعد الذهبية إن وُجدت مساحة
         const maxCap = periodInfo.max_bookings || 20;
-        let num = (goldenSeatsCount < maxCap) ? goldenSeatsCount + 1 : 1;
+        let num = goldenSeatsCount < maxCap ? goldenSeatsCount + 1 : 1;
         while (takenNumbers.has(num) && num <= maxCap) num++;
         // إذا اكتملت المقاعد العادية وما زالت هناك مقاعد شاغرة ضمن السعة
         if (num > maxCap) {
@@ -940,7 +940,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
 
       let countRow;
       if (targetClinicId) {
-        countRow = db.prepare(`
+        countRow = await db.prepare(`
           SELECT COUNT(*) as cnt
           FROM appointments a
           JOIN doctors d ON a.doctor_id = d.id
@@ -948,7 +948,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
             AND a.created_at BETWEEN ? AND ?
         `).get(targetClinicId, targetDoctor.clinic_name || '', yearStart, yearEnd);
       } else {
-        countRow = db.prepare(`
+        countRow = await db.prepare(`
           SELECT COUNT(*) as cnt
           FROM appointments a
           JOIN doctors d ON a.doctor_id = d.id
@@ -965,7 +965,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
 
     let appointmentId;
     try {
-      appointmentId = executeBookingTransaction({
+      appointmentId = await executeBookingTransaction({
         userId: req.user.id,
         doctorId: doctor_id,
         period_id: period_id || null,
@@ -982,8 +982,8 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
         familyMemberId: familyMember ? familyMember.id : null,
         patientName: familyMember ? familyMember.name : currentPatient.full_name,
         patientRelationship: familyMember ? familyMember.relationship : 'صاحب الحساب',
-        patientAge: familyMember ? (familyMember.age || null) : (currentPatient.age || null),
-        patientGender: familyMember ? familyMember.gender : (currentPatient.gender || 'male')
+        patientAge: familyMember ? familyMember.age || null : currentPatient.age || null,
+        patientGender: familyMember ? familyMember.gender : currentPatient.gender || 'male'
       });
     } catch (txErr) {
       if (txErr.message === 'SLOT_FULL' || txErr.message === 'SLOT_BOOKED') {
@@ -1011,8 +1011,8 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
 
     console.log(`✅ [Booking] Created #${bookingCode} for user=${req.user.id}, period=${period_id}`);
 
-    const appointment = db
-      .prepare(`
+    const appointment = await db.
+    prepare(`
         SELECT a.*,
                COALESCE(a.patient_name, p.full_name) as patient_name,
                COALESCE(a.patient_relationship, 'صاحب الحساب') as patient_relationship,
@@ -1044,15 +1044,15 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
         LEFT JOIN slots s ON a.slot_id = s.id
         LEFT JOIN doctor_periods per ON a.period_id = per.id
         WHERE a.id = ?
-      `)
-      .get(appointmentId);
+      `).
+    get(appointmentId);
 
     try {
       const patientDisplayName = appointment?.patient_name || req.user.full_name || 'مريض';
       const clinicDisplayName = appointment?.resolved_clinic_name || appointment?.clinic_name || 'العيادة';
 
       // إشعار المريض
-      createNotification(
+      await createNotification(
         req.user.id,
         'patient',
         `طلب حجز جديد #${bookingCode} ⏳`,
@@ -1063,7 +1063,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
 
       // إشعار الطبيب
       if (appointment?.doctor_id) {
-        createNotification(
+        await createNotification(
           appointment.doctor_id,
           'doctor',
           `حجز جديد وارد #${bookingCode} 🩺`,
@@ -1078,7 +1078,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
         const resolvedClinicId = appointment?.clinic_id || appointment?.doctor_clinic_id || null;
         const resolvedClinicName = clinicDisplayName;
 
-        const secList = db.prepare(`
+        const secList = await db.prepare(`
           SELECT DISTINCT s.id FROM secretaries s
           LEFT JOIN clinics c ON s.clinic_id = c.id
           LEFT JOIN secretary_doctors sd ON sd.secretary_id = s.id
@@ -1104,7 +1104,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
         );
 
         for (const sec of secList) {
-          createNotification(
+          await createNotification(
             sec.id,
             'secretary',
             `حجز جديد في العيادة #${bookingCode} 📋`,
@@ -1123,7 +1123,7 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
     res.status(201).json({
       success: true,
       message: 'تم إنشاء الحجز بنجاح',
-      data: appointment,
+      data: appointment
     });
   } catch (err) {
     console.error('❌ خطأ في إنشاء الحجز:', err);
@@ -1131,33 +1131,37 @@ router.post('/', authenticate, bookingLimiter, (req, res) => {
   }
 });
 
-// ==================== اعتماد الحجز (للأدمن) ====================
-router.patch('/:id/confirm', authenticate, (req, res) => {
+// ==================== اعتماد الحجز (للأدمن والكادر) ====================
+router.patch('/:id/confirm', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const appointment = db
-      .prepare('SELECT a.*, d.full_name as doctor_name, p.full_name as patient_name FROM appointments a LEFT JOIN doctors d ON a.doctor_id = d.id LEFT JOIN patients p ON a.user_id = p.id WHERE a.id = ?')
-      .get(req.params.id);
+    const appointment = await db.
+    prepare('SELECT a.*, d.full_name as doctor_name, p.full_name as patient_name FROM appointments a LEFT JOIN doctors d ON a.doctor_id = d.id LEFT JOIN patients p ON a.user_id = p.id WHERE a.id = ?').
+    get(req.params.id);
 
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
     }
 
+    if (!(await canAccessAppointment(req.user, appointment))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك باعتماد هذا الحجز' });
+    }
+
     if (appointment.status !== 'pending') {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن اعتماد حجز ليس في حالة الانتظار',
+        message: 'لا يمكن اعتماد حجز ليس في حالة الانتظار'
       });
     }
 
-    db.prepare('UPDATE appointments SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-      .run('confirmed', req.params.id);
+    await db.prepare('UPDATE appointments SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').
+    run('confirmed', req.params.id);
 
     console.log(`✅ [Confirm] تم اعتماد الحجز #${appointment.booking_code}`);
 
     // إرسال إشعارات الاعتماد
     try {
       if (appointment.user_id) {
-        createNotification(
+        await createNotification(
           appointment.user_id,
           'patient',
           `تم اعتماد وتأكيد موعدك #${appointment.booking_code} ✅`,
@@ -1167,7 +1171,7 @@ router.patch('/:id/confirm', authenticate, (req, res) => {
         );
       }
       if (appointment.doctor_id) {
-        createNotification(
+        await createNotification(
           appointment.doctor_id,
           'doctor',
           `تأكيد حجز #${appointment.booking_code} ✅`,
@@ -1184,25 +1188,29 @@ router.patch('/:id/confirm', authenticate, (req, res) => {
   }
 });
 
-// ==================== تعليم الحجز كمدفوع (للأدمن) ====================
-router.patch('/:id/pay', authenticate, (req, res) => {
+// ==================== تعليم الحجز كمدفوع (للأدمن والسكرتيرة فقط) ====================
+router.patch('/:id/pay', authenticate, authorize('admin', 'secretary'), async (req, res) => {
   try {
-    const appointment = db
-      .prepare('SELECT a.*, d.full_name as doctor_name, p.full_name as patient_name FROM appointments a LEFT JOIN doctors d ON a.doctor_id = d.id LEFT JOIN patients p ON a.patient_id = p.id WHERE a.id = ?')
-      .get(req.params.id);
+    const appointment = await db.
+    prepare('SELECT a.*, d.full_name as doctor_name, p.full_name as patient_name FROM appointments a LEFT JOIN doctors d ON a.doctor_id = d.id LEFT JOIN patients p ON a.user_id = p.id WHERE a.id = ?').
+    get(req.params.id);
 
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
     }
 
+    if (!(await canAccessAppointment(req.user, appointment))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بتأكيد دفع هذا الحجز' });
+    }
+
     if (appointment.status === 'cancelled') {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن تعليم حجز ملغي كمدفوع',
+        message: 'لا يمكن تعليم حجز ملغي كمدفوع'
       });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE appointments
       SET payment_status = 'paid', updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
@@ -1212,8 +1220,8 @@ router.patch('/:id/pay', authenticate, (req, res) => {
 
     // إرسال إشعارات الدفع
     try {
-      createNotification(
-        appointment.patient_id,
+      await createNotification(
+        appointment.user_id,
         'patient',
         `تأكيد دفع الحجز #${appointment.booking_code} 💳`,
         `تم تأكيد دفع رسوم الكشف للحجز #${appointment.booking_code} بنجاح. شكراً لك!`,
@@ -1221,7 +1229,7 @@ router.patch('/:id/pay', authenticate, (req, res) => {
         { appointment_id: appointment.id }
       );
       if (appointment.doctor_id) {
-        createNotification(
+        await createNotification(
           appointment.doctor_id,
           'doctor',
           `تأكيد دفع حجز #${appointment.booking_code} 💳`,
@@ -1240,25 +1248,29 @@ router.patch('/:id/pay', authenticate, (req, res) => {
   }
 });
 
-// ==================== إكمال الحجز (للأدمن) ====================
-router.patch('/:id/complete', authenticate, (req, res) => {
+// ==================== إكمال الحجز (للأدمن والكادر) ====================
+router.patch('/:id/complete', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const appointment = db
-      .prepare('SELECT * FROM appointments WHERE id = ?')
-      .get(req.params.id);
+    const appointment = await db.
+    prepare('SELECT * FROM appointments WHERE id = ?').
+    get(req.params.id);
 
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
     }
 
+    if (!(await canAccessAppointment(req.user, appointment))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بإكمال هذا الحجز' });
+    }
+
     if (['cancelled', 'completed'].includes(appointment.status)) {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن إكمال هذا الحجز',
+        message: 'لا يمكن إكمال هذا الحجز'
       });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE appointments
       SET status = 'completed', payment_status = 'paid', updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
@@ -1273,32 +1285,32 @@ router.patch('/:id/complete', authenticate, (req, res) => {
 });
 
 // ==================== تأجيل الموعد ====================
-router.patch('/:id/reschedule', authenticate, (req, res) => {
+router.patch('/:id/reschedule', authenticate, async (req, res) => {
   try {
     const { new_period_id } = req.body;
 
     if (!new_period_id) {
       return res.status(400).json({
         success: false,
-        message: 'new_period_id مطلوب',
+        message: 'new_period_id مطلوب'
       });
     }
 
-    const appointment = db
-      .prepare('SELECT * FROM appointments WHERE id = ?')
-      .get(req.params.id);
+    const appointment = await db.
+    prepare('SELECT * FROM appointments WHERE id = ?').
+    get(req.params.id);
 
     if (!appointment) {
       return res.status(404).json({
         success: false,
-        message: 'الحجز غير موجود',
+        message: 'الحجز غير موجود'
       });
     }
 
     if (req.user.type === 'patient' && appointment.user_id !== req.user.id) {
       return res.status(403).json({
         success: false,
-        message: 'لا يمكنك تأجيل حجز ليس لك',
+        message: 'لا يمكنك تأجيل حجز ليس لك'
       });
     }
 
@@ -1306,62 +1318,62 @@ router.patch('/:id/reschedule', authenticate, (req, res) => {
     if (['cancelled', 'completed'].includes(appointment.status)) {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن تأجيل حجز ملغي أو مكتمل مسبقاً',
+        message: 'لا يمكن تأجيل حجز ملغي أو مكتمل مسبقاً'
       });
     }
 
-    const newPeriod = db
-      .prepare('SELECT * FROM doctor_periods WHERE id = ? AND doctor_id = ?')
-      .get(new_period_id, appointment.doctor_id);
+    const newPeriod = await db.
+    prepare('SELECT * FROM doctor_periods WHERE id = ? AND doctor_id = ?').
+    get(new_period_id, appointment.doctor_id);
 
     if (!newPeriod) {
       return res.status(404).json({
         success: false,
-        message: 'الفترة الجديدة غير موجودة',
+        message: 'الفترة الجديدة غير موجودة'
       });
     }
 
     if (newPeriod.is_cancelled === 1) {
       return res.status(400).json({
         success: false,
-        message: 'الفترة الجديدة ملغاة',
+        message: 'الفترة الجديدة ملغاة'
       });
     }
 
     if (newPeriod.booked_count >= newPeriod.max_bookings) {
       return res.status(400).json({
         success: false,
-        message: 'الفترة الجديدة مكتملة',
+        message: 'الفترة الجديدة مكتملة'
       });
     }
 
-    const conflict = db
-      .prepare(`
+    const conflict = await db.
+    prepare(`
         SELECT * FROM appointments
         WHERE user_id = ? AND period_id = ? AND id != ? 
           AND status NOT IN ('cancelled', 'no_show')
-      `)
-      .get(appointment.user_id, new_period_id, req.params.id);
+      `).
+    get(appointment.user_id, new_period_id, req.params.id);
 
     if (conflict) {
       return res.status(400).json({
         success: false,
-        message: 'لديك حجز آخر في هذه الفترة',
+        message: 'لديك حجز آخر في هذه الفترة'
       });
     }
 
     // احتساب المقعد في الفترة الجديدة: إذا كان الحجز الأصلي ذهبياً أو مدفوعاً يحتفظ بأولوية المقعد الذهبي
     let newQueueNumber = 1;
     let newIsGolden = appointment.is_golden || 0;
-    const existingInNewPeriod = db.prepare(`
+    const existingInNewPeriod = await db.prepare(`
       SELECT queue_number FROM appointments
       WHERE period_id = ? AND status NOT IN ('cancelled', 'no_show')
     `).all(new_period_id);
-    const takenInNew = new Set(existingInNewPeriod.map(a => a.queue_number));
+    const takenInNew = new Set(existingInNewPeriod.map((a) => a.queue_number));
 
     let goldenSeatsCount = 3;
     try {
-      const setting = db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
+      const setting = await db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
       if (setting && setting.value) goldenSeatsCount = parseInt(setting.value, 10) || 3;
     } catch (e) {}
 
@@ -1390,27 +1402,27 @@ router.patch('/:id/reschedule', authenticate, (req, res) => {
     // الحفاظ على الحجز نفسه بكوده ومبلغه، وتحديث الفترة ورقم الدور وإعادة الحالة إلى confirmed أو pending
     const newStatus = appointment.payment_status === 'paid' ? 'confirmed' : 'pending';
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE appointments
       SET period_id = ?, slot_id = NULL, status = ?, queue_number = ?, is_golden = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `).run(new_period_id, newStatus, newQueueNumber, newIsGolden, req.params.id);
 
     if (appointment.period_id) {
-      db.prepare('UPDATE doctor_periods SET booked_count = MAX(0, booked_count - 1) WHERE id = ?')
-        .run(appointment.period_id);
+      await db.prepare('UPDATE doctor_periods SET booked_count = MAX(0, booked_count - 1) WHERE id = ?').
+      run(appointment.period_id);
     }
 
     if (appointment.slot_id && appointment.slot_id > 0) {
-      db.prepare('UPDATE slots SET is_booked = 0 WHERE id = ?').run(appointment.slot_id);
+      await db.prepare('UPDATE slots SET is_booked = 0 WHERE id = ?').run(appointment.slot_id);
     }
 
-    db.prepare('UPDATE doctor_periods SET booked_count = booked_count + 1 WHERE id = ?')
-      .run(new_period_id);
+    await db.prepare('UPDATE doctor_periods SET booked_count = booked_count + 1 WHERE id = ?').
+    run(new_period_id);
 
 
-    const updated = db
-      .prepare(`
+    const updated = await db.
+    prepare(`
         SELECT a.*,
                d.full_name as doctor_name,
                d.specialty as doctor_specialty,
@@ -1426,13 +1438,13 @@ router.patch('/:id/reschedule', authenticate, (req, res) => {
         LEFT JOIN clinics c ON d.clinic_name = c.name
         LEFT JOIN doctor_periods per ON a.period_id = per.id
         WHERE a.id = ?
-      `)
-      .get(req.params.id);
+      `).
+    get(req.params.id);
 
     res.json({
       success: true,
       message: 'تم تأجيل الحجز بنجاح',
-      data: updated,
+      data: updated
     });
   } catch (err) {
     console.error('❌ خطأ في التأجيل:', err);
@@ -1441,11 +1453,11 @@ router.patch('/:id/reschedule', authenticate, (req, res) => {
 });
 
 // ==================== إلغاء حجز ====================
-router.patch('/:id/cancel', authenticate, (req, res) => {
+router.patch('/:id/cancel', authenticate, async (req, res) => {
   try {
-    const appointment = db
-      .prepare('SELECT * FROM appointments WHERE id = ?')
-      .get(req.params.id);
+    const appointment = await db.
+    prepare('SELECT * FROM appointments WHERE id = ?').
+    get(req.params.id);
 
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
@@ -1454,27 +1466,27 @@ router.patch('/:id/cancel', authenticate, (req, res) => {
     if (req.user.type === 'patient' && appointment.user_id !== req.user.id) {
       return res.status(403).json({
         success: false,
-        message: 'لا يمكنك إلغاء حجز ليس لك',
+        message: 'لا يمكنك إلغاء حجز ليس لك'
       });
     }
 
     if (['cancelled', 'completed', 'no_show'].includes(appointment.status)) {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن إلغاء هذا الحجز',
+        message: 'لا يمكن إلغاء هذا الحجز'
       });
     }
 
-    db.prepare('UPDATE appointments SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-      .run('cancelled', req.params.id);
+    await db.prepare('UPDATE appointments SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').
+    run('cancelled', req.params.id);
 
     if (appointment.period_id) {
-      db.prepare('UPDATE doctor_periods SET booked_count = MAX(0, booked_count - 1) WHERE id = ?')
-        .run(appointment.period_id);
+      await db.prepare('UPDATE doctor_periods SET booked_count = MAX(0, booked_count - 1) WHERE id = ?').
+      run(appointment.period_id);
     }
 
     if (appointment.slot_id && appointment.slot_id > 0) {
-      db.prepare('UPDATE slots SET is_booked = 0 WHERE id = ?').run(appointment.slot_id);
+      await db.prepare('UPDATE slots SET is_booked = 0 WHERE id = ?').run(appointment.slot_id);
     }
 
     // 💰 إذا كان الحجز مدفوعاً مسبقاً (سواء عبر المحفظة أو تم تأكيد الدفع paid) يتم إرجاع المبلغ فوراً إلى رصيد محفظة المريض
@@ -1482,16 +1494,16 @@ router.patch('/:id/cancel', authenticate, (req, res) => {
     let refundAmount = 0;
     if (appointment.payment_status === 'paid' && appointment.fee && appointment.fee > 0) {
       refundAmount = appointment.fee;
-      db.prepare('UPDATE patients SET balance = COALESCE(balance, 0) + ? WHERE id = ?').run(refundAmount, appointment.user_id);
-      db.prepare(`
+      await db.prepare('UPDATE patients SET balance = COALESCE(balance, 0) + ? WHERE id = ?').run(refundAmount, appointment.user_id);
+      await db.prepare(`
         INSERT INTO wallet_transactions (patient_id, amount, type, description, appointment_id, created_by)
         VALUES (?, ?, 'refund', ?, ?, 'system')
       `).run(appointment.user_id, refundAmount, `استرجاع رسوم الحجز الملغي #${appointment.booking_code}`, appointment.id);
-      db.prepare("UPDATE appointments SET payment_status = 'refunded' WHERE id = ?").run(appointment.id);
+      await db.prepare("UPDATE appointments SET payment_status = 'refunded' WHERE id = ?").run(appointment.id);
       refunded = true;
 
       try {
-        createNotification(
+        await createNotification(
           appointment.user_id,
           'patient',
           'استرجاع الرصيد إلى محفظتك 💰',
@@ -1506,9 +1518,9 @@ router.patch('/:id/cancel', authenticate, (req, res) => {
 
     res.json({
       success: true,
-      message: refunded
-        ? `تم إلغاء الحجز واسترجاع ${refundAmount} ر.ي إلى محفظتك بنجاح`
-        : 'تم إلغاء الحجز بنجاح',
+      message: refunded ?
+      `تم إلغاء الحجز واسترجاع ${refundAmount} ر.ي إلى محفظتك بنجاح` :
+      'تم إلغاء الحجز بنجاح',
       refunded,
       refund_amount: refundAmount
     });
@@ -1519,25 +1531,29 @@ router.patch('/:id/cancel', authenticate, (req, res) => {
 });
 
 // ==================== تسجيل No-show ====================
-router.patch('/:id/no-show', authenticate, (req, res) => {
+router.patch('/:id/no-show', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const appointment = db
-      .prepare('SELECT * FROM appointments WHERE id = ?')
-      .get(req.params.id);
+    const appointment = await db.
+    prepare('SELECT * FROM appointments WHERE id = ?').
+    get(req.params.id);
 
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
     }
 
-    db.prepare('UPDATE appointments SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-      .run('no_show', req.params.id);
+    if (!(await canAccessAppointment(req.user, appointment))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بتعديل هذا الحجز' });
+    }
 
-    db.prepare('UPDATE patients SET no_show_count = no_show_count + 1 WHERE id = ?')
-      .run(appointment.user_id);
+    await db.prepare('UPDATE appointments SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').
+    run('no_show', req.params.id);
+
+    await db.prepare('UPDATE patients SET no_show_count = no_show_count + 1 WHERE id = ?').
+    run(appointment.user_id);
 
     // إشعار المريض بانتهاء الفترة وتسجيل عدم الحضور مع إمكانية تأجيل الحجز
     try {
-      createNotification(
+      await createNotification(
         appointment.user_id,
         'patient',
         'تنبيه: فاتك موعد الحجز الطبي ⏰',
@@ -1558,21 +1574,24 @@ router.patch('/:id/no-show', authenticate, (req, res) => {
 
 
 // ==================== مراجعة وتأكيد الدفع (للأدمن وترقية الحجز الذهبي) ====================
-router.patch('/:id/confirm-payment', authenticate, (req, res) => {
+router.patch('/:id/confirm-payment', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (role !== 'admin' && role !== 'secretary') {
       return res.status(403).json({ success: false, message: 'صلاحية الأدمن أو السكرتيرة مطلوبة' });
     }
 
-    const appointment = db.prepare('SELECT * FROM appointments WHERE id = ?').get(req.params.id);
+    const appointment = await db.prepare('SELECT * FROM appointments WHERE id = ?').get(req.params.id);
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
+    }
+    if (role === 'secretary' && !(await canManageDoctor(req.user.id, appointment.doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بتأكيد دفع لطبيب خارج عيادتك' });
     }
 
     let goldenSeatsCount = 3;
     try {
-      const setting = db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
+      const setting = await db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
       if (setting && setting.value) goldenSeatsCount = parseInt(setting.value, 10) || 3;
     } catch (e) {}
 
@@ -1581,12 +1600,12 @@ router.patch('/:id/confirm-payment', authenticate, (req, res) => {
 
     // إذا لم يكن حجزاً ذهبياً، نفحص هل متاح مقعد ذهبي (1 إلى goldenSeatsCount) في نفس الفترة لترقيته
     if (appointment.period_id && appointment.is_golden !== 1) {
-      const existingInPeriod = db.prepare(`
+      const existingInPeriod = await db.prepare(`
         SELECT queue_number FROM appointments
         WHERE period_id = ? AND id != ? AND status NOT IN ('cancelled', 'no_show')
       `).all(appointment.period_id, appointment.id);
 
-      const taken = new Set(existingInPeriod.map(a => a.queue_number));
+      const taken = new Set(existingInPeriod.map((a) => a.queue_number));
       for (let i = 1; i <= goldenSeatsCount; i++) {
         if (!taken.has(i)) {
           upgradedQueueNumber = i;
@@ -1596,20 +1615,20 @@ router.patch('/:id/confirm-payment', authenticate, (req, res) => {
       }
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE appointments
       SET payment_status = 'paid', queue_number = ?, is_golden = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `).run(upgradedQueueNumber, upgradedIsGolden, appointment.id);
 
     // تحديث جدول payments
-    db.prepare("UPDATE payments SET status = 'confirmed', confirmed_by = ?, confirmed_at = CURRENT_TIMESTAMP WHERE appointment_id = ?")
-      .run(req.user.id, appointment.id);
+    await db.prepare("UPDATE payments SET status = 'confirmed', confirmed_by = ?, confirmed_at = CURRENT_TIMESTAMP WHERE appointment_id = ?").
+    run(req.user.id, appointment.id);
 
     // إشعار للمريض
     try {
       const goldenNotice = upgradedIsGolden === 1 ? ` وتم ترقية حجزك للمقعد الذهبي ذو الأولوية رقم #${upgradedQueueNumber} 👑` : ` دورك: #${upgradedQueueNumber}`;
-      createNotification(
+      await createNotification(
         appointment.user_id,
         'patient',
         `تأكيد دفع الحجز #${appointment.booking_code} ✅`,
@@ -1632,7 +1651,7 @@ router.patch('/:id/confirm-payment', authenticate, (req, res) => {
 });
 
 // ==================== رفض حوالة الدفع (للأدمن) ====================
-router.patch('/:id/reject-payment', authenticate, (req, res) => {
+router.patch('/:id/reject-payment', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (role !== 'admin' && role !== 'secretary') {
@@ -1640,22 +1659,25 @@ router.patch('/:id/reject-payment', authenticate, (req, res) => {
     }
 
     const { reason } = req.body;
-    const appointment = db.prepare('SELECT * FROM appointments WHERE id = ?').get(req.params.id);
+    const appointment = await db.prepare('SELECT * FROM appointments WHERE id = ?').get(req.params.id);
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
     }
+    if (role === 'secretary' && !(await canManageDoctor(req.user.id, appointment.doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بتأكيد دفع لطبيب خارج عيادتك' });
+    }
 
     // تعديل الحالة إلى مرفوض/غير مدفوع
-    db.prepare(`
+    await db.prepare(`
       UPDATE appointments
       SET payment_status = 'rejected', updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `).run(appointment.id);
 
-    db.prepare("UPDATE payments SET status = 'failed' WHERE appointment_id = ?").run(appointment.id);
+    await db.prepare("UPDATE payments SET status = 'failed' WHERE appointment_id = ?").run(appointment.id);
 
     try {
-      createNotification(
+      await createNotification(
         appointment.user_id,
         'patient',
         `تنبيه حول دفعة الحجز #${appointment.booking_code} ⚠️`,
@@ -1672,7 +1694,7 @@ router.patch('/:id/reject-payment', authenticate, (req, res) => {
 });
 
 // ==================== تقييم الموعد بعد انتهاء الفترة (للمريض) ====================
-router.post('/:id/review', authenticate, (req, res) => {
+router.post('/:id/review', authenticate, async (req, res) => {
   try {
     const userType = req.user.type || req.user.role;
     if (userType !== 'patient') {
@@ -1680,7 +1702,7 @@ router.post('/:id/review', authenticate, (req, res) => {
     }
 
     const apptId = Number(req.params.id);
-    const appt = db.prepare(`
+    const appt = await db.prepare(`
       SELECT a.*, per.date as period_date, per.end_time as period_end_time,
              d.clinic_id,
              (SELECT id FROM secretaries WHERE clinic_id = d.clinic_id AND is_active = 1 LIMIT 1) as secretary_id
@@ -1705,16 +1727,16 @@ router.post('/:id/review', authenticate, (req, res) => {
     }
 
     // فحص هل قُيم مسبقاً
-    const existing = db.prepare('SELECT id FROM appointment_reviews WHERE appointment_id = ?').get(apptId);
+    const existing = await db.prepare('SELECT id FROM appointment_reviews WHERE appointment_id = ?').get(apptId);
     if (existing) {
       return res.status(400).json({ success: false, message: 'تم تقييم هذا الموعد مسبقاً.' });
     }
 
     // التأكد من وجود عمود is_verified_visit
     try {
-      const cols = db.prepare('PRAGMA table_info(appointment_reviews)').all().map(c => c.name);
+      const cols = (await db.prepare('PRAGMA table_info(appointment_reviews)').all()).map((c) => c.name);
       if (!cols.includes('is_verified_visit')) {
-        db.exec('ALTER TABLE appointment_reviews ADD COLUMN is_verified_visit INTEGER DEFAULT 1');
+        await db.exec('ALTER TABLE appointment_reviews ADD COLUMN is_verified_visit INTEGER DEFAULT 1');
       }
     } catch (_) {}
 
@@ -1726,7 +1748,7 @@ router.post('/:id/review', authenticate, (req, res) => {
       comment
     } = req.body;
 
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO appointment_reviews
         (appointment_id, user_id, doctor_id, clinic_id, secretary_id,
          rating_hospital, rating_doctor, rating_secretary, rating_service, comment, is_verified_visit)
@@ -1745,9 +1767,9 @@ router.post('/:id/review', authenticate, (req, res) => {
     );
 
     // تحديث متوسط تقييم الطبيب في جدول doctors
-    const avgDoc = db.prepare('SELECT AVG(rating_doctor) as avg_rating FROM appointment_reviews WHERE doctor_id = ?').get(appt.doctor_id);
+    const avgDoc = await db.prepare('SELECT AVG(rating_doctor) as avg_rating FROM appointment_reviews WHERE doctor_id = ?').get(appt.doctor_id);
     if (avgDoc && avgDoc.avg_rating) {
-      db.prepare('UPDATE doctors SET rating = ROUND(?, 1) WHERE id = ?').run(avgDoc.avg_rating, appt.doctor_id);
+      await db.prepare('UPDATE doctors SET rating = ROUND(?, 1) WHERE id = ?').run(avgDoc.avg_rating, appt.doctor_id);
     }
 
     res.json({
@@ -1760,9 +1782,9 @@ router.post('/:id/review', authenticate, (req, res) => {
 });
 
 // جلب تقييم موعد معين
-router.get('/:id/review', authenticate, (req, res) => {
+router.get('/:id/review', authenticate, async (req, res) => {
   try {
-    const review = db.prepare('SELECT * FROM appointment_reviews WHERE appointment_id = ?').get(req.params.id);
+    const review = await db.prepare('SELECT * FROM appointment_reviews WHERE appointment_id = ?').get(req.params.id);
     res.json({ success: true, data: review || null });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -1770,9 +1792,9 @@ router.get('/:id/review', authenticate, (req, res) => {
 });
 
 // جلب كل التقييمات للوحة الأدمن
-router.get('/reviews/all', authenticate, (req, res) => {
+router.get('/reviews/all', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const reviews = db.prepare(`
+    const reviews = await db.prepare(`
       SELECT r.*,
              COALESCE(a.patient_name, p.full_name) as patient_name,
                COALESCE(a.patient_relationship, 'صاحب الحساب') as patient_relationship,
@@ -1800,10 +1822,10 @@ router.get('/reviews/all', authenticate, (req, res) => {
 });
 
 // إعدادات عدد المقاعد الذهبية
-router.get('/settings/golden-seats', authenticate, (req, res) => {
+router.get('/settings/golden-seats', authenticate, async (req, res) => {
   try {
     let count = 3;
-    const setting = db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
+    const setting = await db.prepare("SELECT value FROM system_settings WHERE key = 'golden_seats_count'").get();
     if (setting && setting.value) count = parseInt(setting.value, 10) || 3;
     res.json({ success: true, golden_seats_count: count });
   } catch (err) {
@@ -1811,7 +1833,7 @@ router.get('/settings/golden-seats', authenticate, (req, res) => {
   }
 });
 
-router.put('/settings/golden-seats', authenticate, (req, res) => {
+router.put('/settings/golden-seats', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (role !== 'admin') {
@@ -1821,7 +1843,7 @@ router.put('/settings/golden-seats', authenticate, (req, res) => {
     if (isNaN(count) || count < 0 || count > 15) {
       return res.status(400).json({ success: false, message: 'عدد المقاعد الذهبية يجب أن يكون بين 0 و 15' });
     }
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO system_settings (key, value, updated_at)
       VALUES ('golden_seats_count', ?, CURRENT_TIMESTAMP)
       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
@@ -1883,7 +1905,7 @@ router.get('/export', authenticate, async (req, res) => {
       query += ' AND a.doctor_id = ?';
       params.push(req.user.id);
     } else if (role === 'secretary') {
-      const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
+      const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
       if (sec && sec.clinic_id) {
         query += ' AND (d.clinic_id = ? OR c.id = ?)';
         params.push(sec.clinic_id, sec.clinic_id);
@@ -1891,7 +1913,7 @@ router.get('/export', authenticate, async (req, res) => {
     }
 
     query += ' ORDER BY a.queue_number ASC, a.created_at ASC';
-    const appointments = db.prepare(query).all(...params);
+    const appointments = await db.prepare(query).all(...params);
 
     if (format === 'excel') {
       const workbook = new ExcelJS.Workbook();
@@ -1899,18 +1921,18 @@ router.get('/export', authenticate, async (req, res) => {
       worksheet.views = [{ rtl: true }];
 
       worksheet.columns = [
-        { header: 'الرقم التسلسلي', key: 'seq', width: 14 },
-        { header: 'رقم الدور', key: 'queue', width: 12 },
-        { header: 'كود الحجز', key: 'code', width: 18 },
-        { header: 'اسم المريض', key: 'patient', width: 25 },
-        { header: 'رقم الهاتف', key: 'phone', width: 16 },
-        { header: 'الوقت', key: 'time', width: 14 },
-        { header: 'الطبيب المعالج', key: 'doctor', width: 22 },
-        { header: 'العيادة / المنشأة', key: 'clinic', width: 22 },
-        { header: 'حالة الحجز', key: 'status', width: 15 },
-        { header: 'حضور المريض', key: 'attendance', width: 15 },
-        { header: 'حالة السداد', key: 'payment', width: 15 },
-      ];
+      { header: 'الرقم التسلسلي', key: 'seq', width: 14 },
+      { header: 'رقم الدور', key: 'queue', width: 12 },
+      { header: 'كود الحجز', key: 'code', width: 18 },
+      { header: 'اسم المريض', key: 'patient', width: 25 },
+      { header: 'رقم الهاتف', key: 'phone', width: 16 },
+      { header: 'الوقت', key: 'time', width: 14 },
+      { header: 'الطبيب المعالج', key: 'doctor', width: 22 },
+      { header: 'العيادة / المنشأة', key: 'clinic', width: 22 },
+      { header: 'حالة الحجز', key: 'status', width: 15 },
+      { header: 'حضور المريض', key: 'attendance', width: 15 },
+      { header: 'حالة السداد', key: 'payment', width: 15 }];
+
 
       const headerRow = worksheet.getRow(1);
       headerRow.font = { name: 'Arial', bold: true, color: { argb: 'FFFFFFFF' } };
@@ -1922,7 +1944,7 @@ router.get('/export', authenticate, async (req, res) => {
 
       appointments.forEach((a, i) => {
         const row = worksheet.addRow({
-          seq: a.sequential_booking_number || (i + 1),
+          seq: a.sequential_booking_number || i + 1,
           queue: a.queue_number ? `#${a.queue_number}` : '—',
           code: a.booking_code,
           patient: a.patient_name || '—',
@@ -1970,7 +1992,7 @@ router.get('/export', authenticate, async (req, res) => {
 
 // ==================== REQ 4: التحقق من موقع المريض الجغرافي (GPS Geofencing) ====================
 // POST /api/v1/appointments/:id/verify-location
-router.post('/:id/verify-location', authenticate, (req, res) => {
+router.post('/:id/verify-location', authenticate, async (req, res) => {
   try {
     const appointmentId = Number(req.params.id);
     const { lat, lng } = req.body;
@@ -1982,7 +2004,7 @@ router.post('/:id/verify-location', authenticate, (req, res) => {
     const patientLat = Number(lat);
     const patientLng = Number(lng);
 
-    const appointment = db.prepare(`
+    const appointment = await db.prepare(`
       SELECT 
         a.*,
         COALESCE(a.patient_name, p.full_name) as patient_name,
@@ -2052,13 +2074,13 @@ router.post('/:id/verify-location', authenticate, (req, res) => {
 
     function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
       const R = 6371e3;
-      const toRad = deg => (deg * Math.PI) / 180;
+      const toRad = (deg) => deg * Math.PI / 180;
       const dLat = toRad(lat2 - lat1);
       const dLon = toRad(lon2 - lon1);
       const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       return Math.round(R * c);
     }
@@ -2076,7 +2098,7 @@ router.post('/:id/verify-location', authenticate, (req, res) => {
       });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE appointments
       SET 
         patient_latitude = ?,
@@ -2094,7 +2116,7 @@ router.post('/:id/verify-location', authenticate, (req, res) => {
 
     if (appointment.doctor_id) {
       try {
-        createNotification(
+        await createNotification(
           appointment.doctor_id,
           'doctor',
           notifTitle,
@@ -2106,14 +2128,14 @@ router.post('/:id/verify-location', authenticate, (req, res) => {
     }
 
     try {
-      const secList = db.prepare(`
+      const secList = await db.prepare(`
         SELECT DISTINCT s.id FROM secretaries s
         WHERE s.is_active = 1
           AND (s.clinic_id = ? OR s.id IN (SELECT secretary_id FROM secretary_doctors WHERE doctor_id = ?))
       `).all(appointment.clinic_id, appointment.doctor_id);
 
-      secList.forEach(sec => {
-        createNotification(
+      for (const sec of secList) {
+        await createNotification(
           sec.id,
           'secretary',
           notifTitle,
@@ -2121,7 +2143,7 @@ router.post('/:id/verify-location', authenticate, (req, res) => {
           'patient_arrived_geofence',
           { appointment_id: appointmentId, booking_code: appointment.booking_code, distance_meters: distanceMeters }
         );
-      });
+      }
     } catch (_) {}
 
     res.json({
@@ -2139,7 +2161,7 @@ router.post('/:id/verify-location', authenticate, (req, res) => {
 
 // ==================== REQ 1: تسجيل حالة الحضور (للسكرتيرة / الطبيب / الأدمن) ====================
 // PATCH /api/v1/appointments/:id/attendance
-router.patch('/:id/attendance', authenticate, (req, res) => {
+router.patch('/:id/attendance', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (!['secretary', 'doctor', 'admin'].includes(role)) {
@@ -2154,7 +2176,7 @@ router.patch('/:id/attendance', authenticate, (req, res) => {
       });
     }
 
-    const appointment = db.prepare(`
+    const appointment = await db.prepare(`
       SELECT a.*, d.full_name as doctor_name, p.full_name as patient_name
       FROM appointments a
       LEFT JOIN doctors d ON a.doctor_id = d.id
@@ -2170,7 +2192,7 @@ router.patch('/:id/attendance', authenticate, (req, res) => {
       return res.status(403).json({ success: false, message: 'لا يمكنك تعديل حضور حجز لطبيب آخر' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE appointments
       SET attendance_status = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
@@ -2180,7 +2202,7 @@ router.patch('/:id/attendance', authenticate, (req, res) => {
 
     if (status === 'arrived' && role === 'secretary' && appointment.doctor_id) {
       try {
-        createNotification(
+        await createNotification(
           appointment.doctor_id,
           'doctor',
           'وصول المريض للعيادة 🏥',
@@ -2209,14 +2231,14 @@ router.patch('/:id/attendance', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // POST /api/v1/appointments/:id/call — نداء المريض وإشعار الطابور
 // ═══════════════════════════════════════════
-router.post('/:id/call', authenticate, (req, res) => {
+router.post('/:id/call', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (!['doctor', 'secretary', 'admin'].includes(role)) {
       return res.status(403).json({ success: false, message: 'غير مصرح لك بنداء المريض' });
     }
 
-    const appt = db.prepare(`
+    const appt = await db.prepare(`
       SELECT a.*, d.full_name as doctor_name, p.full_name as patient_name
       FROM appointments a
       LEFT JOIN doctors d ON a.doctor_id = d.id
@@ -2228,13 +2250,13 @@ router.post('/:id/call', authenticate, (req, res) => {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE appointments
       SET status = 'in_progress', attendance_status = 'arrived', updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `).run(appt.id);
 
-    notifyQueueProgress(appt.doctor_id, appt.queue_number || 1, appt.id);
+    await notifyQueueProgress(appt.doctor_id, appt.queue_number || 1, appt.id);
 
     res.json({
       success: true,

@@ -1,9 +1,9 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
 import db from '../config/database.js';
 import { OAuth2Client } from 'google-auth-library';
 import { checkPhoneExists, checkEmailExists, buildDuplicateMessage } from '../utils/validation.js';
 import { createNotification, notifyAdmins } from './notifications.js';
+import { issueUserSession } from '../utils/session.js';
 
 const router = express.Router();
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_WEB_CLIENT_ID || '399127188969-459at9sedg9ech13b45m3cm2ok6oh2ra.apps.googleusercontent.com';
@@ -12,9 +12,9 @@ const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 // ═══════════════════════════════════════════
 // Helper: جلب إعداد من settings
 // ═══════════════════════════════════════════
-function getSetting(key, defaultValue = null) {
+async function getSetting(key, defaultValue = null) {
   try {
-    const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+    const row = await db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
     return row ? row.value : defaultValue;
   } catch (e) {
     return defaultValue;
@@ -24,8 +24,8 @@ function getSetting(key, defaultValue = null) {
 // ═══════════════════════════════════════════
 // Helper: بناء استجابة الطبيب
 // ═══════════════════════════════════════════
-function buildDoctorResponse(user) {
-  const doctor = db.prepare(`
+async function buildDoctorResponse(user) {
+  const doctor = await db.prepare(`
     SELECT d.id, d.full_name, d.specialty, d.clinic_name, d.avatar,
            d.consultation_fee, d.slot_duration, d.email, d.phone,
            d.commission_rate, d.must_complete_profile, d.status,
@@ -51,7 +51,7 @@ function buildDoctorResponse(user) {
       ...doctor,
       role: 'doctor',
       type: 'doctor',
-      must_change_password: 0,
+      must_change_password: 0
     },
     permissions
   };
@@ -60,8 +60,8 @@ function buildDoctorResponse(user) {
 // ═══════════════════════════════════════════
 // Helper: بناء استجابة السكرتيرة
 // ═══════════════════════════════════════════
-function buildSecretaryResponse(user) {
-  const secretary = db.prepare(`
+async function buildSecretaryResponse(user) {
+  const secretary = await db.prepare(`
     SELECT s.id, s.full_name, s.email, s.phone, s.clinic_id, s.avatar,
            s.governorate, s.address, s.must_complete_profile, s.status,
            c.name as clinic_name, c.governorate as clinic_governorate,
@@ -96,7 +96,7 @@ function buildSecretaryResponse(user) {
       ...secretary,
       role: 'secretary',
       type: 'secretary',
-      must_change_password: 0,
+      must_change_password: 0
     },
     permissions
   };
@@ -157,11 +157,11 @@ router.post('/google-login-staff', async (req, res) => {
     const table = role === 'doctor' ? 'doctors' : 'secretaries';
 
     if (role === 'doctor') {
-      user = db.prepare(
+      user = await db.prepare(
         'SELECT * FROM doctors WHERE LOWER(email) = ? AND is_deleted = 0'
       ).get(email);
     } else {
-      user = db.prepare(
+      user = await db.prepare(
         'SELECT * FROM secretaries WHERE LOWER(email) = ?'
       ).get(email);
     }
@@ -172,27 +172,24 @@ router.post('/google-login-staff', async (req, res) => {
     if (user) {
       // تحديث الصورة
       if (picture && picture !== user.avatar) {
-        db.prepare(`UPDATE ${table} SET avatar = ? WHERE id = ?`).run(picture, user.id);
+        await db.prepare(`UPDATE ${table} SET avatar = ? WHERE id = ?`).run(picture, user.id);
       }
 
       // التحقق من الحالة
       if (user.status === 'pending') {
-        // ✅ إصدار token حتى لـ pending (للسماح بإكمال الملف)
-        const pendingToken = jwt.sign(
-          { id: user.id, email, role, type: role },
-          process.env.JWT_SECRET,
-          { expiresIn: '365d' }
-        );
+        const session = await issueUserSession(user, role);
 
-        const pendingResponseData = role === 'doctor'
-          ? buildDoctorResponse(user)
-          : buildSecretaryResponse(user);
+        const pendingResponseData = role === 'doctor' ? await
+        buildDoctorResponse(user) : await
+        buildSecretaryResponse(user);
 
         return res.json({
           success: true,
           user_status: 'pending',
           message: 'حسابك قيد المراجعة',
-          token: pendingToken,
+          token: session.token,
+          refreshToken: session.refreshToken,
+          expiresIn: session.expiresIn,
           ...pendingResponseData,
           is_new_user: false,
           must_complete_profile: user.must_complete_profile === 1
@@ -202,7 +199,7 @@ router.post('/google-login-staff', async (req, res) => {
       if (user.status === 'rejected') {
         let rejectReason = '';
         try {
-          const lastReq = db.prepare(`
+          const lastReq = await db.prepare(`
             SELECT notes FROM registration_requests
             WHERE user_id = ? AND type = ? AND status = 'rejected'
             ORDER BY reviewed_at DESC, id DESC LIMIT 1
@@ -232,22 +229,20 @@ router.post('/google-login-staff', async (req, res) => {
 
       // ✅ approved → دخول فوري (لا يحتاج إكمال ملف)
       // للمستخدم المعتمد، نتجاهل must_complete_profile من DB (تضارب بيانات)
-      const token = jwt.sign(
-        { id: user.id, email, role, type: role },
-        process.env.JWT_SECRET,
-        { expiresIn: '30d' }
-      );
+      const session = await issueUserSession(user, role);
 
-      const responseData = role === 'doctor'
-        ? buildDoctorResponse(user)
-        : buildSecretaryResponse(user);
+      const responseData = role === 'doctor' ? await
+      buildDoctorResponse(user) : await
+      buildSecretaryResponse(user);
 
       const mustCompleteForApproved = false;
 
       return res.json({
         success: true,
         message: 'تم تسجيل الدخول بنجاح',
-        token,
+        token: session.token,
+        refreshToken: session.refreshToken,
+        expiresIn: session.expiresIn,
         user: {
           ...responseData.user,
           must_complete_profile: mustCompleteForApproved
@@ -263,11 +258,11 @@ router.post('/google-login-staff', async (req, res) => {
     // ═══════════════════════════════════════════
 
     // فحص إعدادات التسجيل
-    const allowKey = role === 'doctor'
-      ? 'allow_doctor_self_register'
-      : 'allow_secretary_self_register';
+    const allowKey = role === 'doctor' ?
+    'allow_doctor_self_register' :
+    'allow_secretary_self_register';
 
-    if (getSetting(allowKey, '1') !== '1') {
+    if ((await getSetting(allowKey, '1')) !== '1') {
       return res.status(403).json({
         success: false,
         message: 'التسجيل الذاتي معطّل حالياً. تواصل مع الإدارة.'
@@ -275,7 +270,7 @@ router.post('/google-login-staff', async (req, res) => {
     }
 
     // ✅ فحص تكرار email في نفس الجدول
-    const emailCheck = checkEmailExists(table, email);
+    const emailCheck = await checkEmailExists(table, email);
     if (emailCheck.exists) {
       return res.status(400).json({
         success: false,
@@ -286,25 +281,25 @@ router.post('/google-login-staff', async (req, res) => {
     let result;
 
     if (role === 'doctor') {
-      result = db.prepare(`
+      result = await db.prepare(`
         INSERT INTO doctors 
         (full_name, email, avatar, specialty, consultation_fee, status, must_complete_profile, is_active, phone_verified)
         VALUES (?, ?, ?, 'غير محدد', 0, 'pending', 1, 1, 1)
       `).run(fullName, email, picture);
     } else {
-      result = db.prepare(`
+      result = await db.prepare(`
         INSERT INTO secretaries 
         (full_name, email, avatar, phone, status, must_complete_profile, is_active, phone_verified)
         VALUES (?, ?, ?, ?, 'pending', 1, 1, 1)
       `).run(fullName, email, picture, 'google_' + Date.now() + '_' + Math.random().toString(36).substring(7));
     }
 
-    const newUser = db.prepare(`SELECT * FROM ${table} WHERE id = ?`)
-      .get(result.lastInsertRowid);
+    const newUser = await db.prepare(`SELECT * FROM ${table} WHERE id = ?`).
+    get(result.lastInsertRowid);
 
     // ✅ إضافة registration_request
     try {
-      const rrRes = db.prepare(`
+      const rrRes = await db.prepare(`
         INSERT INTO registration_requests (type, user_id, data, status)
         VALUES (?, ?, ?, 'pending')
       `).run(
@@ -319,7 +314,7 @@ router.post('/google-login-staff', async (req, res) => {
       );
 
       const roleAr = role === 'doctor' ? 'طبيب' : 'سكرتيرة';
-      notifyAdmins(
+      await notifyAdmins(
         `طلب اعتماد ${roleAr} جديد (Google) 🩺`,
         `سجل ${roleAr} جديد: ${fullName || email} عبر Google وهو بانتظار الاعتماد.`,
         `${role}_registration_request`,
@@ -329,17 +324,15 @@ router.post('/google-login-staff', async (req, res) => {
       console.error('⚠️ فشل إنشاء registration_request:', e.message);
     }
 
-    // إصدار JWT مؤقت
-    const token = jwt.sign(
-      { id: newUser.id, email, role, type: role },
-      process.env.JWT_SECRET,
-      { expiresIn: '365d' }
-    );
+    // إصدار جلسة قصيرة المدة مع Refresh Token
+    const session = await issueUserSession(newUser, role);
 
     return res.status(201).json({
       success: true,
       message: 'مرحباً! يرجى إكمال بياناتك',
-      token,
+      token: session.token,
+      refreshToken: session.refreshToken,
+      expiresIn: session.expiresIn,
       user: {
         id: newUser.id,
         full_name: newUser.full_name,
@@ -358,9 +351,7 @@ router.post('/google-login-staff', async (req, res) => {
     console.error('❌ خطأ في google-login-staff:', err);
     res.status(500).json({
       success: false,
-      message: 'حدث خطأ في الخادم',
-      debug_error: err.message,
-      debug_stack: err.stack ? err.stack.split('\n').slice(0, 3) : []
+      message: 'حدث خطأ في الخادم'
     });
   }
 });
@@ -412,27 +403,25 @@ router.post('/guest-login-staff', async (req, res) => {
     const table = role === 'doctor' ? 'doctors' : 'secretaries';
 
     // 2. هل الهاتف مستخدم؟
-    let user = db.prepare(
+    let user = await db.prepare(
       `SELECT * FROM ${table} WHERE phone = ?`
     ).get(cleanPhone);
 
     if (user) {
       // ✅ موجود — دخول فوري (إذا كان approved)
       if (user.status === 'approved' && user.is_active === 1) {
-        const token = jwt.sign(
-          { id: user.id, phone: cleanPhone, role, type: role },
-          process.env.JWT_SECRET,
-          { expiresIn: '30d' }
-        );
+        const session = await issueUserSession(user, role);
 
-        const responseData = role === 'doctor'
-          ? buildDoctorResponse(user)
-          : buildSecretaryResponse(user);
+        const responseData = role === 'doctor' ? await
+        buildDoctorResponse(user) : await
+        buildSecretaryResponse(user);
 
         return res.json({
           success: true,
           message: 'مرحباً بعودتك',
-          token,
+          token: session.token,
+          refreshToken: session.refreshToken,
+          expiresIn: session.expiresIn,
           ...responseData,
           is_new_user: false,
           must_complete_profile: user.must_complete_profile === 1
@@ -441,20 +430,18 @@ router.post('/guest-login-staff', async (req, res) => {
 
       // إذا كان قيد المراجعة (pending)
       if (user.status === 'pending') {
-        const token = jwt.sign(
-          { id: user.id, phone: cleanPhone, role, type: role },
-          process.env.JWT_SECRET,
-          { expiresIn: '365d' }
-        );
+        const session = await issueUserSession(user, role);
 
         const needsProfile = user.must_complete_profile === 1;
 
         return res.json({
           success: true,
-          message: needsProfile
-            ? 'يرجى متابعة إكمال بياناتك'
-            : 'حسابك قيد المراجعة والاعتماد من قبل إدارة النظام',
-          token,
+          message: needsProfile ?
+          'يرجى متابعة إكمال بياناتك' :
+          'حسابك قيد المراجعة والاعتماد من قبل إدارة النظام',
+          token: session.token,
+          refreshToken: session.refreshToken,
+          expiresIn: session.expiresIn,
           user: {
             id: user.id,
             full_name: user.full_name,
@@ -473,7 +460,7 @@ router.post('/guest-login-staff', async (req, res) => {
       // rejected
       let rejectReason = '';
       try {
-        const lastReq = db.prepare(`
+        const lastReq = await db.prepare(`
           SELECT notes FROM registration_requests
           WHERE user_id = ? AND type = ? AND status = 'rejected'
           ORDER BY reviewed_at DESC, id DESC LIMIT 1
@@ -495,7 +482,7 @@ router.post('/guest-login-staff', async (req, res) => {
 
     // 3. جديد — إنشاء
     // ✅ فحص تكرار phone في نفس الجدول
-    const phoneCheck = checkPhoneExists(table, cleanPhone);
+    const phoneCheck = await checkPhoneExists(table, cleanPhone);
     if (phoneCheck.exists) {
       return res.status(400).json({
         success: false,
@@ -506,25 +493,25 @@ router.post('/guest-login-staff', async (req, res) => {
     let result;
 
     if (role === 'doctor') {
-      result = db.prepare(`
+      result = await db.prepare(`
         INSERT INTO doctors 
         (full_name, phone, specialty, status, must_complete_profile, is_active, phone_verified)
         VALUES (?, ?, 'غير محدد', 'pending', 1, 1, 1)
       `).run(cleanName, cleanPhone);
     } else {
-      result = db.prepare(`
+      result = await db.prepare(`
         INSERT INTO secretaries 
         (full_name, phone, status, must_complete_profile, is_active, phone_verified)
         VALUES (?, ?, 'pending', 1, 1, 1)
       `).run(cleanName, cleanPhone);
     }
 
-    const newUser = db.prepare(`SELECT * FROM ${table} WHERE id = ?`)
-      .get(result.lastInsertRowid);
+    const newUser = await db.prepare(`SELECT * FROM ${table} WHERE id = ?`).
+    get(result.lastInsertRowid);
 
     // ✅ إضافة registration_request لتسجيل الضيف للكادر الطبي
     try {
-      const rrRes = db.prepare(`
+      const rrRes = await db.prepare(`
         INSERT INTO registration_requests (type, user_id, data, status)
         VALUES (?, ?, ?, 'pending')
       `).run(
@@ -539,7 +526,7 @@ router.post('/guest-login-staff', async (req, res) => {
       );
 
       const roleAr = role === 'doctor' ? 'طبيب' : 'سكرتيرة';
-      notifyAdmins(
+      await notifyAdmins(
         `طلب اعتماد ${roleAr} جديد (تسجيل ضيف) 🩺`,
         `سجل ${roleAr} جديد: ${cleanName} (${cleanPhone}) وهو بانتظار الاعتماد.`,
         `${role}_registration_request`,
@@ -549,17 +536,14 @@ router.post('/guest-login-staff', async (req, res) => {
       console.error('⚠️ فشل إنشاء registration_request:', e.message);
     }
 
-    // JWT مؤقت
-    const token = jwt.sign(
-      { id: newUser.id, phone: cleanPhone, role, type: role },
-      process.env.JWT_SECRET,
-      { expiresIn: '365d' }
-    );
+    const session = await issueUserSession(newUser, role);
 
     return res.status(201).json({
       success: true,
       message: 'مرحباً! يرجى إكمال بياناتك',
-      token,
+      token: session.token,
+      refreshToken: session.refreshToken,
+      expiresIn: session.expiresIn,
       user: {
         id: newUser.id,
         full_name: newUser.full_name,
@@ -577,9 +561,7 @@ router.post('/guest-login-staff', async (req, res) => {
     console.error('❌ خطأ في guest-login-staff:', err);
     res.status(500).json({
       success: false,
-      message: 'حدث خطأ في الخادم',
-      debug_error: err.message,
-      debug_stack: err.stack ? err.stack.split('\n').slice(0, 3) : []
+      message: 'حدث خطأ في الخادم'
     });
   }
 });

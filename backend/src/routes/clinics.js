@@ -1,6 +1,6 @@
 import express from 'express';
 import db from '../config/database.js';
-import { authenticate, authorize } from '../middleware/auth.js';
+import { authenticate, authorize, getOptionalUser } from '../middleware/auth.js';
 import { uploadImageMiddleware, sanitizeAndSaveImage } from '../utils/imageUpload.js';
 
 const router = express.Router();
@@ -27,8 +27,8 @@ export function calculateClinicWorkingStatus(clinic) {
 
   // التوقيت الحالي لليمن (UTC+3)
   const now = new Date();
-  const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-  const yemenTime = new Date(utc + (3600000 * 3));
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  const yemenTime = new Date(utc + 3600000 * 3);
   const currentHours = String(yemenTime.getHours()).padStart(2, '0');
   const currentMinutes = String(yemenTime.getMinutes()).padStart(2, '0');
   const currentTimeStr = `${currentHours}:${currentMinutes}`;
@@ -43,9 +43,9 @@ export function calculateClinicWorkingStatus(clinic) {
 
   const normalizeDigits = (str) => {
     if (!str) return '';
-    return str.toString()
-      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-      .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    return str.toString().
+    replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).
+    replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
   };
 
   const formatTime12h = (t) => {
@@ -88,12 +88,12 @@ export function calculateClinicWorkingStatus(clinic) {
         };
       }
 
-      const oTime = padTime((dayConfig && dayConfig.open) || clinic.open_time || '08:00');
-      const cTime = padTime((dayConfig && dayConfig.close) || clinic.close_time || '22:00');
+      const oTime = padTime(dayConfig && dayConfig.open || clinic.open_time || '08:00');
+      const cTime = padTime(dayConfig && dayConfig.close || clinic.close_time || '22:00');
 
-      const isOpen = (cTime >= oTime) 
-        ? (currentTimeStr >= oTime && currentTimeStr <= cTime)
-        : (currentTimeStr >= oTime || currentTimeStr <= cTime);
+      const isOpen = cTime >= oTime ?
+      currentTimeStr >= oTime && currentTimeStr <= cTime :
+      currentTimeStr >= oTime || currentTimeStr <= cTime;
 
       const hoursText = `من ${formatTime12h(oTime)} إلى ${formatTime12h(cTime)}`;
       return {
@@ -113,9 +113,9 @@ export function calculateClinicWorkingStatus(clinic) {
   const oTime = padTime(clinic.open_time || '08:00');
   const cTime = padTime(clinic.close_time || '22:00');
 
-  const isOpen = (cTime >= oTime) 
-    ? (currentTimeStr >= oTime && currentTimeStr <= cTime)
-    : (currentTimeStr >= oTime || currentTimeStr <= cTime);
+  const isOpen = cTime >= oTime ?
+  currentTimeStr >= oTime && currentTimeStr <= cTime :
+  currentTimeStr >= oTime || currentTimeStr <= cTime;
 
   const hoursText = `من ${formatTime12h(oTime)} إلى ${formatTime12h(cTime)}`;
   return {
@@ -131,10 +131,10 @@ export function calculateClinicWorkingStatus(clinic) {
 }
 
 // ==================== قائمة العيادات ====================
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   try {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    const clinics = db.prepare('SELECT * FROM clinics WHERE is_active = 1 ORDER BY name').all();
+    const clinics = await db.prepare('SELECT * FROM clinics WHERE is_active = 1 ORDER BY name').all();
 
     const stmtDoctorCount = db.prepare(`
       SELECT COUNT(DISTINCT d.id) as count
@@ -148,9 +148,9 @@ router.get('/', (req, res) => {
 
     const stmtSecCount = db.prepare('SELECT COUNT(*) as count FROM secretaries WHERE clinic_id = ?');
 
-    const result = clinics.map((clinic) => {
-      const count = stmtDoctorCount.get(clinic.id, clinic.name);
-      const secCount = stmtSecCount.get(clinic.id);
+    const result = await Promise.all(clinics.map(async (clinic) => {
+      const count = await stmtDoctorCount.get(clinic.id, clinic.name);
+      const secCount = await stmtSecCount.get(clinic.id);
       const sched = calculateClinicWorkingStatus(clinic);
 
       return {
@@ -164,9 +164,9 @@ router.get('/', (req, res) => {
         working_hours_display: sched.working_hours_display,
         open_time: sched.open_time,
         close_time: sched.close_time,
-        weekly_schedule: sched.weekly_schedule,
+        weekly_schedule: sched.weekly_schedule
       };
-    });
+    }));
 
     res.json({ success: true, data: result });
   } catch (err) {
@@ -176,9 +176,9 @@ router.get('/', (req, res) => {
 
 // ==================== عيادة واحدة ====================
 
-router.get('/list', (req, res) => {
+router.get('/list', async (req, res) => {
   try {
-    const clinics = db.prepare(`
+    const clinics = await db.prepare(`
       SELECT id, name, governorate, address
       FROM clinics
       WHERE is_active = 1
@@ -195,16 +195,16 @@ router.get('/list', (req, res) => {
   }
 });
 
-router.get('/:id/specialties', (req, res) => {
+router.get('/:id/specialties', async (req, res) => {
   try {
     const clinicId = Number(req.params.id);
-    const clinic = db.prepare('SELECT id, name FROM clinics WHERE id = ?').get(clinicId);
+    const clinic = await db.prepare('SELECT id, name FROM clinics WHERE id = ?').get(clinicId);
 
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
 
-    const specialties = db.prepare(`
+    const specialties = await db.prepare(`
       SELECT DISTINCT d.specialty
       FROM doctors d
       LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
@@ -218,7 +218,7 @@ router.get('/:id/specialties', (req, res) => {
 
     res.json({
       success: true,
-      data: specialties.map(s => s.specialty),
+      data: specialties.map((s) => s.specialty),
       clinic_name: clinic.name
     });
   } catch (err) {
@@ -226,18 +226,18 @@ router.get('/:id/specialties', (req, res) => {
   }
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
   try {
-    const clinic = db
-      .prepare('SELECT * FROM clinics WHERE id = ?')
-      .get(req.params.id);
+    const clinic = await db.
+    prepare('SELECT * FROM clinics WHERE id = ?').
+    get(req.params.id);
 
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
 
-    const doctors = db
-      .prepare(`
+    const doctors = await db.
+    prepare(`
         SELECT DISTINCT d.id, d.full_name, d.specialty, d.consultation_fee, d.is_active
         FROM doctors d
         LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
@@ -245,16 +245,22 @@ router.get('/:id', (req, res) => {
         AND d.is_deleted = 0
         AND d.status = 'approved'
         AND d.is_active = 1
-      `)
-      .all(clinic.id, clinic.name);
+      `).
+    all(clinic.id, clinic.name);
 
-    const secretaries = db
-      .prepare('SELECT id, full_name, phone, is_active FROM secretaries WHERE clinic_id = ?')
-      .all(clinic.id);
+    const caller = getOptionalUser(req);
+    const canSeeStaffPhones = caller && ['admin', 'secretary'].includes(caller.role || caller.type);
+    const secretaries = await db.
+    prepare(
+      canSeeStaffPhones ?
+      'SELECT id, full_name, phone, is_active FROM secretaries WHERE clinic_id = ?' :
+      'SELECT id, full_name, is_active FROM secretaries WHERE clinic_id = ?'
+    ).
+    all(clinic.id);
 
     let auxiliary_contact_numbers = [];
     try {
-      db.prepare(`
+      await db.prepare(`
         CREATE TABLE IF NOT EXISTS clinic_contact_numbers (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           clinic_id INTEGER NOT NULL,
@@ -264,7 +270,7 @@ router.get('/:id', (req, res) => {
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
       `).run();
-      auxiliary_contact_numbers = db.prepare(`
+      auxiliary_contact_numbers = await db.prepare(`
         SELECT ccn.*, s.full_name as added_by_secretary_name
         FROM clinic_contact_numbers ccn
         LEFT JOIN secretaries s ON ccn.added_by_secretary_id = s.id
@@ -273,15 +279,16 @@ router.get('/:id', (req, res) => {
       `).all(clinic.id);
     } catch (_) {}
 
+    const sched = calculateClinicWorkingStatus(clinic);
     res.json({
       success: true,
       data: {
         ...clinic,
-        ...sched,
+        ...(sched || {}),
         doctors,
         secretaries,
-        auxiliary_contact_numbers,
-      },
+        auxiliary_contact_numbers
+      }
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -289,9 +296,9 @@ router.get('/:id', (req, res) => {
 });
 
 // ==================== قالب وساعات عمل العيادة ====================
-router.get('/:id/schedule', (req, res) => {
+router.get('/:id/schedule', async (req, res) => {
   try {
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(req.params.id);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(req.params.id);
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
@@ -309,10 +316,10 @@ router.get('/:id/schedule', (req, res) => {
   }
 });
 
-router.put('/:id/schedule', authenticate, (req, res) => {
+router.put('/:id/schedule', authenticate, async (req, res) => {
   try {
     const clinicId = Number(req.params.id);
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
@@ -321,7 +328,7 @@ router.put('/:id/schedule', authenticate, (req, res) => {
     let isClinicSecretary = false;
 
     if (req.user.type === 'secretary' || req.user.role === 'secretary') {
-      const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
+      const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
       if (sec && Number(sec.clinic_id) === Number(clinicId)) {
         isClinicSecretary = true;
       }
@@ -339,14 +346,14 @@ router.put('/:id/schedule', authenticate, (req, res) => {
       weekly_schedule
     } = req.body;
 
-    const weeklyStr = typeof weekly_schedule === 'object' && weekly_schedule !== null
-      ? JSON.stringify(weekly_schedule)
-      : (weekly_schedule || null);
+    const weeklyStr = typeof weekly_schedule === 'object' && weekly_schedule !== null ?
+    JSON.stringify(weekly_schedule) :
+    weekly_schedule || null;
 
     const cleanOpen = open_time ? normalizeDigits(open_time) : null;
     const cleanClose = close_time ? normalizeDigits(close_time) : null;
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE clinics SET
         is_24_hours = COALESCE(?, is_24_hours),
         schedule_type = COALESCE(?, schedule_type),
@@ -355,7 +362,7 @@ router.put('/:id/schedule', authenticate, (req, res) => {
         weekly_schedule = COALESCE(?, weekly_schedule)
       WHERE id = ?
     `).run(
-      is_24_hours !== undefined ? (is_24_hours ? 1 : 0) : null,
+      is_24_hours !== undefined ? is_24_hours ? 1 : 0 : null,
       schedule_type || null,
       cleanOpen,
       cleanClose,
@@ -363,7 +370,7 @@ router.put('/:id/schedule', authenticate, (req, res) => {
       clinicId
     );
 
-    const updated = db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
+    const updated = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
     const sched = calculateClinicWorkingStatus(updated);
 
     res.json({
@@ -381,7 +388,7 @@ router.put('/:id/schedule', authenticate, (req, res) => {
 });
 
 // ==================== إضافة عيادة ====================
-router.post('/', authenticate, authorize('admin'), (req, res) => {
+router.post('/', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { name, governorate, address, phone, notes, google_maps_url, commission_rate, facility_type } = req.body;
 
@@ -389,36 +396,36 @@ router.post('/', authenticate, authorize('admin'), (req, res) => {
       return res.status(400).json({ success: false, message: 'اسم المنشأة/العيادة مطلوب' });
     }
 
-    const existing = db.prepare('SELECT * FROM clinics WHERE name = ?').get(name);
+    const existing = await db.prepare('SELECT * FROM clinics WHERE name = ?').get(name);
 
     if (existing) {
       return res.status(400).json({ success: false, message: 'اسم المنشأة/العيادة مسجل مسبقاً' });
     }
 
-    const commRate = commission_rate !== undefined && commission_rate !== null && commission_rate !== ''
-      ? parseFloat(commission_rate)
-      : null;
+    const commRate = commission_rate !== undefined && commission_rate !== null && commission_rate !== '' ?
+    parseFloat(commission_rate) :
+    null;
 
     const validTypes = ['clinic', 'medical_center', 'pharmacy', 'hospital'];
     const targetType = validTypes.includes(facility_type) ? facility_type : 'clinic';
 
-    const result = db
-      .prepare(`
+    const result = await db.
+    prepare(`
         INSERT INTO clinics (name, governorate, address, phone, notes, google_maps_url, commission_rate, facility_type)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `)
-      .run(
-        name,
-        governorate || null,
-        address || null,
-        phone || null,
-        notes || null,
-        google_maps_url || null,
-        commRate,
-        targetType
-      );
+      `).
+    run(
+      name,
+      governorate || null,
+      address || null,
+      phone || null,
+      notes || null,
+      google_maps_url || null,
+      commRate,
+      targetType
+    );
 
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(result.lastInsertRowid);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(result.lastInsertRowid);
 
     res.status(201).json({ success: true, message: 'تم إضافة المنشأة بنجاح', data: clinic });
   } catch (err) {
@@ -427,27 +434,27 @@ router.post('/', authenticate, authorize('admin'), (req, res) => {
 });
 
 // ==================== تعديل عيادة ====================
-router.put('/:id', authenticate, authorize('admin'), (req, res) => {
+router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { name, governorate, address, phone, notes, is_active, google_maps_url, image, commission_rate, facility_type } = req.body;
     const clinicId = Number(req.params.id);
 
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'المنشأة/العيادة غير موجودة' });
     }
 
     const oldName = clinic.name;
-    const commRate = commission_rate !== undefined
-      ? (commission_rate === null || commission_rate === '' ? null : parseFloat(commission_rate))
-      : clinic.commission_rate;
+    const commRate = commission_rate !== undefined ?
+    commission_rate === null || commission_rate === '' ? null : parseFloat(commission_rate) :
+    clinic.commission_rate;
 
     const validTypes = ['clinic', 'medical_center', 'pharmacy', 'hospital'];
-    const targetType = facility_type !== undefined 
-      ? (validTypes.includes(facility_type) ? facility_type : clinic.facility_type || 'clinic')
-      : clinic.facility_type || 'clinic';
+    const targetType = facility_type !== undefined ?
+    validTypes.includes(facility_type) ? facility_type : clinic.facility_type || 'clinic' :
+    clinic.facility_type || 'clinic';
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE clinics SET
         name = ?, governorate = ?, address = ?, phone = ?, notes = ?, is_active = ?, google_maps_url = ?, image = ?, commission_rate = ?, facility_type = ?
       WHERE id = ?
@@ -457,7 +464,7 @@ router.put('/:id', authenticate, authorize('admin'), (req, res) => {
       address !== undefined ? address : clinic.address,
       phone !== undefined ? phone : clinic.phone,
       notes !== undefined ? notes : clinic.notes,
-      is_active !== undefined ? (is_active ? 1 : 0) : clinic.is_active,
+      is_active !== undefined ? is_active ? 1 : 0 : clinic.is_active,
       google_maps_url !== undefined ? google_maps_url : clinic.google_maps_url,
       image !== undefined ? image : clinic.image,
       commRate,
@@ -466,7 +473,7 @@ router.put('/:id', authenticate, authorize('admin'), (req, res) => {
     );
 
     if (name && name !== oldName) {
-      db.prepare('UPDATE doctors SET clinic_name = ? WHERE clinic_name = ?').run(name, oldName);
+      await db.prepare('UPDATE doctors SET clinic_name = ? WHERE clinic_name = ?').run(name, oldName);
     }
 
     res.json({ success: true, message: 'تم التعديل بنجاح' });
@@ -479,7 +486,7 @@ router.put('/:id', authenticate, authorize('admin'), (req, res) => {
 router.post('/:id/image', authenticate, uploadImageMiddleware.single('image'), async (req, res) => {
   try {
     const clinicId = Number(req.params.id);
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
@@ -487,7 +494,7 @@ router.post('/:id/image', authenticate, uploadImageMiddleware.single('image'), a
     const isAdmin = req.user.type === 'admin' || req.user.role === 'admin';
     let isClinicSecretary = false;
     if (req.user.type === 'secretary' || req.user.role === 'secretary') {
-      const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
+      const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
       if (sec && Number(sec.clinic_id) === Number(clinicId)) {
         isClinicSecretary = true;
       }
@@ -502,7 +509,7 @@ router.post('/:id/image', authenticate, uploadImageMiddleware.single('image'), a
     }
 
     const imageUrl = await sanitizeAndSaveImage(req.file.buffer, 'clinics', { width: 1024, height: 768, fit: 'inside' });
-    db.prepare('UPDATE clinics SET image = ? WHERE id = ?').run(imageUrl, clinicId);
+    await db.prepare('UPDATE clinics SET image = ? WHERE id = ?').run(imageUrl, clinicId);
 
     return res.json({
       success: true,
@@ -515,25 +522,25 @@ router.post('/:id/image', authenticate, uploadImageMiddleware.single('image'), a
 });
 
 // ==================== حذف عيادة ====================
-router.delete('/:id', authenticate, authorize('admin'), (req, res) => {
+router.delete('/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(req.params.id);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(req.params.id);
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
 
-    const count = db
-      .prepare("SELECT COUNT(*) as count FROM doctors WHERE clinic_name = ? AND is_deleted = 0")
-      .get(clinic.name);
+    const count = await db.
+    prepare("SELECT COUNT(*) as count FROM doctors WHERE clinic_name = ? AND is_deleted = 0").
+    get(clinic.name);
 
     if (count.count > 0) {
       return res.status(400).json({
         success: false,
-        message: `لا يمكن حذف العيادة. فيها ${count.count} طبيب`,
+        message: `لا يمكن حذف العيادة. فيها ${count.count} طبيب`
       });
     }
 
-    db.prepare('DELETE FROM clinics WHERE id = ?').run(req.params.id);
+    await db.prepare('DELETE FROM clinics WHERE id = ?').run(req.params.id);
 
     res.json({ success: true, message: 'تم حذف العيادة' });
   } catch (err) {
@@ -546,9 +553,9 @@ router.delete('/:id', authenticate, authorize('admin'), (req, res) => {
 // ═══════════════════════════════════════════
 // 🆕 العيادات المعلّقة (غير نشطة)
 // ═══════════════════════════════════════════
-router.get('/list/pending', authenticate, authorize('admin'), (req, res) => {
+router.get('/list/pending', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const clinics = db.prepare(`
+    const clinics = await db.prepare(`
       SELECT c.id, c.name, c.governorate, c.address, c.phone,
              c.notes, c.google_maps_url, c.is_active, c.created_at,
              (SELECT COUNT(*) FROM doctors WHERE clinic_name = c.name) as doctors_count
@@ -570,12 +577,12 @@ router.get('/list/pending', authenticate, authorize('admin'), (req, res) => {
 // ═══════════════════════════════════════════
 // 🆕 موافقة على عيادة
 // ═══════════════════════════════════════════
-router.patch('/:id/approve', authenticate, authorize('admin'), (req, res) => {
+router.patch('/:id/approve', authenticate, authorize('admin'), async (req, res) => {
   try {
     const clinicId = Number(req.params.id);
-    
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
-    
+
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
+
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
@@ -584,11 +591,11 @@ router.patch('/:id/approve', authenticate, authorize('admin'), (req, res) => {
       return res.status(400).json({ success: false, message: 'العيادة مفعّلة مسبقاً' });
     }
 
-    db.prepare('UPDATE clinics SET is_active = 1 WHERE id = ?').run(clinicId);
+    await db.prepare('UPDATE clinics SET is_active = 1 WHERE id = ?').run(clinicId);
 
     // تفعيل السكرتيرة المرتبطة
     try {
-      db.prepare(`
+      await db.prepare(`
         UPDATE secretaries
         SET status = 'approved', is_active = 1
         WHERE clinic_id = ? AND status = 'pending'
@@ -604,25 +611,25 @@ router.patch('/:id/approve', authenticate, authorize('admin'), (req, res) => {
 // ═══════════════════════════════════════════
 // 🆕 رفض عيادة
 // ═══════════════════════════════════════════
-router.patch('/:id/reject', authenticate, authorize('admin'), (req, res) => {
+router.patch('/:id/reject', authenticate, authorize('admin'), async (req, res) => {
   try {
     const clinicId = Number(req.params.id);
     const { reason } = req.body;
-    
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
-    
+
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
+
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE clinics
       SET is_active = 0, notes = COALESCE(?, notes)
       WHERE id = ?
     `).run(reason || null, clinicId);
 
     try {
-      db.prepare(`
+      await db.prepare(`
         UPDATE secretaries
         SET status = 'rejected', is_active = 0
         WHERE clinic_id = ? AND status = 'pending'
@@ -641,7 +648,7 @@ router.patch('/:id/reject', authenticate, authorize('admin'), (req, res) => {
 router.post('/:id/logo', authenticate, authorize('secretary', 'doctor', 'admin'), uploadImageMiddleware.single('logo'), async (req, res) => {
   try {
     const clinicId = Number(req.params.id);
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
     if (!clinic) {
       return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     }
@@ -649,13 +656,13 @@ router.post('/:id/logo', authenticate, authorize('secretary', 'doctor', 'admin')
     // التحقق من الصلاحية (السكرتيرة أو الطبيب التابع للعيادة)
     const userRole = req.user.role || req.user.type;
     if (userRole === 'secretary') {
-      const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
+      const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
       if (!sec || sec.clinic_id !== clinicId) {
         return res.status(403).json({ success: false, message: 'غير مصرح لك بتعديل شعار هذه العيادة' });
       }
     } else if (userRole === 'doctor') {
-      const doc = db.prepare('SELECT clinic_id, clinic_name FROM doctors WHERE id = ?').get(req.user.id);
-      if (!doc || (doc.clinic_id !== clinicId && doc.clinic_name !== clinic.name)) {
+      const doc = await db.prepare('SELECT clinic_id, clinic_name FROM doctors WHERE id = ?').get(req.user.id);
+      if (!doc || doc.clinic_id !== clinicId && doc.clinic_name !== clinic.name) {
         return res.status(403).json({ success: false, message: 'غير مصرح لك بتعديل شعار هذه العيادة' });
       }
     }
@@ -665,7 +672,7 @@ router.post('/:id/logo', authenticate, authorize('secretary', 'doctor', 'admin')
     }
 
     const savedPath = await sanitizeAndSaveImage(req.file.buffer, 'clinic-logos');
-    db.prepare('UPDATE clinics SET logo_url = ? WHERE id = ?').run(savedPath, clinicId);
+    await db.prepare('UPDATE clinics SET logo_url = ? WHERE id = ?').run(savedPath, clinicId);
 
     res.json({
       success: true,

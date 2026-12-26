@@ -36,6 +36,8 @@ _backups/
 # Sensitive credentials & exports
 supabase_credentials.txt
 supabase_data/
+supabase/seed_full_data.sql
+supabase/chunks/
 schema_export.sql
 logs/
 *.pem

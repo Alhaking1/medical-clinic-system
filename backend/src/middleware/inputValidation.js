@@ -27,6 +27,26 @@ export function sanitizeString(val) {
   return clean;
 }
 
+const PASSWORD_FIELDS = new Set([
+  'password',
+  'new_password',
+  'newPassword',
+  'current_password',
+  'currentPassword',
+  'old_password',
+  'oldPassword',
+  'confirm_password',
+  'confirmPassword',
+]);
+
+const NEW_PASSWORD_FIELDS = [
+  'password',
+  'new_password',
+  'newPassword',
+  'confirm_password',
+  'confirmPassword',
+];
+
 /**
  * دالة تفحص الكائن وتنقيه تعاودياً (Recursively)
  */
@@ -35,7 +55,8 @@ function deepSanitize(obj) {
   for (const key of Object.keys(obj)) {
     const val = obj[key];
     if (typeof val === 'string') {
-      obj[key] = sanitizeString(val);
+      // الحفاظ على أحرف ومسافات كلمة المرور كما أدخلها المستخدم دون قص أو تعديل
+      obj[key] = PASSWORD_FIELDS.has(key) ? val.replace(/\0/g, '') : sanitizeString(val);
     } else if (typeof val === 'object' && val !== null) {
       deepSanitize(val);
     }
@@ -63,7 +84,12 @@ export function inputValidationMiddleware(req, res, next) {
     return next();
   }
 
-  const isAdminLogin = req.body?.username !== undefined || req.originalUrl.includes('/admin/login') || req.originalUrl.includes('/setup-admin');
+  const isAdminLogin =
+    req.body?.username !== undefined ||
+    req.originalUrl.includes('/admin/login') ||
+    req.originalUrl.includes('/setup-admin') ||
+    req.originalUrl.includes('/auth/admins') ||
+    req.originalUrl.includes('/auth/change-password');
   const isPublicOrStaffAuth = !isAdminLogin;
 
   // 2. التحقق من حقول أرقام الهواتف
@@ -110,16 +136,15 @@ export function inputValidationMiddleware(req, res, next) {
     }
   }
 
-  // 4. التحقق من كلمات المرور (أقصى حد 8 خانات للتطبيقات)
+  // 4. التحقق من كلمات المرور الجديدة (بحد أقصى 128 خانة لمنع حشو البيانات)
   if (isPublicOrStaffAuth) {
-    const passwordKeys = ['password', 'new_password', 'newPassword', 'current_password', 'currentPassword', 'old_password', 'oldPassword', 'confirm_password', 'confirmPassword'];
-    for (const key of passwordKeys) {
+    for (const key of NEW_PASSWORD_FIELDS) {
       if (req.body[key] !== undefined && req.body[key] !== null && String(req.body[key]).trim() !== '') {
         const pass = String(req.body[key]);
-        if (pass.length > 8) {
+        if (pass.length > 128) {
           return res.status(400).json({
             success: false,
-            message: 'كلمة المرور يجب ألا تزيد عن 8 أحرف أو أرقام'
+            message: 'كلمة المرور يجب ألا تزيد عن 128 خانة'
           });
         }
       }

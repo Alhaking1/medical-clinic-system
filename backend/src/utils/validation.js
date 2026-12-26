@@ -3,7 +3,7 @@ import db from '../config/database.js';
 // ═══════════════════════════════════════════
 // فحص تكرار phone داخل نفس الجدول
 // ═══════════════════════════════════════════
-export function checkPhoneExists(table, phone, excludeId = null) {
+export async function checkPhoneExists(table, phone, excludeId = null) {
   try {
     if (!['doctors', 'secretaries', 'patients'].includes(table)) {
       throw new Error(`Invalid table: ${table}`);
@@ -20,12 +20,12 @@ export function checkPhoneExists(table, phone, excludeId = null) {
       params.push(excludeId);
     }
 
-    const row = db.prepare(query).get(...params);
+    const row = await db.prepare(query).get(...params);
 
     if (row) {
-      const ownerType = table === 'doctors' ? 'doctor'
-        : table === 'secretaries' ? 'secretary'
-        : 'patient';
+      const ownerType = table === 'doctors' ? 'doctor' :
+      table === 'secretaries' ? 'secretary' :
+      'patient';
       return { exists: true, ownerType, id: row.id };
     }
 
@@ -39,7 +39,7 @@ export function checkPhoneExists(table, phone, excludeId = null) {
 // ═══════════════════════════════════════════
 // فحص تكرار email داخل نفس الجدول
 // ═══════════════════════════════════════════
-export function checkEmailExists(table, email, excludeId = null) {
+export async function checkEmailExists(table, email, excludeId = null) {
   try {
     if (!['doctors', 'secretaries', 'patients'].includes(table)) {
       throw new Error(`Invalid table: ${table}`);
@@ -57,12 +57,12 @@ export function checkEmailExists(table, email, excludeId = null) {
       params.push(excludeId);
     }
 
-    const row = db.prepare(query).get(...params);
+    const row = await db.prepare(query).get(...params);
 
     if (row) {
-      const ownerType = table === 'doctors' ? 'doctor'
-        : table === 'secretaries' ? 'secretary'
-        : 'patient';
+      const ownerType = table === 'doctors' ? 'doctor' :
+      table === 'secretaries' ? 'secretary' :
+      'patient';
       return { exists: true, ownerType, id: row.id };
     }
 
@@ -78,9 +78,9 @@ export function checkEmailExists(table, email, excludeId = null) {
 // ═══════════════════════════════════════════
 export function buildDuplicateMessage(type, ownerType) {
   const typeAr = type === 'phone' ? 'الرقم' : 'البريد الإلكتروني';
-  const ownerAr = ownerType === 'doctor' ? 'طبيب'
-    : ownerType === 'secretary' ? 'سكرتيرة'
-    : 'مريض';
+  const ownerAr = ownerType === 'doctor' ? 'طبيب' :
+  ownerType === 'secretary' ? 'سكرتيرة' :
+  'مريض';
   return `${typeAr} مستخدم كـ ${ownerAr}`;
 }
 
@@ -88,7 +88,7 @@ export function buildDuplicateMessage(type, ownerType) {
 // جلب موظف (طبيب/سكرتيرة) بـ phone أو email
 // للاستخدام في login
 // ═══════════════════════════════════════════
-export function getStaffByLogin(login, role) {
+export async function getStaffByLogin(login, role) {
   try {
     const table = role === 'doctor' ? 'doctors' : 'secretaries';
     const cleanLogin = String(login).trim();
@@ -97,7 +97,7 @@ export function getStaffByLogin(login, role) {
 
     // جرّب email أولاً (إن كان يحتوي @)
     if (cleanLogin.includes('@')) {
-      const byEmail = db.prepare(`
+      const byEmail = await db.prepare(`
         SELECT * FROM ${table}
         WHERE LOWER(email) = ?
         ${table === 'doctors' ? 'AND is_deleted = 0' : ''}
@@ -107,7 +107,7 @@ export function getStaffByLogin(login, role) {
     }
 
     // جرّب phone
-    const byPhone = db.prepare(`
+    const byPhone = await db.prepare(`
       SELECT * FROM ${table}
       WHERE phone = ?
       ${table === 'doctors' ? 'AND is_deleted = 0' : ''}

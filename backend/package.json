@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
-    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch"
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "test:assistant": "node scripts/assistant-regression.mjs"
   },
   "dependencies": {
     "@sentry/node": "^11.8.0",
@@ -25,9 +26,14 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
     "pdfkit": "^0.20.2",
-    "sharp": "^0.33.5",
+    "pg": "8.23.1",
+    "sharp": "^0.35.6",
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0"
+  },
+  "overrides": {
+    "body-parser": "^1.20.9",
+    "cross-spawn": "^7.1.2"
   },
   "devDependencies": {
     "jest": "^30.5.2",

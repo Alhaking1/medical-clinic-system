@@ -1,3 +1,4 @@
+import './config/envCheck.js';
 import helmet from 'helmet';
 import compression from 'compression';
 import * as Sentry from '@sentry/node';
@@ -11,9 +12,10 @@ import { fileURLToPath } from 'url';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { initDatabase, seedAdmin, seedDefaultData } from './config/schema.js';
 import db from './config/database.js';
-import { authenticate, authorize } from './middleware/auth.js';
+import { authenticate, authorize, getOptionalUser } from './middleware/auth.js';
 import { requestLogger } from './middleware/auditLog.js';
 import { inputValidationMiddleware } from './middleware/inputValidation.js';
+import { authLimiter, staticLimiter } from './middleware/rateLimiters.js';
 import { startBackupSchedule } from './utils/backup.js';
 
 // Routes
@@ -45,13 +47,11 @@ import familyRoutes from './routes/family.js';
 import assistantRoutes from './routes/assistant.js';
 import rateLimit from 'express-rate-limit';
 
-dotenv.config();
-
 if (process.env.SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.SENTRY_DSN,
     environment: process.env.NODE_ENV || 'development',
-    tracesSampleRate: 0.1,
+    tracesSampleRate: 0.1
   });
   console.log('✅ Sentry error tracking initialized');
 }
@@ -67,22 +67,57 @@ const PORT = process.env.PORT || 8000;
 // ═══════════════════════════════════════════
 app.set('trust proxy', 1);
 
-// ═══════════════════════════════════════════
-// Helmet — رؤوس الأمان المتطورة
-// ═══════════════════════════════════════════
+// Enforce HTTPS in production when behind TLS-terminating proxy
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV === 'production') {
+    const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+    if (proto === 'http') {
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+      }
+      return res.status(403).json({ success: false, message: 'يرجى استخدام الاتصال الآمن HTTPS فقط' });
+    }
+  }
+  next();
+});
+
+// CSP + Helmet Security Headers
+const envAllowedOrigins = process.env.ALLOWED_ORIGINS ?
+process.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean) :
+null;
+
+const allowedOrigins = envAllowedOrigins && envAllowedOrigins.length > 0 ?
+envAllowedOrigins :
+[
+'https://medical-booking-backend-production.up.railway.app' // Backend & Admin Production URL
+];
+
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   crossOriginEmbedderPolicy: false,
   hsts: {
     maxAge: 31536000,
     includeSubDomains: true,
-    preload: true,
+    preload: true
   },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   frameguard: { action: 'deny' },
   noSniff: true,
   xssFilter: true,
-  contentSecurityPolicy: false, // Disables CSP for flexible mobile & admin REST API consumption
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      connectSrc: ["'self'", ...allowedOrigins],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      frameAncestors: ["'none'"],
+      formAction: ["'self'"]
+    }
+  }
 }));
 
 // Additional Security Headers
@@ -97,10 +132,10 @@ app.use((req, res, next) => {
 // Rate Limiters — Inline
 // ═══════════════════════════════════════════
 
-// عام — 100 طلب / 15 دقيقة
+// عام — 200 طلب / 15 دقيقة لكل IP
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10000,
+  max: 200,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -157,21 +192,21 @@ const adminLoginLimiter = rateLimit({
   }
 });
 
+// المساعد الذكي — 120 رسالة / 15 دقيقة لكل عنوان IP
+const assistantLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'أرسلت رسائل كثيرة للمساعد — انتظر قليلاً ثم حاول مجدداً'
+  }
+});
+
 // ═══════════════════════════════════════════
 // Middleware
 // ═══════════════════════════════════════════
-// ═══════════════════════════════════════════
-// CORS — قائمة Origins معتمدة
-// ═══════════════════════════════════════════
-const allowedOrigins = [
-  'http://localhost:5173',       // Admin Panel (dev)
-  'http://localhost:5174',       // Admin Panel (dev alt)
-  'http://localhost:3000',       // Admin Panel (dev alt)
-  'https://medical-booking-backend-production.up.railway.app',  // Backend URL
-  // أضف نطاق الأدمن الإنتاجي هنا لاحقاً
-  // 'https://admin.your-domain.com',
-];
-
 app.use(cors({
   origin: function (origin, callback) {
     // ✅ السماح للتطبيقات المحمولة (لا origin)
@@ -193,7 +228,7 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(express.json({ limit: '2mb' }));
@@ -205,6 +240,26 @@ app.use(inputValidationMiddleware);
 // 🆕 Request Logger
 app.use(requestLogger);
 
+// 🛡️ Global production error-response sanitizer (prevents internal DB/stack leakage from route catch blocks)
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV === 'production') {
+    const origJson = res.json.bind(res);
+    res.json = (body) => {
+      if (res.statusCode >= 500 && body && typeof body === 'object' && !Array.isArray(body)) {
+        const sanitized = {
+          success: false,
+          ...(body.code ? { code: body.code } : {}),
+          ...(body.status ? { status: body.status } : {}),
+          message: 'حدث خطأ غير متوقع في الخادم. يرجى المحاولة لاحقاً.'
+        };
+        return origJson(sanitized);
+      }
+      return origJson(body);
+    };
+  }
+  next();
+});
+
 // 🆕 General Rate Limiter
 app.use('/api/', generalLimiter);
 
@@ -212,6 +267,7 @@ app.use('/api/', generalLimiter);
 // 🛡️ FIX 3: STRICT PATH TRAVERSAL GUARD FOR STATIC UPLOADS
 // ═══════════════════════════════════════════════════════════════════
 const uploadsDir = path.resolve(__dirname, '../uploads');
+const uploadsPrefix = uploadsDir.endsWith(path.sep) ? uploadsDir : uploadsDir + path.sep;
 
 // Global path traversal guard across all routes
 app.use((req, res, next) => {
@@ -227,17 +283,31 @@ app.use((req, res, next) => {
 });
 
 // Dedicated secure static uploads handler
-app.use('/uploads', (req, res, next) => {
-  const safeSubPath = decodeURIComponent(req.path);
+app.use('/uploads', staticLimiter, (req, res, next) => {
+  let safeSubPath;
+  try {
+    safeSubPath = decodeURIComponent(req.path);
+  } catch (_) {
+    return res.status(400).json({ success: false, message: 'Invalid path encoding' });
+  }
+  const normalizedSub = safeSubPath.replace(/\\/g, '/').toLowerCase();
+  if (normalizedSub === '/chat' || normalizedSub.startsWith('/chat/') || normalizedSub === '/temp' || normalizedSub.startsWith('/temp/')) {
+    return res.status(403).json({
+      success: false,
+      code: 'PRIVATE_OR_RESTRICTED_UPLOAD',
+      message: 'Access Denied: Private or temporary upload directory'
+    });
+  }
   const targetFullPath = path.resolve(uploadsDir, '.' + safeSubPath);
 
-  if (!targetFullPath.startsWith(uploadsDir)) {
+  if (targetFullPath !== uploadsDir && !targetFullPath.startsWith(uploadsPrefix)) {
     return res.status(403).json({
       success: false,
       code: 'PATH_TRAVERSAL_DETECTED',
       message: 'Access Denied: Target path escapes uploads directory'
     });
   }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   next();
 }, express.static(uploadsDir, { dotfiles: 'deny', fallthrough: false }));
 
@@ -649,27 +719,27 @@ app.get('/', (req, res) => {
     message: '🏥 مرحباً بك في API منصة الحجز الطبي (منظومة طبيبك)',
     version: '2.0.0',
     status: 'ONLINE',
-    documentation: '/admin',
+    documentation: '/admin'
   });
 });
 
 
-app.get('/api/v1/health', (req, res) => {
+app.get('/api/v1/health', async (req, res) => {
   try {
-    db.prepare('SELECT 1').get();
+    await db.prepare('SELECT 1').get();
     res.json({
       success: true,
       status: 'OK',
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
-      version: '1.0.0',
+      version: '1.0.0'
     });
   } catch (dbErr) {
     res.status(503).json({
       success: false,
       status: 'ERROR',
       message: 'قاعدة البيانات غير متاحة',
-      error: dbErr.message,
+      ...(process.env.NODE_ENV !== 'production' && { error: dbErr.message })
     });
   }
 });
@@ -677,15 +747,6 @@ app.get('/api/v1/health', (req, res) => {
 // ═══════════════════════════════════════════
 // Routes with Specific Rate Limiters
 // ═══════════════════════════════════════════
-
-// Stricter Auth Rate Limiter (10 requests / 15 minutes)
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'محاولات دخول كثيرة — يرجى الانتظار 15 دقيقة' }
-});
 
 // Compression (gzip/deflate for payloads > 1KB)
 app.use(compression({
@@ -699,8 +760,16 @@ app.use(compression({
 
 app.use('/api/v1/auth/login', authLimiter);
 app.use('/api/v1/auth/register', authLimiter);
+app.use('/api/v1/auth/setup-admin', authLimiter);
+app.use('/api/v1/auth/google-direct-login', authLimiter);
+app.use('/api/v1/auth/google-login', authLimiter);
+app.use('/api/v1/auth/reset-password', authLimiter);
 app.use('/api/v1/admin/login', authLimiter);
 app.use('/api/v1/otp/send', otpLimiter);
+app.use('/api/v1/recovery', authLimiter);
+app.use('/api/v1/google-auth', authLimiter);
+app.use('/api/v1/complete/clinics/create', authLimiter);
+app.use('/api/v1/queue/stream', authLimiter);
 
 // Auth endpoints — OtpLimiter + GuestRegisterLimiter + AdminLoginLimiter
 // ⚠️ هذه الـ Limiters سنطبقها داخل routes/auth.js
@@ -735,7 +804,7 @@ app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/family', familyRoutes);
-app.use('/api/v1/assistant', assistantRoutes);
+app.use('/api/v1/assistant', assistantLimiter, assistantRoutes);
 
 // ═══════════════════════════════════════════
 // معالجة الأخطاء
@@ -743,52 +812,52 @@ app.use('/api/v1/assistant', assistantRoutes);
 // ═══════════════════════════════════════════
 // 🆕 CLINICS DIRECT — تجاوز clinicRoutes
 // ═══════════════════════════════════════════
-app.get('/api/v1/clinics-direct', (req, res) => {
+app.get('/api/v1/clinics-direct', async (req, res) => {
   try {
-    const clinics = db.prepare('SELECT * FROM clinics ORDER BY name').all();
+    const clinics = await db.prepare('SELECT * FROM clinics ORDER BY name').all();
     res.json({ success: true, data: clinics });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-app.post('/api/v1/clinics-direct', authenticate, authorize('admin'), (req, res) => {
+app.post('/api/v1/clinics-direct', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { name, governorate, address, phone, notes, google_maps_url, commission_rate } = req.body;
     if (!name) return res.status(400).json({ success: false, message: 'name required' });
-    
-    const existing = db.prepare('SELECT * FROM clinics WHERE name = ?').get(name);
+
+    const existing = await db.prepare('SELECT * FROM clinics WHERE name = ?').get(name);
     if (existing) return res.status(400).json({ success: false, message: 'duplicate' });
 
-    const commRate = commission_rate !== undefined && commission_rate !== null && commission_rate !== ''
-      ? parseFloat(commission_rate)
-      : null;
-    
-    const result = db.prepare(`
+    const commRate = commission_rate !== undefined && commission_rate !== null && commission_rate !== '' ?
+    parseFloat(commission_rate) :
+    null;
+
+    const result = await db.prepare(`
       INSERT INTO clinics (name, governorate, address, phone, notes, google_maps_url, commission_rate)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(name, governorate || null, address || null, phone || null, notes || null, google_maps_url || null, commRate);
-    
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(result.lastInsertRowid);
+
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(result.lastInsertRowid);
     res.status(201).json({ success: true, message: 'created', data: clinic });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-app.put('/api/v1/clinics-direct/:id', authenticate, authorize('admin'), (req, res) => {
+app.put('/api/v1/clinics-direct/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
     const clinicId = Number(req.params.id);
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(clinicId);
     if (!clinic) return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
 
     const { name, governorate, address, phone, notes, is_active, google_maps_url, commission_rate } = req.body;
 
-    const commRate = commission_rate !== undefined
-      ? (commission_rate === null || commission_rate === '' ? null : parseFloat(commission_rate))
-      : clinic.commission_rate;
+    const commRate = commission_rate !== undefined ?
+    commission_rate === null || commission_rate === '' ? null : parseFloat(commission_rate) :
+    clinic.commission_rate;
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE clinics
       SET name = ?, governorate = ?, address = ?, phone = ?, notes = ?, is_active = ?, google_maps_url = ?, commission_rate = ?
       WHERE id = ?
@@ -798,7 +867,7 @@ app.put('/api/v1/clinics-direct/:id', authenticate, authorize('admin'), (req, re
       address !== undefined ? address : clinic.address,
       phone !== undefined ? phone : clinic.phone,
       notes !== undefined ? notes : clinic.notes,
-      is_active !== undefined ? (is_active ? 1 : 0) : clinic.is_active,
+      is_active !== undefined ? is_active ? 1 : 0 : clinic.is_active,
       google_maps_url !== undefined ? google_maps_url : clinic.google_maps_url,
       commRate,
       clinicId
@@ -810,9 +879,9 @@ app.put('/api/v1/clinics-direct/:id', authenticate, authorize('admin'), (req, re
   }
 });
 
-app.delete('/api/v1/clinics-direct/:id', authenticate, authorize('admin'), (req, res) => {
+app.delete('/api/v1/clinics-direct/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const result = db.prepare('DELETE FROM clinics WHERE id = ?').run(req.params.id);
+    const result = await db.prepare('DELETE FROM clinics WHERE id = ?').run(req.params.id);
     if (result.changes === 0) return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
     res.json({ success: true, message: 'تم حذف العيادة' });
   } catch (err) {
@@ -820,21 +889,25 @@ app.delete('/api/v1/clinics-direct/:id', authenticate, authorize('admin'), (req,
   }
 });
 
-app.get('/api/v1/clinics-direct/:id', (req, res) => {
+app.get('/api/v1/clinics-direct/:id', async (req, res) => {
   try {
-    const clinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(req.params.id);
+    const clinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(req.params.id);
     if (!clinic) return res.status(404).json({ success: false, message: 'العيادة غير موجودة' });
 
-    const doctors = db.prepare(`
+    const doctors = await db.prepare(`
       SELECT DISTINCT d.id, d.full_name, d.specialty, d.consultation_fee, d.is_active
       FROM doctors d
       LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
       WHERE (d.clinic_name = ? OR dc.clinic_id = ?) AND d.is_deleted = 0 AND d.is_active = 1 AND d.status = 'approved'
     `).all(clinic.name, clinic.id);
 
-    const secretaries = db.prepare(`
-      SELECT id, full_name, phone, is_active FROM secretaries WHERE clinic_id = ?
-    `).all(clinic.id);
+    const caller = getOptionalUser(req);
+    const canSeeStaffPhones = caller && ['admin', 'secretary'].includes(caller.role || caller.type);
+    const secretaries = await db.prepare(
+      canSeeStaffPhones ?
+      'SELECT id, full_name, phone, is_active FROM secretaries WHERE clinic_id = ?' :
+      'SELECT id, full_name, is_active FROM secretaries WHERE clinic_id = ?'
+    ).all(clinic.id);
 
     res.json({ success: true, data: { ...clinic, doctors, secretaries } });
   } catch (err) {
@@ -858,8 +931,8 @@ app.get('/privacy-policy', (req, res) => {
 // Admin Panel Web Hosting (لوحة الأدمن الحية)
 // ═══════════════════════════════════════════
 const adminDistPath = path.join(publicDir, 'admin');
-app.use('/admin', express.static(adminDistPath));
-app.get(['/admin', '/admin/*'], (req, res) => {
+app.use('/admin', staticLimiter, express.static(adminDistPath));
+app.get(['/admin', '/admin/*'], staticLimiter, (req, res) => {
   const indexPath = path.join(adminDistPath, 'index.html');
   if (fs.existsSync(indexPath)) {
     res.sendFile(indexPath);
@@ -958,42 +1031,48 @@ initDatabase();
 seedAdmin();
 seedDefaultData();
 
-// 🆕 Backup Schedule
-startBackupSchedule();
-
-// تشغيل الخادم
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log('');
-  console.log('╔════════════════════════════════════════╗');
-  console.log('║  🏥 منصة الحجز الطبي - Backend API      ║');
-  console.log('╠════════════════════════════════════════╣');
-  console.log(`║  🚀 http://localhost:${PORT}              ║`);
-  console.log('║                                        ║');
-  console.log('║  🔒 Helmet + Rate Limiting + Graceful  ║');
-  console.log('╚════════════════════════════════════════╝');
-  console.log('');
-});
-
-// Graceful Shutdown
-function handleShutdown(signal) {
-  console.log(`\n🛑 [SHUTDOWN] استلام إشارة ${signal} — إغلاق الخادم بأمان...`);
-  server.close(() => {
-    console.log('✅ [SHUTDOWN] تم إغلاق اتصالات HTTP.');
-    try {
-      db.close();
-      console.log('✅ [SHUTDOWN] تم إغلاق قاعدة بيانات SQLite.');
-    } catch (e) {
-      console.error('⚠️ [SHUTDOWN] خطأ في إغلاق قاعدة البيانات:', e.message);
-    }
-    process.exit(0);
-  });
-
-  // مهلة إجبارية بعد 10 ثوانٍ
-  setTimeout(() => {
-    console.error('⚠️ [SHUTDOWN] تجاوز المهلة المحددة، إغلاق إجباري.');
-    process.exit(1);
-  }, 10000);
+// 🆕 Backup Schedule (SQLite only — Supabase handles PostgreSQL backups)
+if (!db.isPostgres && !process.env.VERCEL) {
+  startBackupSchedule();
 }
 
-process.on('SIGTERM', () => handleShutdown('SIGTERM'));
-process.on('SIGINT', () => handleShutdown('SIGINT'));
+// تشغيل الخادم (محلياً فقط — في Vercel يُصدَّر app كدالة Serverless)
+if (!process.env.VERCEL) {
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log('');
+    console.log('╔════════════════════════════════════════╗');
+    console.log('║  🏥 منصة الحجز الطبي - Backend API      ║');
+    console.log('╠════════════════════════════════════════╣');
+    console.log(`║  🚀 http://localhost:${PORT}              ║`);
+    console.log('║                                        ║');
+    console.log('║  🔒 Helmet + Rate Limiting + Graceful  ║');
+    console.log('╚════════════════════════════════════════╝');
+    console.log('');
+  });
+
+  // Graceful Shutdown
+  function handleShutdown(signal) {
+    console.log(`\n🛑 [SHUTDOWN] استلام إشارة ${signal} — إغلاق الخادم بأمان...`);
+    server.close(() => {
+      console.log('✅ [SHUTDOWN] تم إغلاق اتصالات HTTP.');
+      try {
+        if (typeof db.close === 'function') db.close();
+        console.log('✅ [SHUTDOWN] تم إغلاق قاعدة البيانات.');
+      } catch (e) {
+        console.error('⚠️ [SHUTDOWN] خطأ في إغلاق قاعدة البيانات:', e.message);
+      }
+      process.exit(0);
+    });
+
+    // مهلة إجبارية بعد 10 ثوانٍ
+    setTimeout(() => {
+      console.error('⚠️ [SHUTDOWN] تجاوز المهلة المحددة، إغلاق إجباري.');
+      process.exit(1);
+    }, 10000);
+  }
+
+  process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+  process.on('SIGINT', () => handleShutdown('SIGINT'));
+}
+
+export default app;

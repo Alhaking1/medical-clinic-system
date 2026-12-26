@@ -35,8 +35,12 @@ ENV NODE_ENV=production \
 # Copy built application and node_modules from builder
 COPY --from=builder /app /app
 
-# Create necessary directories
-RUN mkdir -p /app/data /app/uploads /app/logs
+# Create non-root runtime user and writable directories
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
+  && mkdir -p /app/data /app/uploads /app/logs \
+  && chown -R appuser:appgroup /app
+
+USER appuser
 
 # Expose backend port
 EXPOSE 8080

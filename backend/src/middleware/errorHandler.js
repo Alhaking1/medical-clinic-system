@@ -6,7 +6,16 @@ import { logger } from './auditLog.js';
  * 🛡️ Enterprise Global Error Handler
  */
 export function errorHandler(err, req, res, next) {
-  const status = err.statusCode || err.status || 500;
+  const errMsg = String(err.message || '');
+  const isUploadValidationError =
+    err.name === 'MulterError' ||
+    errMsg.includes('صيغة الملف') ||
+    errMsg.includes('نوع الملف') ||
+    errMsg.includes('الملف المرفوع') ||
+    errMsg.includes('غير صالح أو ملغم');
+  const isCorsError = errMsg.includes('CORS غير مسموح');
+
+  const status = err.statusCode || err.status || (isUploadValidationError ? 400 : isCorsError ? 403 : 500);
   let message = err.message || 'حدث خطأ في الخادم';
   const code = err.code || (status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
 

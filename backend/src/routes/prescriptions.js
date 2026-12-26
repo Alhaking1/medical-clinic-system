@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
+import { canAccessPrescription } from '../middleware/permissions.js';
 import { createNotification } from './notifications.js';
 
 const router = express.Router();
@@ -13,7 +14,7 @@ const router = express.Router();
 // ════════════════════════════════════════════════════════════════════
 
 // GET /api/v1/prescriptions/medications (عرض وبحث الأدوية الخاصة بالطبيب أو العامة)
-router.get('/medications', authenticate, (req, res) => {
+router.get('/medications', authenticate, async (req, res) => {
   try {
     const { search } = req.query;
     let query = 'SELECT * FROM medications WHERE 1=1';
@@ -31,7 +32,7 @@ router.get('/medications', authenticate, (req, res) => {
     }
 
     query += ' ORDER BY name ASC';
-    const meds = db.prepare(query).all(...params);
+    const meds = await db.prepare(query).all(...params);
 
     res.json({ success: true, data: meds });
   } catch (err) {
@@ -40,7 +41,7 @@ router.get('/medications', authenticate, (req, res) => {
 });
 
 // POST /api/v1/prescriptions/medications (إضافة دواء جديد بواسطة الطبيب)
-router.post('/medications', authenticate, authorize('doctor', 'admin'), (req, res) => {
+router.post('/medications', authenticate, authorize('doctor', 'admin'), async (req, res) => {
   try {
     const { name, active_ingredient, default_dosage } = req.body;
     if (!name || !name.trim()) {
@@ -48,7 +49,7 @@ router.post('/medications', authenticate, authorize('doctor', 'admin'), (req, re
     }
 
     const doctorId = req.user.id;
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO medications (doctor_id, name, active_ingredient, default_dosage)
       VALUES (?, ?, ?, ?)
     `).run(doctorId, name.trim(), active_ingredient?.trim() || null, default_dosage?.trim() || null);
@@ -70,12 +71,12 @@ router.post('/medications', authenticate, authorize('doctor', 'admin'), (req, re
 });
 
 // PUT /api/v1/prescriptions/medications/:id (تعديل دواء)
-router.put('/medications/:id', authenticate, authorize('doctor', 'admin'), (req, res) => {
+router.put('/medications/:id', authenticate, authorize('doctor', 'admin'), async (req, res) => {
   try {
     const medId = Number(req.params.id);
     const { name, active_ingredient, default_dosage } = req.body;
 
-    const existing = db.prepare('SELECT * FROM medications WHERE id = ?').get(medId);
+    const existing = await db.prepare('SELECT * FROM medications WHERE id = ?').get(medId);
     if (!existing) {
       return res.status(404).json({ success: false, message: 'الدواء غير موجود' });
     }
@@ -85,7 +86,7 @@ router.put('/medications/:id', authenticate, authorize('doctor', 'admin'), (req,
       return res.status(403).json({ success: false, message: 'غير مصرح لك بتعديل أدوية طبيب آخر' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE medications
       SET name = COALESCE(?, name),
           active_ingredient = COALESCE(?, active_ingredient),
@@ -100,10 +101,10 @@ router.put('/medications/:id', authenticate, authorize('doctor', 'admin'), (req,
 });
 
 // DELETE /api/v1/prescriptions/medications/:id (حذف دواء)
-router.delete('/medications/:id', authenticate, authorize('doctor', 'admin'), (req, res) => {
+router.delete('/medications/:id', authenticate, authorize('doctor', 'admin'), async (req, res) => {
   try {
     const medId = Number(req.params.id);
-    const existing = db.prepare('SELECT * FROM medications WHERE id = ?').get(medId);
+    const existing = await db.prepare('SELECT * FROM medications WHERE id = ?').get(medId);
     if (!existing) {
       return res.status(404).json({ success: false, message: 'الدواء غير موجود' });
     }
@@ -113,7 +114,7 @@ router.delete('/medications/:id', authenticate, authorize('doctor', 'admin'), (r
       return res.status(403).json({ success: false, message: 'غير مصرح لك بحذف أدوية طبيب آخر' });
     }
 
-    db.prepare('DELETE FROM medications WHERE id = ?').run(medId);
+    await db.prepare('DELETE FROM medications WHERE id = ?').run(medId);
     res.json({ success: true, message: 'تم حذف الدواء بنجاح' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -126,7 +127,7 @@ router.delete('/medications/:id', authenticate, authorize('doctor', 'admin'), (r
 // ════════════════════════════════════════════════════════════════════
 
 // POST /api/v1/prescriptions (حفظ الروشتة وبنود الأدوية في Transaction واحدة)
-router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
+router.post('/', authenticate, authorize('doctor', 'admin'), async (req, res) => {
   try {
     const { appointment_id, patient_id, diagnosis, notes, items } = req.body;
 
@@ -140,7 +141,7 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
     const doctorId = req.user.id;
 
     // التحقق من الحجز
-    const appt = db.prepare(`
+    const appt = await db.prepare(`
       SELECT a.*, p.id as patient_id, COALESCE(a.patient_name, p.full_name) as patient_name,
         COALESCE(a.patient_relationship, 'صاحب الحساب') as patient_relationship,
         COALESCE(a.patient_age, p.age) as patient_age,
@@ -156,15 +157,21 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
       return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
     }
 
-    const resolvedPatientId = patient_id || appt.user_id;
+    const role = req.user.role || req.user.type;
+    if (role === 'doctor' && Number(appt.doctor_id) !== Number(doctorId)) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بإصدار روشتة لحجز طبيب آخر' });
+    }
+
+    const resolvedPatientId = role === 'admin' ? patient_id || appt.user_id : appt.user_id;
+    const effectiveDoctorId = role === 'admin' ? appt.doctor_id : doctorId;
 
     // تنفيذ الحفظ الذري عبر Database Transaction
-    const insertTransaction = db.transaction(() => {
+    const insertTransaction = db.transaction(async () => {
       // 1. إدراج الروشتة الرئيسية
-      const pResult = db.prepare(`
+      const pResult = await db.prepare(`
         INSERT INTO prescriptions (appointment_id, doctor_id, patient_id, diagnosis, notes)
         VALUES (?, ?, ?, ?, ?)
-      `).run(appointment_id, doctorId, resolvedPatientId, diagnosis.trim(), notes?.trim() || null);
+      `).run(appointment_id, effectiveDoctorId, resolvedPatientId, diagnosis.trim(), notes?.trim() || null);
 
       const prescriptionId = pResult.lastInsertRowid;
 
@@ -176,7 +183,7 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
 
       for (const item of items) {
         if (!item.medication_name) continue;
-        itemStmt.run(
+        await itemStmt.run(
           prescriptionId,
           item.medication_name.trim(),
           item.dosage || 'جرعة اعتيادية',
@@ -188,21 +195,21 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
 
       // مزامنة التشخيص أيضاً في سجل medical_records إن وجد
       try {
-        const medSummary = items.map(i => `${i.medication_name} (${i.dosage}) - ${i.frequency}`).join(', ');
-        db.prepare(`
+        const medSummary = items.map((i) => `${i.medication_name} (${i.dosage}) - ${i.frequency}`).join(', ');
+        await db.prepare(`
           INSERT INTO medical_records (appointment_id, user_id, doctor_id, diagnosis, prescription, notes)
           VALUES (?, ?, ?, ?, ?, ?)
-        `).run(appointment_id, resolvedPatientId, doctorId, diagnosis.trim(), medSummary, notes || null);
+        `).run(appointment_id, resolvedPatientId, effectiveDoctorId, diagnosis.trim(), medSummary, notes || null);
       } catch (_) {}
 
       return prescriptionId;
     });
 
-    const newPrescriptionId = insertTransaction();
+    const newPrescriptionId = await insertTransaction();
 
     // إرسال إشعار فوري للمريض بجاهزية الروشتة
     try {
-      createNotification(
+      await createNotification(
         resolvedPatientId,
         'patient',
         'صدور روشتة طبية جديدة 📄💊',
@@ -229,10 +236,10 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
 });
 
 // GET /api/v1/prescriptions/my (جلب كافة الروشتات الخاصة بالمريض المسجل حالياً للحفظ في الذاكرة دون اتصال)
-router.get('/my', authenticate, (req, res) => {
+router.get('/my', authenticate, async (req, res) => {
   try {
     const patientId = req.user.id;
-    const list = db.prepare(`
+    const list = await db.prepare(`
       SELECT 
         pr.*,
         d.full_name as doctor_name,
@@ -249,10 +256,10 @@ router.get('/my', authenticate, (req, res) => {
     `).all(patientId);
 
     const itemStmt = db.prepare('SELECT * FROM prescription_items WHERE prescription_id = ?');
-    const withItems = list.map(p => ({
+    const withItems = await Promise.all(list.map(async (p) => ({
       ...p,
-      items: itemStmt.all(p.id)
-    }));
+      items: await itemStmt.all(p.id)
+    })));
 
     res.json({ success: true, data: withItems });
   } catch (err) {
@@ -261,11 +268,11 @@ router.get('/my', authenticate, (req, res) => {
 });
 
 // GET /api/v1/prescriptions/:id (جلب بيانات الروشتة)
-router.get('/:id', authenticate, (req, res) => {
+router.get('/:id', authenticate, async (req, res) => {
   try {
     const prescriptionId = Number(req.params.id);
 
-    const prescription = db.prepare(`
+    const prescription = await db.prepare(`
       SELECT 
         pr.*,
         COALESCE(a.patient_name, p.full_name) as patient_name,
@@ -296,7 +303,11 @@ router.get('/:id', authenticate, (req, res) => {
       return res.status(404).json({ success: false, message: 'الروشتة غير موجودة' });
     }
 
-    const items = db.prepare('SELECT * FROM prescription_items WHERE prescription_id = ?').all(prescriptionId);
+    if (!(await canAccessPrescription(req.user, prescription))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بعرض هذه الروشتة' });
+    }
+
+    const items = await db.prepare('SELECT * FROM prescription_items WHERE prescription_id = ?').all(prescriptionId);
 
     res.json({
       success: true,
@@ -314,11 +325,11 @@ router.get('/:id', authenticate, (req, res) => {
 // REQ 10: توليد وبث ملف PDF للروشتة الطبية (Highly Styled PDF Prescription)
 // GET /api/v1/prescriptions/:id/pdf
 // ════════════════════════════════════════════════════════════════════
-router.get('/:id/pdf', authenticate, (req, res) => {
+router.get('/:id/pdf', authenticate, async (req, res) => {
   try {
     const prescriptionId = Number(req.params.id);
 
-    const pr = db.prepare(`
+    const pr = await db.prepare(`
       SELECT 
         pr.*,
         COALESCE(a.patient_name, p.full_name) as patient_name,
@@ -349,7 +360,11 @@ router.get('/:id/pdf', authenticate, (req, res) => {
       return res.status(404).json({ success: false, message: 'الروشتة غير موجودة' });
     }
 
-    const items = db.prepare('SELECT * FROM prescription_items WHERE prescription_id = ?').all(prescriptionId);
+    if (!(await canAccessPrescription(req.user, pr))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بتحميل هذه الروشتة' });
+    }
+
+    const items = await db.prepare('SELECT * FROM prescription_items WHERE prescription_id = ?').all(prescriptionId);
 
     // إعداد مستند PDF منسق وعصري
     const doc = new PDFDocument({ size: 'A4', margin: 40 });

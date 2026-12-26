@@ -10,7 +10,7 @@ const router = express.Router();
 
 // إنشاء الجدول والأعمدة إن لم تكن موجودة
 try {
-  db.exec(`
+  await db.exec(`
     CREATE TABLE IF NOT EXISTS family_members (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -31,21 +31,21 @@ try {
   `);
 
   // إضافة أعمدة العائلة لجدول الحجوزات appointments
-  const apptCols = db.prepare('PRAGMA table_info(appointments)').all().map(c => c.name);
+  const apptCols = (await db.prepare('PRAGMA table_info(appointments)').all()).map((c) => c.name);
   if (!apptCols.includes('family_member_id')) {
-    db.exec('ALTER TABLE appointments ADD COLUMN family_member_id INTEGER');
+    await db.exec('ALTER TABLE appointments ADD COLUMN family_member_id INTEGER');
   }
   if (!apptCols.includes('patient_name')) {
-    db.exec('ALTER TABLE appointments ADD COLUMN patient_name TEXT');
+    await db.exec('ALTER TABLE appointments ADD COLUMN patient_name TEXT');
   }
   if (!apptCols.includes('patient_relationship')) {
-    db.exec('ALTER TABLE appointments ADD COLUMN patient_relationship TEXT');
+    await db.exec('ALTER TABLE appointments ADD COLUMN patient_relationship TEXT');
   }
   if (!apptCols.includes('patient_age')) {
-    db.exec('ALTER TABLE appointments ADD COLUMN patient_age INTEGER');
+    await db.exec('ALTER TABLE appointments ADD COLUMN patient_age INTEGER');
   }
   if (!apptCols.includes('patient_gender')) {
-    db.exec('ALTER TABLE appointments ADD COLUMN patient_gender TEXT');
+    await db.exec('ALTER TABLE appointments ADD COLUMN patient_gender TEXT');
   }
 } catch (e) {
   console.error('Family migration note:', e.message);
@@ -55,10 +55,10 @@ try {
  * 📋 GET /api/v1/family
  * جلب جميع أفراد عائلة المريض المسجل
  */
-router.get('/', authenticate, (req, res) => {
+router.get('/', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
-    const members = db.prepare(`
+    const members = await db.prepare(`
       SELECT 
         id, user_id, name, relationship, gender, age, birth_date,
         blood_group, chronic_diseases, allergies, notes, created_at
@@ -80,7 +80,7 @@ router.get('/', authenticate, (req, res) => {
  * ➕ POST /api/v1/family
  * إضافة فرد جديد للعائلة (ابن، ابنة، زوج/زوجة، أب، أم، إلخ)
  */
-router.post('/', authenticate, (req, res) => {
+router.post('/', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     const {
@@ -102,7 +102,7 @@ router.post('/', authenticate, (req, res) => {
       return res.status(400).json({ success: false, message: 'صلة القرابة مطلوبة (ابن، ابنة، زوجة، إلخ)' });
     }
 
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO family_members
         (user_id, name, relationship, gender, age, birth_date, blood_group, chronic_diseases, allergies, notes)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -119,7 +119,7 @@ router.post('/', authenticate, (req, res) => {
       notes ? String(notes).trim() : null
     );
 
-    const newMember = db.prepare('SELECT * FROM family_members WHERE id = ?').get(result.lastInsertRowid);
+    const newMember = await db.prepare('SELECT * FROM family_members WHERE id = ?').get(result.lastInsertRowid);
 
     res.status(201).json({
       success: true,
@@ -135,12 +135,12 @@ router.post('/', authenticate, (req, res) => {
  * ✏️ PUT /api/v1/family/:id
  * تعديل بيانات فرد عائلة
  */
-router.put('/:id', authenticate, (req, res) => {
+router.put('/:id', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     const memberId = Number(req.params.id);
 
-    const existing = db.prepare('SELECT * FROM family_members WHERE id = ? AND user_id = ?').get(memberId, userId);
+    const existing = await db.prepare('SELECT * FROM family_members WHERE id = ? AND user_id = ?').get(memberId, userId);
     if (!existing) {
       return res.status(404).json({ success: false, message: 'فرد العائلة غير موجود' });
     }
@@ -157,7 +157,7 @@ router.put('/:id', authenticate, (req, res) => {
       notes
     } = req.body;
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE family_members
       SET name = COALESCE(?, name),
           relationship = COALESCE(?, relationship),
@@ -184,7 +184,7 @@ router.put('/:id', authenticate, (req, res) => {
       userId
     );
 
-    const updated = db.prepare('SELECT * FROM family_members WHERE id = ?').get(memberId);
+    const updated = await db.prepare('SELECT * FROM family_members WHERE id = ?').get(memberId);
 
     res.json({
       success: true,
@@ -200,17 +200,17 @@ router.put('/:id', authenticate, (req, res) => {
  * 🗑️ DELETE /api/v1/family/:id
  * حذف فرد عائلة
  */
-router.delete('/:id', authenticate, (req, res) => {
+router.delete('/:id', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     const memberId = Number(req.params.id);
 
-    const existing = db.prepare('SELECT id FROM family_members WHERE id = ? AND user_id = ?').get(memberId, userId);
+    const existing = await db.prepare('SELECT id FROM family_members WHERE id = ? AND user_id = ?').get(memberId, userId);
     if (!existing) {
       return res.status(404).json({ success: false, message: 'فرد العائلة غير موجود' });
     }
 
-    db.prepare('DELETE FROM family_members WHERE id = ? AND user_id = ?').run(memberId, userId);
+    await db.prepare('DELETE FROM family_members WHERE id = ? AND user_id = ?').run(memberId, userId);
 
     res.json({
       success: true,

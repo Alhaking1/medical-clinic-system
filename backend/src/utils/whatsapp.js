@@ -28,11 +28,11 @@ export async function sendWhatsAppMessage(phone, message) {
     console.log('🔵 [WhatsApp] الرقم المنسق:', formattedPhone);
 
     const url = `${apiUrl}/waInstance${instance}/sendMessage/${token}`;
-    console.log('🔵 [WhatsApp] URL النهائي:', url);
 
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
         chatId: `${formattedPhone}@c.us`,
         message,
@@ -42,7 +42,6 @@ export async function sendWhatsAppMessage(phone, message) {
     console.log('🔵 [WhatsApp] Response status:', response.status);
 
     const data = await response.json();
-    console.log('🔵 [WhatsApp] Response data:', data);
 
     if (!response.ok) {
       console.error('❌ [WhatsApp] فشل الإرسال:', data);

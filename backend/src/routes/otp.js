@@ -1,4 +1,4 @@
-﻿import crypto from 'crypto';
+import crypto from 'crypto';
 import express from 'express';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { otpLimiter, verifyOtpLimiter } from '../middleware/rateLimiters.js';
@@ -36,13 +36,14 @@ async function sendWhatsApp(phone, message) {
 
     const body = {
       chatId: `${formattedPhone}@c.us`,
-      message: message,
+      message: message
     };
 
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify(body)
     });
 
     const data = await response.json();
@@ -76,24 +77,17 @@ router.post('/send', otpLimiter, async (req, res) => {
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
     // حذف الأكواد القديمة
-    db.prepare('DELETE FROM otp_codes WHERE phone = ? AND is_used = 0').run(phone);
+    await db.prepare('DELETE FROM otp_codes WHERE phone = ? AND is_used = 0').run(phone);
 
     // حفظ الكود
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO otp_codes (phone, code, user_type, expires_at)
       VALUES (?, ?, ?, ?)
     `).run(phone, code, user_type, expiresAt.toISOString());
 
-    // طباعة في Console
-    console.log('');
-    console.log('╔════════════════════════════════════════╗');
-    console.log('║  🔐 كود OTP جديد                       ║');
-    console.log('╠════════════════════════════════════════╣');
-    console.log(`║  📱 الهاتف: ${phone}`);
-    console.log(`║  🔑 الكود: ${code}`);
-    console.log(`║  ⏰ ينتهي: بعد 5 دقائق`);
-    console.log('╚════════════════════════════════════════╝');
-    console.log('');
+    // Never log plaintext OTP codes
+    const maskedPhone = String(phone).slice(-4).padStart(String(phone).length, '*');
+    console.log(`🔐 [OTP] تم توليد كود تحقق لـ ${maskedPhone} (صالح 5 دقائق)`);
 
     // إرسال عبر واتساب
     const message = `🔐 كود التحقق الخاص بك:
@@ -109,11 +103,11 @@ router.post('/send', otpLimiter, async (req, res) => {
 
     res.json({
       success: true,
-      message: sendResult.success
-        ? 'تم إرسال الكود عبر واتساب'
-        : 'تم إنشاء الكود (تعذّر الإرسال)',
+      message: sendResult.success ?
+      'تم إرسال الكود عبر واتساب' :
+      'تم إنشاء الكود (تعذّر الإرسال)',
       ...(process.env.NODE_ENV === 'development' && { code }),
-      whatsapp: sendResult.success,
+      whatsapp: sendResult.success
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -121,7 +115,7 @@ router.post('/send', otpLimiter, async (req, res) => {
 });
 
 // ==================== التحقق من OTP ====================
-router.post('/verify', verifyOtpLimiter, (req, res) => {
+router.post('/verify', verifyOtpLimiter, async (req, res) => {
   try {
     const { phone, code } = req.body;
 
@@ -129,14 +123,14 @@ router.post('/verify', verifyOtpLimiter, (req, res) => {
       return res.status(400).json({ success: false, message: 'الهاتف والكود مطلوبان' });
     }
 
-    const otp = db
-      .prepare(`
+    const otp = await db.
+    prepare(`
         SELECT * FROM otp_codes
         WHERE phone = ? AND code = ? AND is_used = 0
         ORDER BY created_at DESC
         LIMIT 1
-      `)
-      .get(phone, code);
+      `).
+    get(phone, code);
 
     if (!otp) {
       return res.status(401).json({ success: false, message: 'الكود غير صحيح' });
@@ -149,12 +143,12 @@ router.post('/verify', verifyOtpLimiter, (req, res) => {
       return res.status(401).json({ success: false, message: 'انتهت صلاحية الكود' });
     }
 
-    db.prepare('UPDATE otp_codes SET is_used = 1 WHERE id = ?').run(otp.id);
+    await db.prepare('UPDATE otp_codes SET is_used = 1 WHERE id = ?').run(otp.id);
 
     res.json({
       success: true,
       message: 'تم التحقق بنجاح',
-      user_type: otp.user_type,
+      user_type: otp.user_type
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -179,16 +173,16 @@ router.post('/test', authenticate, authorize('admin'), async (req, res) => {
 });
 
 // ==================== تنظيف الأكواد القديمة ====================
-router.delete('/clean', authenticate, authorize('admin'), (req, res) => {
+router.delete('/clean', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const result = db.prepare(`
+    const result = await db.prepare(`
       DELETE FROM otp_codes
       WHERE expires_at < datetime('now') OR is_used = 1
     `).run();
 
     res.json({
       success: true,
-      message: `تم حذف ${result.changes} كود`,
+      message: `تم حذف ${result.changes} كود`
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

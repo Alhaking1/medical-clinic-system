@@ -153,6 +153,11 @@ function migratePatientsTable() {
       console.log('🆕 تمت إضافة عمود avatar_url لجدول patients');
     }
 
+    if (!columnNames.includes('must_complete_profile')) {
+      db.exec('ALTER TABLE patients ADD COLUMN must_complete_profile INTEGER DEFAULT 0');
+      console.log('🆕 تمت إضافة عمود must_complete_profile لجدول patients');
+    }
+
     try {
       db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_patients_google_id ON patients(google_id) WHERE google_id IS NOT NULL');
     } catch (e) {}
@@ -478,6 +483,10 @@ function migrateRegistrationRequests() {
   }
 }
 export function initDatabase() {
+  if (db.isPostgres) {
+    console.log('⏭️  تخطي initDatabase (مخطط Supabase مُطبّق مسبقاً)');
+    return;
+  }
   // جدول الأدمن
   db.exec(`
     CREATE TABLE IF NOT EXISTS admins (
@@ -487,6 +496,8 @@ export function initDatabase() {
       full_name TEXT NOT NULL,
       role TEXT DEFAULT 'admin',
       is_active INTEGER DEFAULT 1,
+      two_factor_enabled INTEGER DEFAULT 0,
+      two_factor_secret TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -561,6 +572,8 @@ export function initDatabase() {
       phone_verified INTEGER DEFAULT 0,
       status TEXT DEFAULT 'pending',
       is_active INTEGER DEFAULT 1,
+      two_factor_enabled INTEGER DEFAULT 0,
+      two_factor_secret TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (clinic_id) REFERENCES clinics(id) ON DELETE SET NULL
     )
@@ -656,6 +669,8 @@ export function initDatabase() {
       end_time TEXT NOT NULL,
       max_bookings INTEGER DEFAULT 10,
       is_active INTEGER DEFAULT 1,
+      two_factor_enabled INTEGER DEFAULT 0,
+      two_factor_secret TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE,
       UNIQUE(doctor_id, day_of_week, start_time)
@@ -860,6 +875,21 @@ export function initDatabase() {
   migrateNotificationsAndLeaves();
   migrateOffersTable();
   migratePrescriptionsTables();
+  migrateAdminsTwoFactor();
+}
+
+function migrateAdminsTwoFactor() {
+  try {
+    const cols = db.prepare('PRAGMA table_info(admins)').all().map(c => c.name);
+    if (!cols.includes('two_factor_enabled')) {
+      db.exec('ALTER TABLE admins ADD COLUMN two_factor_enabled INTEGER DEFAULT 0');
+    }
+    if (!cols.includes('two_factor_secret')) {
+      db.exec('ALTER TABLE admins ADD COLUMN two_factor_secret TEXT');
+    }
+  } catch (err) {
+    console.warn('⚠️ migrateAdminsTwoFactor:', err.message);
+  }
 }
 
 function migratePrescriptionsTables() {
@@ -1193,11 +1223,11 @@ function migratePerformanceIndexes() {
 }
 
 export function seedAdmin() {
+  if (db.isPostgres) return;
   const existing = db.prepare('SELECT * FROM admins WHERE username = ?').get('admin');
 
   if (!existing) {
-    // 🆕 قراءة من environment
-    const adminPassword = process.env.ADMIN_DEFAULT_PASSWORD || 'admin123456';
+    const adminPassword = process.env.ADMIN_DEFAULT_PASSWORD;
     const adminUsername = process.env.ADMIN_DEFAULT_USERNAME || 'admin';
     const adminFullName = process.env.ADMIN_DEFAULT_NAME || 'المدير العام';
 
@@ -1223,13 +1253,13 @@ export function seedAdmin() {
     console.log('   اسم المستخدم:', adminUsername);
     console.log('   كلمة المرور: [محفوظة في .env]');
   } else {
-    const adminPassword = 'admin123456';
-    const passwordHash = bcrypt.hashSync(adminPassword, 12);
-    db.prepare('UPDATE admins SET password_hash = ?, is_active = 1 WHERE username = ?').run(passwordHash, 'admin');
+    // عدم إعادة تعيين كلمة المرور عند إعادة تشغيل السيرفر للحفاظ على كلمة مرور الأدمن المخصصة
+    db.prepare('UPDATE admins SET is_active = 1 WHERE username = ?').run('admin');
   }
 }
 
 export function seedDefaultData() {
+  if (db.isPostgres) return;
   try {
     // 1. Clinics
     const clinicCount = db.prepare('SELECT COUNT(*) as count FROM clinics').get().count;

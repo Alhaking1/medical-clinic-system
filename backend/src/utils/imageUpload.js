@@ -1,19 +1,24 @@
 import multer from 'multer';
 import sharp from 'sharp';
+import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsRoot = path.join(__dirname, '../../uploads');
+const uploadsRoot = process.env.VERCEL
+  ? '/tmp/uploads'
+  : path.join(__dirname, '../../uploads');
 
 // تأكد من وجود مجلدات الرفع
 ['avatars', 'clinics', 'chat'].forEach((dir) => {
-  const full = path.join(uploadsRoot, dir);
-  if (!fs.existsSync(full)) {
-    fs.mkdirSync(full, { recursive: true });
-  }
+  try {
+    const full = path.join(uploadsRoot, dir);
+    if (!fs.existsSync(full)) {
+      fs.mkdirSync(full, { recursive: true });
+    }
+  } catch (_) {}
 });
 
 // إعداد multer للتخزين في الذاكرة لفحص ومعالجة الصورة قبل حفظها على القرص
@@ -51,7 +56,7 @@ export async function sanitizeAndSaveImage(buffer, subfolder = 'avatars', option
     fs.mkdirSync(targetDir, { recursive: true });
   }
 
-  const filename = `${subfolder}_${Date.now()}_${Math.random().toString(36).substring(2, 9)}.webp`;
+  const filename = `${subfolder}_${crypto.randomUUID()}.webp`;
   const filePath = path.join(targetDir, filename);
 
   const width = options.width || (subfolder === 'avatars' ? 512 : 1080);
@@ -104,7 +109,7 @@ export async function sanitizeAndSaveChatAttachment(buffer, originalname, mimety
   }
 
   const ext = path.extname(originalname).toLowerCase();
-  const safeRandom = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  const safeRandom = crypto.randomUUID();
 
   // إذا كانت صورة: إعادة معالجة وتشفير وتجريد البيانات الوصفية بـ Sharp إلى 1080p و WebP
   if (mimetype.startsWith('image/')) {
@@ -117,7 +122,7 @@ export async function sanitizeAndSaveChatAttachment(buffer, originalname, mimety
       .toFile(filePath);
 
     return {
-      url: `/uploads/chat/${filename}`,
+      url: `/api/v1/chat/attachments/${filename}`,
       type: 'image',
       name: path.basename(originalname, ext) + '.webp',
     };
@@ -135,7 +140,7 @@ export async function sanitizeAndSaveChatAttachment(buffer, originalname, mimety
     fs.writeFileSync(filePath, buffer);
 
     return {
-      url: `/uploads/chat/${filename}`,
+      url: `/api/v1/chat/attachments/${filename}`,
       type: 'document',
       name: originalname.replace(/[^\w\s.-]/gi, '_'),
     };

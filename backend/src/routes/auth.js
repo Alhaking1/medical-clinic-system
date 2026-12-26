@@ -9,6 +9,10 @@ import { OAuth2Client } from 'google-auth-library';
 import { otpLimiter, guestRegisterLimiter, adminLoginLimiter, verifyOtpLimiter } from '../middleware/rateLimiters.js';
 import { getStaffByLogin, checkPhoneExists, checkEmailExists, buildDuplicateMessage } from '../utils/validation.js';
 import { createNotification, notifyAdmins } from './notifications.js';
+import { issueUserSession, signAccessToken, revokeUserSessions } from '../utils/session.js';
+import { deletePatientAccountData } from '../utils/accountDeletion.js';
+import { verifyTotpCode } from '../utils/totp.js';
+import { decryptChatMessage } from '../utils/chatEncryption.js';
 
 const router = express.Router();
 // ==================== توليد OTP ====================
@@ -16,105 +20,74 @@ function generateOTP() {
   return crypto.randomInt(100000, 1000000).toString();
 }
 
-// ═══════════════════════════════════════════
-// 🛡️ REFRESH TOKENS & SESSION MANAGEMENT
-// ═══════════════════════════════════════════
-db.exec(`
-  CREATE TABLE IF NOT EXISTS refresh_tokens (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    user_type TEXT NOT NULL,
-    token TEXT NOT NULL UNIQUE,
-    expires_at DATETIME NOT NULL,
-    revoked INTEGER DEFAULT 0,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    replaced_by_token TEXT
-  );
-  CREATE INDEX IF NOT EXISTS idx_refresh_tokens_token ON refresh_tokens(token);
-  CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user ON refresh_tokens(user_id, user_type);
-`);
-
-const ACCESS_TOKEN_EXPIRY = '90d';
-const REFRESH_TOKEN_DAYS = 30;
-
-function issueUserSession(user, userType) {
-  const payload = {
-    id: user.id,
-    phone: user.phone || null,
-    email: user.email || null,
-    username: user.username || null,
-    role: userType,
-    type: userType
-  };
-
-  const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
-  const refreshToken = crypto.randomBytes(40).toString('hex');
-  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000).toISOString();
-
-  try {
-    db.prepare(`
-      INSERT INTO refresh_tokens (user_id, user_type, token, expires_at)
-      VALUES (?, ?, ?, ?)
-    `).run(user.id, userType, refreshToken, expiresAt);
-  } catch (err) {
-    console.error('⚠️ Error storing refresh token:', err.message);
-  }
-
-  return { token, refreshToken, expiresIn: 1800 };
-}
-
 
 // ═══════════════════════════════════════════
 // 🆕 توليد JWT لمريض
 // ═══════════════════════════════════════════
-function generatePatientToken(patient) {
-  const session = issueUserSession(patient, 'patient');
+async function generatePatientToken(patient) {
+  const session = await issueUserSession(patient, 'patient');
   return session.token;
 }
 
-router.post('/setup-admin', (req, res) => {
+router.post('/setup-admin', async (req, res) => {
   try {
-    const { secret, password } = req.body;
-    if (secret !== 'tabeebak-admin-secret-2026') {
+    const setupAllowed = process.env.ALLOW_ADMIN_SETUP === 'true';
+    const expectedSecret = process.env.ADMIN_SETUP_SECRET;
+    if (!setupAllowed || !expectedSecret || expectedSecret.length < 24) {
       return res.status(403).json({ success: false, message: 'Forbidden' });
     }
-    const pwd = password || 'admin123456';
-    const hash = bcrypt.hashSync(pwd, 12);
-    const existing = db.prepare("SELECT id FROM admins WHERE username = 'admin'").get();
+
+    const { secret, password } = req.body;
+    const supplied = Buffer.from(String(secret || ''), 'utf8');
+    const expected = Buffer.from(expectedSecret, 'utf8');
+    if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
+      return res.status(403).json({ success: false, message: 'Forbidden' });
+    }
+
+    if (!password || String(password).length < 12) {
+      return res.status(400).json({
+        success: false,
+        message: 'كلمة المرور يجب أن تكون 12 حرفاً على الأقل'
+      });
+    }
+
+    const hash = bcrypt.hashSync(String(password), 12);
+    const existing = await db.prepare("SELECT id FROM admins WHERE username = 'admin'").get();
     if (existing) {
-      db.prepare("UPDATE admins SET password_hash = ?, is_active = 1 WHERE username = 'admin'").run(hash);
+      await db.prepare("UPDATE admins SET password_hash = ?, is_active = 1 WHERE username = 'admin'").run(hash);
     } else {
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO admins (username, password_hash, full_name, role, is_active)
         VALUES ('admin', ?, 'المدير العام', 'admin', 1)
       `).run(hash);
     }
     res.json({ success: true, message: 'Admin setup successfully' });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
   }
 });
 
 // ==================== تسجيل دخول الأدمن ====================
-router.post('/login', adminLoginLimiter, (req, res) => {
+router.post('/login', adminLoginLimiter, async (req, res) => {
   try {
     const { username, password } = req.body;
 
     if (!username || !password) {
       return res.status(400).json({
         success: false,
-        message: 'اسم المستخدم وكلمة المرور مطلوبان',
+        message: 'اسم المستخدم وكلمة المرور مطلوبان'
       });
     }
 
-    const admin = db
-      .prepare('SELECT * FROM admins WHERE username = ? AND is_active = 1')
-      .get(username);
+    const cleanUsername = String(username).trim();
+    const admin = await db.
+    prepare('SELECT * FROM admins WHERE LOWER(TRIM(username)) = LOWER(?) AND is_active = 1').
+    get(cleanUsername);
 
     if (!admin) {
       return res.status(401).json({
         success: false,
-        message: 'بيانات الدخول غير صحيحة',
+        message: 'بيانات الدخول غير صحيحة'
       });
     }
 
@@ -123,8 +96,20 @@ router.post('/login', adminLoginLimiter, (req, res) => {
     if (!isValid) {
       return res.status(401).json({
         success: false,
-        message: 'بيانات الدخول غير صحيحة',
+        message: 'بيانات الدخول غير صحيحة'
       });
+    }
+
+    if (admin.two_factor_enabled === 1 && admin.two_factor_secret) {
+      const totpCode = req.body?.totp_code || req.body?.otp_code || '';
+      const plainSecret = decryptChatMessage(admin.two_factor_secret);
+      if (!verifyTotpCode(plainSecret, totpCode)) {
+        return res.status(403).json({
+          success: false,
+          requires_2fa: true,
+          message: 'يرجى إدخال رمز التحقق الثنائي (2FA) الصحيح من تطبيق المصادقة'
+        });
+      }
     }
 
     const token = jwt.sign(
@@ -141,9 +126,9 @@ router.post('/login', adminLoginLimiter, (req, res) => {
         username: admin.username,
         full_name: admin.full_name,
         role: admin.role,
-        type: 'admin',
+        type: 'admin'
       },
-      permissions: { all: true },
+      permissions: { all: true }
     });
   } catch (err) {
     console.error('خطأ في تسجيل الدخول:', err);
@@ -165,19 +150,19 @@ router.post('/login-otp/send', otpLimiter, async (req, res) => {
     let actualType = user_type || 'patient';
 
     if (user_type === 'doctor') {
-      user = db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(phone);
+      user = await db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(phone);
     } else if (user_type === 'secretary') {
-      user = db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(phone);
+      user = await db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(phone);
     } else if (user_type === 'patient') {
-      user = db.prepare('SELECT * FROM patients WHERE phone = ?').get(phone);
+      user = await db.prepare('SELECT * FROM patients WHERE phone = ?').get(phone);
     } else {
-      user = db.prepare('SELECT * FROM patients WHERE phone = ?').get(phone);
-      if (user) actualType = 'patient';
-      else {
-        user = db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(phone);
-        if (user) actualType = 'doctor';
-        else {
-          user = db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(phone);
+      user = await db.prepare('SELECT * FROM patients WHERE phone = ?').get(phone);
+      if (user) actualType = 'patient';else
+      {
+        user = await db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(phone);
+        if (user) actualType = 'doctor';else
+        {
+          user = await db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(phone);
           if (user) actualType = 'secretary';
         }
       }
@@ -187,18 +172,18 @@ router.post('/login-otp/send', otpLimiter, async (req, res) => {
     if (!user) {
       if (actualType === 'patient' || user_type === 'patient' || !user_type) {
         try {
-          const insertResult = db.prepare(`
+          const insertResult = await db.prepare(`
             INSERT INTO patients (full_name, phone, status, phone_verified)
             VALUES (?, ?, 'pending', 0)
           `).run('مريض جديد', phone);
 
-          user = db.prepare('SELECT * FROM patients WHERE id = ?').get(insertResult.lastInsertRowid);
+          user = await db.prepare('SELECT * FROM patients WHERE id = ?').get(insertResult.lastInsertRowid);
           actualType = 'patient';
 
           console.log(`⏳ [تسجيل جديد بحاجة اعتماد الأدمن] مريض: ${phone}`);
 
           try {
-            db.prepare(`
+            await db.prepare(`
               INSERT INTO registration_requests (type, user_id, data, status)
               VALUES ('patient', ?, ?, 'pending')
             `).run(insertResult.lastInsertRowid, JSON.stringify({ phone, auto_registered: true }));
@@ -207,13 +192,15 @@ router.post('/login-otp/send', otpLimiter, async (req, res) => {
           console.error('خطأ في التسجيل:', insertErr);
           return res.status(500).json({
             success: false,
-            message: 'حدث خطأ أثناء التسجيل',
+            message: 'حدث خطأ أثناء التسجيل'
           });
         }
       } else {
-        return res.status(404).json({
-          success: false,
-          message: 'رقم الهاتف غير مسجل',
+        // استجابة عامة لمنع تعداد أرقام هواتف الكادر
+        return res.json({
+          success: true,
+          message: 'إذا كان الرقم مسجلاً فسيتم إرسال رمز التحقق',
+          whatsapp: false
         });
       }
     }
@@ -225,14 +212,14 @@ router.post('/login-otp/send', otpLimiter, async (req, res) => {
     const code = generateOTP();
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
-    db.prepare('DELETE FROM otp_codes WHERE phone = ? AND is_used = 0').run(phone);
+    await db.prepare('DELETE FROM otp_codes WHERE phone = ? AND is_used = 0').run(phone);
 
-    db.prepare(`
+    await db.prepare(`
       INSERT INTO otp_codes (phone, code, user_type, expires_at)
       VALUES (?, ?, ?, ?)
     `).run(phone, code, actualType, expiresAt.toISOString());
 
-    console.log(`📱 OTP: ${phone} → ${code} (${actualType})`);
+    console.log(`📱 [OTP] تم إرسال كود تحقق (${actualType})`);
 
     const message = `🔐 كود التحقق الخاص بك:
 
@@ -250,7 +237,7 @@ router.post('/login-otp/send', otpLimiter, async (req, res) => {
       success: true,
       message: sendResult.success ? 'تم إرسال الكود عبر واتساب' : 'تم إنشاء الكود',
       ...(process.env.NODE_ENV === 'development' && { code }),
-      whatsapp: sendResult.success,
+      whatsapp: sendResult.success
     });
   } catch (err) {
     console.error('خطأ في إرسال OTP:', err);
@@ -259,7 +246,7 @@ router.post('/login-otp/send', otpLimiter, async (req, res) => {
 });
 
 // ==================== التحقق من OTP ====================
-router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
+router.post('/login-otp/verify', verifyOtpLimiter, async (req, res) => {
   try {
     const { phone, code, user_type } = req.body;
 
@@ -267,14 +254,14 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
       return res.status(400).json({ success: false, message: 'الهاتف والكود مطلوبان' });
     }
 
-    const otp = db
-      .prepare(`
+    const otp = await db.
+    prepare(`
         SELECT * FROM otp_codes
         WHERE phone = ? AND code = ? AND is_used = 0
         ORDER BY created_at DESC
         LIMIT 1
-      `)
-      .get(phone, code);
+      `).
+    get(phone, code);
 
     if (!otp) {
       return res.status(401).json({ success: false, message: 'الكود غير صحيح' });
@@ -287,18 +274,18 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
       return res.status(401).json({ success: false, message: 'انتهت صلاحية الكود' });
     }
 
-    db.prepare('UPDATE otp_codes SET is_used = 1 WHERE id = ?').run(otp.id);
+    await db.prepare('UPDATE otp_codes SET is_used = 1 WHERE id = ?').run(otp.id);
 
     // جلب المستخدم
     let user = null;
     let role = user_type || otp.user_type || 'patient';
 
     if (role === 'doctor') {
-      user = db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(phone);
+      user = await db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(phone);
     } else if (role === 'secretary') {
-      user = db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(phone);
+      user = await db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(phone);
     } else {
-      user = db.prepare('SELECT * FROM patients WHERE phone = ?').get(phone);
+      user = await db.prepare('SELECT * FROM patients WHERE phone = ?').get(phone);
       role = 'patient';
     }
 
@@ -312,14 +299,14 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
 
     // تعليم الهاتف كموثّق
     if (role === 'patient') {
-      db.prepare('UPDATE patients SET phone_verified = 1 WHERE id = ?').run(user.id);
+      await db.prepare('UPDATE patients SET phone_verified = 1 WHERE id = ?').run(user.id);
     } else if (role === 'doctor') {
       try {
-        db.prepare('UPDATE doctors SET phone_verified = 1 WHERE id = ?').run(user.id);
+        await db.prepare('UPDATE doctors SET phone_verified = 1 WHERE id = ?').run(user.id);
       } catch (e) {}
     } else if (role === 'secretary') {
       try {
-        db.prepare('UPDATE secretaries SET phone_verified = 1 WHERE id = ?').run(user.id);
+        await db.prepare('UPDATE secretaries SET phone_verified = 1 WHERE id = ?').run(user.id);
       } catch (e) {}
     }
 
@@ -334,15 +321,15 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
           full_name: user.full_name,
           phone: user.phone,
           role,
-          status: 'pending',
-        },
+          status: 'pending'
+        }
       });
     }
 
     if (user.status === 'rejected') {
       let rejectReason = '';
       try {
-        const lastReq = db.prepare(`
+        const lastReq = await db.prepare(`
           SELECT notes FROM registration_requests
           WHERE user_id = ? AND type = ? AND status = 'rejected'
           ORDER BY reviewed_at DESC, id DESC LIMIT 1
@@ -363,7 +350,7 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
     }
 
     // ✅ الحساب معتمد → إصدار JWT
-    const session = issueUserSession(user, role);
+    const session = await issueUserSession(user, role);
     const token = session.token;
     const refreshToken = session.refreshToken;
 
@@ -372,16 +359,16 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
     let extraData = {};
 
     if (role === 'doctor') {
-      const doctor = db
-        .prepare(`
+      const doctor = await db.
+      prepare(`
           SELECT d.id, d.full_name, d.specialty, d.clinic_name, d.avatar,
                  COALESCE(d.allow_direct_chat, 0) as allow_direct_chat,
                  c.id as clinic_id, c.name as clinic_full_name
           FROM doctors d
           LEFT JOIN clinics c ON d.clinic_name = c.name
           WHERE d.id = ?
-        `)
-        .get(user.id);
+        `).
+      get(user.id);
 
       extraData = doctor || {};
       permissions = {
@@ -391,18 +378,18 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
         view_patients: true,
         view_slots: true,
         video_calls: true,
-        medical_records: true,
+        medical_records: true
       };
     } else if (role === 'secretary') {
-      const secretary = db
-        .prepare(`
+      const secretary = await db.
+      prepare(`
           SELECT s.id, s.full_name, s.phone, s.clinic_id, s.permissions,
                  c.name as clinic_name, c.governorate as clinic_governorate
           FROM secretaries s
           LEFT JOIN clinics c ON s.clinic_id = c.id
           WHERE s.id = ?
-        `)
-        .get(user.id);
+        `).
+      get(user.id);
 
       extraData = secretary || {};
 
@@ -423,15 +410,15 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
         manage_slots: true,
         view_payments: true,
         confirm_payments: false,
-        ...savedPermissions,
+        ...savedPermissions
       };
     }
 
     res.json({
       success: true,
       message: 'تم تسجيل الدخول',
-        token,
-        refreshToken,
+      token,
+      refreshToken,
       user: {
         id: user.id,
         full_name: user.full_name,
@@ -442,9 +429,9 @@ router.post('/login-otp/verify', verifyOtpLimiter, (req, res) => {
         age: user.age,
         gender: user.gender,
         governorate: user.governorate,
-        ...extraData,
+        ...extraData
       },
-      permissions,
+      permissions
     });
   } catch (err) {
     console.error('خطأ في التحقق:', err);
@@ -463,7 +450,7 @@ router.post('/register/guest', guestRegisterLimiter, async (req, res) => {
     if (!full_name || !phone || !age || !gender || !governorate) {
       return res.status(400).json({
         success: false,
-        message: 'جميع الحقول مطلوبة (الاسم، الهاتف، العمر، الجنس، المحافظة)',
+        message: 'جميع الحقول مطلوبة (الاسم، الهاتف، العمر، الجنس، المحافظة)'
       });
     }
 
@@ -475,71 +462,71 @@ router.post('/register/guest', guestRegisterLimiter, async (req, res) => {
     governorate = String(governorate).trim();
 
     // 3. التحقق من صحة البيانات
-    const nameWords = full_name.split(/\s+/).filter(w => w.length > 0);
+    const nameWords = full_name.split(/\s+/).filter((w) => w.length > 0);
     if (nameWords.length < 3) {
       return res.status(400).json({
         success: false,
-        message: 'الاسم يجب أن يكون 3 كلمات على الأقل',
+        message: 'الاسم يجب أن يكون 3 كلمات على الأقل'
       });
     }
 
     if (!/^[0-9]{9}$/.test(phone)) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف يجب أن يكون 9 أرقام',
+        message: 'رقم الهاتف يجب أن يكون 9 أرقام'
       });
     }
     if (!/^(70|71|73|77|78)/.test(phone)) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف يجب أن يبدأ بـ 70، 71، 73، 77، أو 78',
+        message: 'رقم الهاتف يجب أن يبدأ بـ 70، 71، 73، 77، أو 78'
       });
     }
 
     if (isNaN(age) || age < 1 || age > 120) {
       return res.status(400).json({
         success: false,
-        message: 'العمر يجب أن يكون بين 1 و 120',
+        message: 'العمر يجب أن يكون بين 1 و 120'
       });
     }
 
     if (!['male', 'female'].includes(gender)) {
       return res.status(400).json({
         success: false,
-        message: 'الجنس يجب أن يكون male أو female',
+        message: 'الجنس يجب أن يكون male أو female'
       });
     }
 
     if (governorate.length < 2) {
       return res.status(400).json({
         success: false,
-        message: 'المحافظة مطلوبة',
+        message: 'المحافظة مطلوبة'
       });
     }
 
     // 4. هل الرقم موجود مسبقاً؟
-    let patient = db.prepare('SELECT * FROM patients WHERE phone = ?').get(phone);
+    let patient = await db.prepare('SELECT * FROM patients WHERE phone = ?').get(phone);
 
     if (patient) {
       // الرقم موجود → تحديث + إرجاع توكن
       console.log(`♻️  [Guest] رقم موجود — تسجيل دخول: ${phone}`);
 
-      db.prepare(`
+      await db.prepare(`
         UPDATE patients 
         SET full_name = ?, age = ?, gender = ?, governorate = ?, phone_verified = 1
         WHERE id = ?
       `).run(full_name, age, gender, governorate, patient.id);
 
-      patient = db.prepare('SELECT * FROM patients WHERE id = ?').get(patient.id);
+      patient = await db.prepare('SELECT * FROM patients WHERE id = ?').get(patient.id);
 
       if (patient.is_blocked) {
         return res.status(403).json({
           success: false,
-          message: 'حسابك محظور',
+          message: 'حسابك محظور'
         });
       }
 
-      const session = issueUserSession(patient, 'patient');
+      const session = await issueUserSession(patient, 'patient');
       const token = session.token;
       const refreshToken = session.refreshToken;
 
@@ -550,41 +537,41 @@ router.post('/register/guest', guestRegisterLimiter, async (req, res) => {
         user: {
           id: patient.id,
           full_name: patient.full_name,
-          phone: patient.phone,
+          phone: patient.must_complete_profile == 1 ? null : patient.phone,
           email: patient.email,
           age: patient.age,
           gender: patient.gender,
           governorate: patient.governorate,
-        balance: patient.balance || 0.0,
+          balance: patient.balance || 0.0,
           role: 'patient',
           type: 'patient',
-          status: patient.status,
+          status: patient.status
         },
-        permissions: { all: true },
+        permissions: { all: true }
       });
     }
 
     // 5. رقم جديد → إنشاء حساب بحالة pending لاعتماد الإدارة
     console.log(`🆕 [Guest] تسجيل طلب مريض جديد: ${phone}`);
 
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO patients (full_name, phone, age, gender, governorate, status, phone_verified)
       VALUES (?, ?, ?, ?, ?, 'pending', 1)
     `).run(full_name, phone, age, gender, governorate);
 
-    patient = db.prepare('SELECT * FROM patients WHERE id = ?').get(result.lastInsertRowid);
+    patient = await db.prepare('SELECT * FROM patients WHERE id = ?').get(result.lastInsertRowid);
 
     try {
-      const rrRes = db.prepare(`
+      const rrRes = await db.prepare(`
         INSERT INTO registration_requests (type, user_id, data, status)
         VALUES ('patient', ?, ?, 'pending')
       `).run(patient.id, JSON.stringify({
         full_name, phone, age, gender, governorate,
         auto_registered: true,
-        method: 'guest',
+        method: 'guest'
       }));
 
-      notifyAdmins(
+      await notifyAdmins(
         'طلب اعتماد مريض جديد 👤',
         `سجل المريض ${full_name} (${phone}) كزائر وهو بانتظار الاعتماد.`,
         'patient_registration_request',
@@ -601,22 +588,22 @@ router.post('/register/guest', guestRegisterLimiter, async (req, res) => {
       user: {
         id: patient.id,
         full_name: patient.full_name,
-        phone: patient.phone,
+        phone: patient.must_complete_profile == 1 ? null : patient.phone,
         email: patient.email,
         age: patient.age,
         gender: patient.gender,
         governorate: patient.governorate,
         role: 'patient',
         type: 'patient',
-        status: 'pending',
-      },
+        status: 'pending'
+      }
     });
 
   } catch (err) {
     console.error('❌ خطأ في register/guest:', err);
     res.status(500).json({
       success: false,
-      message: err.message || 'حدث خطأ في الخادم',
+      message: err.message || 'حدث خطأ في الخادم'
     });
   }
 });
@@ -626,45 +613,45 @@ router.post('/register/doctor', otpLimiter, async (req, res) => {
   try {
     const {
       full_name, specialty, clinic_name, governorate, address, phone,
-      email, password, consultation_fee, slot_duration, bio, experience_years,
+      email, password, consultation_fee, slot_duration, bio, experience_years
     } = req.body;
 
     if (!full_name || !specialty || !phone) {
       return res.status(400).json({
         success: false,
-        message: 'الاسم والتخصص والهاتف مطلوبة',
+        message: 'الاسم والتخصص والهاتف مطلوبة'
       });
     }
 
     // ✅ فحص تكرار phone في جدول doctors
-    const docPhoneCheck = checkPhoneExists('doctors', phone);
+    const docPhoneCheck = await checkPhoneExists('doctors', phone);
     if (docPhoneCheck.exists) {
       return res.status(400).json({ success: false, message: buildDuplicateMessage('phone', docPhoneCheck.ownerType) });
     }
 
     const passwordHash = password ? bcrypt.hashSync(password, 10) : null;
 
-    const result = db
-      .prepare(`
+    const result = await db.
+    prepare(`
         INSERT INTO doctors
         (full_name, specialty, clinic_name, governorate, address, phone, email,
          password_hash, consultation_fee, slot_duration, bio, experience_years, status)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
-      `)
-      .run(
-        full_name, specialty, clinic_name || null, governorate || null,
-        address || null, phone, email || null, passwordHash,
-        Number(consultation_fee) || 0, Number(slot_duration) || 20,
-        bio || null, Number(experience_years) || 0
-      );
+      `).
+    run(
+      full_name, specialty, clinic_name || null, governorate || null,
+      address || null, phone, email || null, passwordHash,
+      Number(consultation_fee) || 0, Number(slot_duration) || 20,
+      bio || null, Number(experience_years) || 0
+    );
 
-    const rrResult = db.prepare(`
+    const rrResult = await db.prepare(`
       INSERT INTO registration_requests (type, user_id, data)
       VALUES ('doctor', ?, ?)
     `).run(result.lastInsertRowid, JSON.stringify({ full_name, specialty, phone, email: email || null }));
 
     // 🔔 إشعار الإدارة بطلب اعتماد طبيب جديد
-    notifyAdmins(
+    await notifyAdmins(
       'طلب اعتماد طبيب جديد 🩺',
       `قام د. ${full_name} (${specialty}) بإنشاء حساب جديد وهو بانتظار المراجعة والاعتماد.`,
       'doctor_registration_request',
@@ -674,13 +661,13 @@ router.post('/register/doctor', otpLimiter, async (req, res) => {
     const code = generateOTP();
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
-    db.prepare('DELETE FROM otp_codes WHERE phone = ? AND is_used = 0').run(phone);
-    db.prepare(`
+    await db.prepare('DELETE FROM otp_codes WHERE phone = ? AND is_used = 0').run(phone);
+    await db.prepare(`
       INSERT INTO otp_codes (phone, code, user_type, expires_at)
       VALUES (?, ?, ?, ?)
     `).run(phone, code, 'doctor', expiresAt.toISOString());
 
-    console.log(`📱 OTP للطبيب الجديد: ${phone} → ${code}`);
+    console.log('📱 [OTP] تم إرسال كود تحقق للطبيب الجديد');
 
     const message = `🔐 كود التحقق الخاص بك:
 
@@ -696,7 +683,7 @@ router.post('/register/doctor', otpLimiter, async (req, res) => {
       success: true,
       message: 'تم التسجيل. تم إرسال كود التحقق عبر واتساب.',
       ...(process.env.NODE_ENV === 'development' && { code }),
-      whatsapp: sendResult.success,
+      whatsapp: sendResult.success
     });
   } catch (err) {
     console.error('خطأ في تسجيل الطبيب:', err);
@@ -712,7 +699,7 @@ router.post('/register/patient', otpLimiter, async (req, res) => {
     if (!full_name || !phone || !password) {
       return res.status(400).json({
         success: false,
-        message: 'الاسم ورقم الهاتف وكلمة المرور مطلوبة',
+        message: 'الاسم ورقم الهاتف وكلمة المرور مطلوبة'
       });
     }
 
@@ -720,7 +707,7 @@ router.post('/register/patient', otpLimiter, async (req, res) => {
     if (cleanName.length > 60) {
       return res.status(400).json({
         success: false,
-        message: 'الاسم لا يتجاوز 60 حرفاً',
+        message: 'الاسم لا يتجاوز 60 حرفاً'
       });
     }
 
@@ -728,7 +715,7 @@ router.post('/register/patient', otpLimiter, async (req, res) => {
     if (nameWords.length < 3) {
       return res.status(400).json({
         success: false,
-        message: 'يجب أن يكون الاسم ثلاثياً أو رباعياً على الأقل',
+        message: 'يجب أن يكون الاسم ثلاثياً أو رباعياً على الأقل'
       });
     }
 
@@ -736,46 +723,46 @@ router.post('/register/patient', otpLimiter, async (req, res) => {
     if (!/^(77|78|71|73|70)\d{7}$/.test(cleanPhone)) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف يجب أن يبدأ بـ 77 أو 78 أو 71 أو 73 أو 70 ويتكون من 9 أرقام فقط',
+        message: 'رقم الهاتف يجب أن يبدأ بـ 77 أو 78 أو 71 أو 73 أو 70 ويتكون من 9 أرقام فقط'
       });
     }
 
     const cleanPassword = String(password);
-    if (cleanPassword.length < 6 || cleanPassword.length > 8) {
+    if (cleanPassword.length < 6 || cleanPassword.length > 128) {
       return res.status(400).json({
         success: false,
-        message: 'كلمة المرور يجب أن تكون بين 6 إلى 8 خانات',
+        message: 'كلمة المرور يجب أن تكون بين 6 و 128 خانة'
       });
     }
 
     // فحص تكرار الهاتف
-    const patPhoneCheck = checkPhoneExists('patients', cleanPhone);
+    const patPhoneCheck = await checkPhoneExists('patients', cleanPhone);
     if (patPhoneCheck.exists) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف مسجل مسبقاً. يرجى تسجيل الدخول مباشرة.',
+        message: 'رقم الهاتف مسجل مسبقاً. يرجى تسجيل الدخول مباشرة.'
       });
     }
 
     const passwordHash = bcrypt.hashSync(cleanPassword, 10);
 
-    const result = db
-      .prepare(`
+    const result = await db.
+    prepare(`
         INSERT INTO patients
         (full_name, phone, age, gender, governorate, blood_group, password_hash, status, phone_verified)
         VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1)
-      `)
-      .run(
-        cleanName, cleanPhone,
-        age ? Number(age) : null,
-        gender || null, governorate || null, blood_group || null,
-        passwordHash
-      );
+      `).
+    run(
+      cleanName, cleanPhone,
+      age ? Number(age) : null,
+      gender || null, governorate || null, blood_group || null,
+      passwordHash
+    );
 
-    const patient = db.prepare('SELECT * FROM patients WHERE id = ?').get(result.lastInsertRowid);
+    const patient = await db.prepare('SELECT * FROM patients WHERE id = ?').get(result.lastInsertRowid);
 
     try {
-      const rrRes = db.prepare(`
+      const rrRes = await db.prepare(`
         INSERT INTO registration_requests (type, user_id, data, status)
         VALUES ('patient', ?, ?, 'pending')
       `).run(patient.id, JSON.stringify({
@@ -784,10 +771,10 @@ router.post('/register/patient', otpLimiter, async (req, res) => {
         age: age ? Number(age) : null,
         gender: gender || null,
         governorate: governorate || null,
-        blood_group: blood_group || null,
+        blood_group: blood_group || null
       }));
 
-      notifyAdmins(
+      await notifyAdmins(
         'طلب اعتماد مريض جديد 👤',
         `سجل المريض ${cleanName} (${cleanPhone}) حساباً جديداً وهو بانتظار الاعتماد.`,
         'patient_registration_request',
@@ -804,7 +791,7 @@ router.post('/register/patient', otpLimiter, async (req, res) => {
       user: {
         id: patient.id,
         full_name: patient.full_name,
-        phone: patient.phone,
+        phone: patient.must_complete_profile == 1 ? null : patient.phone,
         age: patient.age,
         gender: patient.gender,
         governorate: patient.governorate,
@@ -821,12 +808,12 @@ router.post('/register/patient', otpLimiter, async (req, res) => {
 });
 
 // ==================== المستخدم الحالي ====================
-router.get('/me', authenticate, (req, res) => {
+router.get('/me', authenticate, async (req, res) => {
   try {
     if (req.user.type === 'admin') {
-      const admin = db
-        .prepare('SELECT id, username, full_name, role, created_at, avatar_url FROM admins WHERE id = ?')
-        .get(req.user.id);
+      const admin = await db.
+      prepare('SELECT id, username, full_name, role, created_at, avatar_url FROM admins WHERE id = ?').
+      get(req.user.id);
       if (!admin) {
         return res.status(404).json({ success: false, message: 'لم يتم العثور على بيانات المستخدم' });
       }
@@ -834,21 +821,21 @@ router.get('/me', authenticate, (req, res) => {
       return res.json({
         success: true,
         data: adminData,
-        user: adminData,
+        user: adminData
       });
     }
 
     if (req.user.type === 'doctor') {
-      const doctor = db
-        .prepare(`
+      const doctor = await db.
+      prepare(`
           SELECT d.id, d.full_name, d.specialty, d.clinic_name, d.governorate,
                  d.phone, d.avatar, d.avatar_url, d.status, d.must_complete_profile, d.must_change_password,
                  c.id as clinic_id, c.name as clinic_full_name
           FROM doctors d
           LEFT JOIN clinics c ON d.clinic_name = c.name
           WHERE d.id = ?
-        `)
-        .get(req.user.id);
+        `).
+      get(req.user.id);
 
       if (!doctor) {
         return res.status(404).json({ success: false, message: 'لم يتم العثور على بيانات المستخدم' });
@@ -865,28 +852,28 @@ router.get('/me', authenticate, (req, res) => {
           view_patients: true,
           view_slots: true,
           video_calls: true,
-          medical_records: true,
-        },
+          medical_records: true
+        }
       };
 
       return res.json({
         success: true,
         data: doctorData,
-        user: doctorData,
+        user: doctorData
       });
     }
 
     if (req.user.type === 'secretary') {
-      const secretary = db
-        .prepare(`
+      const secretary = await db.
+      prepare(`
           SELECT s.id, s.full_name, s.email, s.phone, s.clinic_id, s.permissions,
                  s.avatar, s.avatar_url, s.status, s.must_complete_profile, s.must_change_password,
                  c.name as clinic_name, c.name as clinic_full_name, c.governorate as clinic_governorate
           FROM secretaries s
           LEFT JOIN clinics c ON s.clinic_id = c.id
           WHERE s.id = ?
-        `)
-        .get(req.user.id);
+        `).
+      get(req.user.id);
 
       if (!secretary) {
         return res.status(404).json({ success: false, message: 'لم يتم العثور على بيانات المستخدم' });
@@ -908,27 +895,27 @@ router.get('/me', authenticate, (req, res) => {
         view_slots: true,
         manage_slots: true,
         view_payments: true,
-        confirm_payments: false,
+        confirm_payments: false
       };
 
       const secData = {
         ...secretary,
         role: 'secretary',
         type: 'secretary',
-        permissions: { ...defaultPermissions, ...permissions },
+        permissions: { ...defaultPermissions, ...permissions }
       };
 
       return res.json({
         success: true,
         data: secData,
-        user: secData,
+        user: secData
       });
     }
 
     if (req.user.type === 'patient') {
-      const patient = db
-        .prepare('SELECT id, full_name, phone, email, google_id, picture, avatar_url, age, gender, governorate, blood_group, status FROM patients WHERE id = ?')
-        .get(req.user.id);
+      const patient = await db.
+      prepare('SELECT id, full_name, phone, email, google_id, picture, avatar_url, age, gender, governorate, blood_group, status FROM patients WHERE id = ?').
+      get(req.user.id);
 
       if (!patient) {
         return res.status(404).json({ success: false, message: 'لم يتم العثور على بيانات المستخدم' });
@@ -938,7 +925,7 @@ router.get('/me', authenticate, (req, res) => {
       return res.json({
         success: true,
         data: patData,
-        user: patData,
+        user: patData
       });
     }
 
@@ -977,16 +964,13 @@ router.post('/login/password', async (req, res) => {
 
     if (role === 'patient') {
       const cleanLogin = identifier.trim();
-      const patient = db.prepare('SELECT * FROM patients WHERE phone = ? OR email = ?').get(cleanLogin, cleanLogin);
-      if (!patient) {
-        return res.status(401).json({ success: false, message: 'رقم الهاتف أو كلمة المرور غير صحيحة' });
-      }
-      if (!patient.password_hash) {
-        return res.status(400).json({ success: false, message: 'لم يتم تعيين كلمة مرور لهذا الحساب' });
+      const patient = await db.prepare('SELECT * FROM patients WHERE phone = ? OR email = ?').get(cleanLogin, cleanLogin);
+      if (!patient || !patient.password_hash) {
+        return res.status(401).json({ success: false, message: 'الهاتف/البريد أو كلمة المرور غير صحيحة' });
       }
       const isValid = bcrypt.compareSync(password, patient.password_hash);
       if (!isValid) {
-        return res.status(401).json({ success: false, message: 'رقم الهاتف أو كلمة المرور غير صحيحة' });
+        return res.status(401).json({ success: false, message: 'الهاتف/البريد أو كلمة المرور غير صحيحة' });
       }
 
       // التحقق من الحظر
@@ -1003,7 +987,7 @@ router.post('/login/password', async (req, res) => {
           user: {
             id: patient.id,
             full_name: patient.full_name,
-            phone: patient.phone,
+            phone: patient.must_complete_profile == 1 ? null : patient.phone,
             role: 'patient',
             status: 'pending'
           }
@@ -1013,7 +997,7 @@ router.post('/login/password', async (req, res) => {
       if (patient.status === 'rejected') {
         let rejectReason = '';
         try {
-          const lastReq = db.prepare(`
+          const lastReq = await db.prepare(`
             SELECT notes FROM registration_requests
             WHERE user_id = ? AND type = 'patient' AND status = 'rejected'
             ORDER BY reviewed_at DESC, id DESC LIMIT 1
@@ -1040,17 +1024,17 @@ router.post('/login/password', async (req, res) => {
         });
       }
 
-      const token = generatePatientToken(patient);
+      const session = await issueUserSession(patient, 'patient');
       return res.json({
-      success: true,
-      message: 'تم تسجيل الدخول بنجاح',
-      token,
-      refreshToken,
-      refreshToken,
+        success: true,
+        message: 'تم تسجيل الدخول بنجاح',
+        token: session.token,
+        refreshToken: session.refreshToken,
+        expiresIn: session.expiresIn,
         user: {
           id: patient.id,
           full_name: patient.full_name,
-          phone: patient.phone,
+          phone: patient.must_complete_profile == 1 ? null : patient.phone,
           age: patient.age,
           gender: patient.gender,
           governorate: patient.governorate,
@@ -1063,7 +1047,7 @@ router.post('/login/password', async (req, res) => {
     }
 
     // 2. البحث في الجدول الصحيح (phone أو email)
-    const lookup = getStaffByLogin(identifier, role);
+    const lookup = await getStaffByLogin(identifier, role);
     let user = lookup.user;
 
     // 3. إذا لم يوجد
@@ -1074,12 +1058,11 @@ router.post('/login/password', async (req, res) => {
       });
     }
 
-    // 5. التحقق من كلمة المرور
+    // 5. التحقق من كلمة المرور (رسالة موحدة لمنع كشف وجود الحساب)
     if (!user.password_hash) {
-      return res.status(400).json({
+      return res.status(401).json({
         success: false,
-        message: 'لم تُعيَّن كلمة مرور لهذا الحساب. سجّل دخول Google أولاً.',
-        needs_setup: true
+        message: 'الهاتف/البريد أو كلمة المرور غير صحيحة'
       });
     }
 
@@ -1109,7 +1092,7 @@ router.post('/login/password', async (req, res) => {
     if (user.status === 'rejected') {
       let rejectReason = '';
       try {
-        const lastReq = db.prepare(`
+        const lastReq = await db.prepare(`
           SELECT notes FROM registration_requests
           WHERE user_id = ? AND type = ? AND status = 'rejected'
           ORDER BY reviewed_at DESC, id DESC LIMIT 1
@@ -1146,7 +1129,7 @@ router.post('/login/password', async (req, res) => {
     }
 
     // 7. إصدار JWT
-    const session = issueUserSession(user, role);
+    const session = await issueUserSession(user, role);
     const token = session.token;
     const refreshToken = session.refreshToken;
 
@@ -1165,7 +1148,7 @@ router.post('/login/password', async (req, res) => {
         view_own_schedule: true
       };
 
-      const doctor = db.prepare(`
+      const doctor = await db.prepare(`
         SELECT d.id, d.full_name, d.specialty, d.clinic_name, d.avatar,
                d.consultation_fee, d.slot_duration,
                c.id as clinic_id, c.name as clinic_full_name,
@@ -1196,7 +1179,7 @@ router.post('/login/password', async (req, res) => {
         ...savedPermissions
       };
 
-      const secretary = db.prepare(`
+      const secretary = await db.prepare(`
         SELECT s.id, s.full_name, s.phone, s.clinic_id,
                c.name as clinic_name, c.governorate as clinic_governorate
         FROM secretaries s
@@ -1211,6 +1194,8 @@ router.post('/login/password', async (req, res) => {
       success: true,
       message: 'تم تسجيل الدخول بنجاح',
       token,
+      refreshToken,
+      expiresIn: session.expiresIn,
       user: {
         id: user.id,
         full_name: user.full_name,
@@ -1243,26 +1228,26 @@ router.post('/set-password', authenticate, async (req, res) => {
   try {
     const { new_password, current_password } = req.body;
 
-    if (!new_password || new_password.length < 6 || new_password.length > 8) {
+    if (!new_password || new_password.length < 6 || new_password.length > 128) {
       return res.status(400).json({
         success: false,
-        message: 'كلمة المرور الجديدة يجب أن تكون بين 6 و 8 خانات'
+        message: 'كلمة المرور الجديدة يجب أن تكون بين 6 و 128 خانة'
       });
     }
 
     const role = req.user.type;
     let table = null;
 
-    if (role === 'doctor') table = 'doctors';
-    else if (role === 'secretary') table = 'secretaries';
-    else {
+    if (role === 'doctor') table = 'doctors';else
+    if (role === 'secretary') table = 'secretaries';else
+    {
       return res.status(403).json({
         success: false,
         message: 'هذا المسار للطبيب والسكرتيرة فقط'
       });
     }
 
-    const user = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(req.user.id);
+    const user = await db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(req.user.id);
 
     if (!user) {
       return res.status(404).json({
@@ -1291,7 +1276,7 @@ router.post('/set-password', authenticate, async (req, res) => {
 
     const newHash = bcrypt.hashSync(new_password, 12);
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE ${table}
       SET password_hash = ?,
           must_change_password = 0,
@@ -1313,37 +1298,34 @@ router.post('/set-password', authenticate, async (req, res) => {
     });
   }
 });
-// ==================== تسجيل الخروج ====================
-router.post('/logout', authenticate, (req, res) => {
-  res.json({ success: true, message: 'تم تسجيل الخروج' });
-});
+// تم نقل /logout الفعلي لإبطال refresh_tokens إلى نهاية الملف (منع التظليل)
 
 // ==================== تغيير كلمة المرور ====================
-router.post('/change-password', authenticate, (req, res) => {
+router.post('/change-password', authenticate, async (req, res) => {
   try {
     const { current_password, new_password } = req.body;
 
     if (!current_password || !new_password) {
       return res.status(400).json({
         success: false,
-        message: 'كلمة المرور الحالية والجديدة مطلوبتان',
+        message: 'كلمة المرور الحالية والجديدة مطلوبتان'
       });
     }
 
-    if (new_password.length < 6 || new_password.length > 8) {
+    if (new_password.length < 6 || new_password.length > 128) {
       return res.status(400).json({
         success: false,
-        message: 'كلمة المرور الجديدة يجب أن تكون بين 6 و 8 خانات',
+        message: 'كلمة المرور الجديدة يجب أن تكون بين 6 و 128 خانة'
       });
     }
 
     let table = '';
-    if (req.user.type === 'admin') table = 'admins';
-    else if (req.user.type === 'doctor') table = 'doctors';
-    else if (req.user.type === 'patient') table = 'patients';
-    else if (req.user.type === 'secretary') table = 'secretaries';
+    if (req.user.type === 'admin') table = 'admins';else
+    if (req.user.type === 'doctor') table = 'doctors';else
+    if (req.user.type === 'patient') table = 'patients';else
+    if (req.user.type === 'secretary') table = 'secretaries';
 
-    const user = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(req.user.id);
+    const user = await db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(req.user.id);
 
     if (!user.password_hash) {
       return res.status(400).json({ success: false, message: 'لا توجد كلمة مرور' });
@@ -1354,12 +1336,12 @@ router.post('/change-password', authenticate, (req, res) => {
     if (!isValid) {
       return res.status(401).json({
         success: false,
-        message: 'كلمة المرور الحالية غير صحيحة',
+        message: 'كلمة المرور الحالية غير صحيحة'
       });
     }
 
     const newHash = bcrypt.hashSync(new_password, 10);
-    db.prepare(`UPDATE ${table} SET password_hash = ? WHERE id = ?`).run(
+    await db.prepare(`UPDATE ${table} SET password_hash = ? WHERE id = ?`).run(
       newHash,
       req.user.id
     );
@@ -1371,11 +1353,11 @@ router.post('/change-password', authenticate, (req, res) => {
 });
 
 // ==================== قائمة المدراء ====================
-router.get('/admins', authenticate, authorize('admin'), (req, res) => {
+router.get('/admins', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const admins = db
-      .prepare('SELECT id, username, full_name, role, is_active, created_at FROM admins ORDER BY created_at DESC')
-      .all();
+    const admins = await db.
+    prepare('SELECT id, username, full_name, role, is_active, created_at FROM admins ORDER BY created_at DESC').
+    all();
     res.json({ success: true, data: admins });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -1383,11 +1365,12 @@ router.get('/admins', authenticate, authorize('admin'), (req, res) => {
 });
 
 // ==================== إضافة مدير ====================
-router.post('/admins', authenticate, authorize('admin'), (req, res) => {
+router.post('/admins', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { username, password, full_name, role } = req.body;
+    const cleanUsername = String(username || '').trim();
 
-    if (!username || !password || !full_name) {
+    if (!cleanUsername || !password || !full_name) {
       return res.status(400).json({ success: false, message: 'جميع الحقول مطلوبة' });
     }
 
@@ -1395,20 +1378,20 @@ router.post('/admins', authenticate, authorize('admin'), (req, res) => {
       return res.status(400).json({ success: false, message: 'كلمة المرور 6 أحرف على الأقل' });
     }
 
-    const existing = db.prepare('SELECT * FROM admins WHERE username = ?').get(username);
+    const existing = await db.prepare('SELECT * FROM admins WHERE LOWER(TRIM(username)) = LOWER(?)').get(cleanUsername);
     if (existing) {
       return res.status(400).json({ success: false, message: 'اسم المستخدم مسجل مسبقاً' });
     }
 
     const passwordHash = bcrypt.hashSync(password, 10);
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO admins (username, password_hash, full_name, role)
       VALUES (?, ?, ?, ?)
-    `).run(username, passwordHash, full_name, role || 'admin');
+    `).run(cleanUsername, passwordHash, full_name, role || 'admin');
 
-    const admin = db
-      .prepare('SELECT id, username, full_name, role, is_active, created_at FROM admins WHERE id = ?')
-      .get(result.lastInsertRowid);
+    const admin = await db.
+    prepare('SELECT id, username, full_name, role, is_active, created_at FROM admins WHERE id = ?').
+    get(result.lastInsertRowid);
 
     res.status(201).json({ success: true, message: 'تم إضافة المدير', data: admin });
   } catch (err) {
@@ -1417,12 +1400,12 @@ router.post('/admins', authenticate, authorize('admin'), (req, res) => {
 });
 
 // ==================== تعديل مدير ====================
-router.put('/admins/:id', authenticate, authorize('admin'), (req, res) => {
+router.put('/admins/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { full_name, role, is_active } = req.body;
     const adminId = Number(req.params.id);
 
-    const admin = db.prepare('SELECT * FROM admins WHERE id = ?').get(adminId);
+    const admin = await db.prepare('SELECT * FROM admins WHERE id = ?').get(adminId);
     if (!admin) {
       return res.status(404).json({ success: false, message: 'المدير غير موجود' });
     }
@@ -1431,12 +1414,12 @@ router.put('/admins/:id', authenticate, authorize('admin'), (req, res) => {
       return res.status(400).json({ success: false, message: 'لا يمكنك تعطيل حسابك' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE admins SET full_name = ?, role = ?, is_active = ? WHERE id = ?
     `).run(
       full_name || admin.full_name,
       role || admin.role,
-      is_active !== undefined ? (is_active ? 1 : 0) : admin.is_active,
+      is_active !== undefined ? is_active ? 1 : 0 : admin.is_active,
       adminId
     );
 
@@ -1447,7 +1430,7 @@ router.put('/admins/:id', authenticate, authorize('admin'), (req, res) => {
 });
 
 // ==================== حذف مدير ====================
-router.delete('/admins/:id', authenticate, authorize('admin'), (req, res) => {
+router.delete('/admins/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
     const adminId = Number(req.params.id);
 
@@ -1455,12 +1438,12 @@ router.delete('/admins/:id', authenticate, authorize('admin'), (req, res) => {
       return res.status(400).json({ success: false, message: 'لا يمكنك حذف حسابك' });
     }
 
-    const count = db.prepare('SELECT COUNT(*) as count FROM admins').get();
+    const count = await db.prepare('SELECT COUNT(*) as count FROM admins').get();
     if (count.count <= 1) {
       return res.status(400).json({ success: false, message: 'لا يمكن حذف آخر مدير' });
     }
 
-    db.prepare('DELETE FROM admins WHERE id = ?').run(adminId);
+    await db.prepare('DELETE FROM admins WHERE id = ?').run(adminId);
     res.json({ success: true, message: 'تم حذف المدير' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -1474,57 +1457,86 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_WEB_CLIENT_ID || '399127188969-459at
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 
+async function verifyAndLoginGooglePatient(idToken) {
+  const ticket = await googleClient.verifyIdToken({
+    idToken,
+    audience: GOOGLE_CLIENT_ID
+  });
+
+  const payload = ticket.getPayload();
+  const googleId = payload.sub;
+  const email = payload.email;
+  const name = payload.name || 'مريض جديد';
+  const picture = payload.picture || null;
+
+  let patient = await db.prepare('SELECT * FROM patients WHERE google_id = ?').get(googleId);
+
+  if (!patient && email) {
+    patient = await db.prepare('SELECT * FROM patients WHERE LOWER(email) = LOWER(?)').get(email);
+    if (patient) {
+      await db.prepare('UPDATE patients SET google_id = ?, picture = ? WHERE id = ?').
+      run(googleId, picture || null, patient.id);
+    }
+  }
+
+  if (!patient) {
+    const tempPhone = `google_${googleId}`;
+    const result = await db.prepare(`
+      INSERT INTO patients (full_name, phone, email, google_id, picture, status, phone_verified, must_complete_profile)
+      VALUES (?, ?, ?, ?, ?, 'approved', 1, 1)
+    `).run(name, tempPhone, email || null, googleId, picture || null);
+
+    patient = await db.prepare('SELECT * FROM patients WHERE id = ?').get(result.lastInsertRowid);
+
+    try {
+      await db.prepare(`
+        INSERT INTO registration_requests (type, user_id, data, status)
+        VALUES ('patient', ?, ?, 'approved')
+      `).run(patient.id, JSON.stringify({
+        email,
+        google_id: googleId,
+        auto_registered: true,
+        method: 'google'
+      }));
+    } catch (_) {}
+  }
+
+  return patient;
+}
+
 router.post('/google-direct-login', async (req, res) => {
   try {
-    const { email, name, picture, google_id } = req.body;
-    if (!email) {
-      return res.status(400).json({ success: false, message: 'البريد الإلكتروني مطلوب' });
+    const { idToken } = req.body;
+    if (!idToken) {
+      return res.status(400).json({
+        success: false,
+        message: 'رمز تحقق Google (idToken) مطلوب للمصادقة الآمنة'
+      });
     }
 
-    const cleanEmail = String(email).trim().toLowerCase();
-    let patient = db.prepare('SELECT * FROM patients WHERE LOWER(email) = ?').get(cleanEmail);
-
-    if (!patient && google_id) {
-      patient = db.prepare('SELECT * FROM patients WHERE google_id = ?').get(google_id);
-    }
-
-    if (!patient) {
-      const tempPhone = 'google_' + (google_id || Math.abs(cleanEmail.hashCode ? cleanEmail.hashCode() : Date.now()));
-      const displayName = name || 'مريض طبيبك';
-      const insertRes = db.prepare(`
-        INSERT INTO patients (full_name, phone, email, google_id, picture, status, phone_verified, balance, must_complete_profile)
-        VALUES (?, ?, ?, ?, ?, 'approved', 1, 0.0, 1)
-      `).run(displayName, tempPhone, cleanEmail, google_id || null, picture || null);
-
-      patient = db.prepare('SELECT * FROM patients WHERE id = ?').get(insertRes.lastInsertRowid);
-      console.log('🆕 [Google Direct] تم إنشاء حساب مريض جديد:', cleanEmail);
-    } else {
-      if (google_id && !patient.google_id) {
-        db.prepare('UPDATE patients SET google_id = ? WHERE id = ?').run(google_id, patient.id);
-      }
-      if (picture && !patient.picture) {
-        db.prepare('UPDATE patients SET picture = ? WHERE id = ?').run(picture, patient.id);
-      }
+    let patient;
+    try {
+      patient = await verifyAndLoginGooglePatient(idToken);
+    } catch (_) {
+      return res.status(401).json({ success: false, message: 'رمز Google غير صالح' });
     }
 
     if (patient.is_blocked) {
       return res.status(403).json({ success: false, message: 'حسابك محظور من قبل إدارة المنصة' });
     }
 
-    const session = issueUserSession(patient, 'patient');
-    const token = session.token;
-    const refreshToken = session.refreshToken;
-
-    console.log('✅ [Google Direct] تسجيل دخول وإصدار توكن رسمي صالح:', cleanEmail);
+    const session = await issueUserSession(patient, 'patient');
 
     res.json({
       success: true,
       message: 'تم تسجيل الدخول بنجاح',
-      token,
+      token: session.token,
+      refreshToken: session.refreshToken,
+      expiresIn: session.expiresIn,
       user: {
         id: patient.id,
         full_name: patient.full_name,
-        phone: patient.phone,
+        phone: patient.must_complete_profile == 1 ? null : patient.phone,
         email: patient.email,
         google_id: patient.google_id,
         picture: patient.picture,
@@ -1541,7 +1553,7 @@ router.post('/google-direct-login', async (req, res) => {
     });
   } catch (err) {
     console.error('❌ خطأ في google-direct-login:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
   }
 });
 
@@ -1552,89 +1564,33 @@ router.post('/google-login', async (req, res) => {
     if (!idToken) {
       return res.status(400).json({
         success: false,
-        message: 'idToken مطلوب',
+        message: 'idToken مطلوب'
       });
     }
 
-    let ticket;
+    let patient;
     try {
-      ticket = await googleClient.verifyIdToken({
-        idToken,
-        audience: GOOGLE_CLIENT_ID,
-      });
+      patient = await verifyAndLoginGooglePatient(idToken);
     } catch (verifyErr) {
       console.error('❌ فشل التحقق من Google token:', verifyErr.message);
       return res.status(401).json({
         success: false,
-        message: 'رمز Google غير صالح',
+        message: 'رمز Google غير صالح'
       });
-    }
-
-    const payload = ticket.getPayload();
-    const googleId = payload.sub;
-    const email = payload.email;
-    const name = payload.name || 'مريض جديد';
-    const picture = payload.picture || null;
-
-    console.log(`🔵 [Google] محاولة تسجيل دخول: ${email} (${googleId})`);
-
-    let patient = db
-      .prepare('SELECT * FROM patients WHERE google_id = ?')
-      .get(googleId);
-
-    if (!patient && email) {
-      patient = db
-        .prepare('SELECT * FROM patients WHERE email = ?')
-        .get(email);
-
-      if (patient) {
-        db.prepare('UPDATE patients SET google_id = ?, picture = ? WHERE id = ?')
-          .run(googleId, picture || null, patient.id);
-        console.log(`🔗 [Google] ربط google_id بحساب موجود: ${email}`);
-      }
-    }
-
-    if (!patient) {
-      const tempPhone = `google_${googleId}`;
-
-      const result = db
-        .prepare(`
-          INSERT INTO patients (full_name, phone, email, google_id, picture, status, phone_verified, must_complete_profile)
-          VALUES (?, ?, ?, ?, ?, 'approved', 1, 1)
-        `)
-        .run(name, tempPhone, email || null, googleId, picture || null);
-
-      patient = db
-        .prepare('SELECT * FROM patients WHERE id = ?')
-        .get(result.lastInsertRowid);
-
-      console.log(`🆕 [Google] إنشاء مريض جديد: ${email} (tempPhone: ${tempPhone})`);
-
-      try {
-        db.prepare(`
-          INSERT INTO registration_requests (type, user_id, data, status)
-          VALUES ('patient', ?, ?, 'approved')
-        `).run(patient.id, JSON.stringify({
-          email,
-          google_id: googleId,
-          auto_registered: true,
-          method: 'google'
-        }));
-      } catch (e) {}
     }
 
     if (patient.is_blocked) {
       return res.status(403).json({
         success: false,
-        message: 'حسابك محظور',
+        message: 'حسابك محظور'
       });
     }
 
-    const session = issueUserSession(patient, 'patient');
+    const session = await issueUserSession(patient, 'patient');
     const token = session.token;
     const refreshToken = session.refreshToken;
 
-    console.log(`✅ [Google] تسجيل دخول ناجح: ${email}`);
+    console.log(`✅ [Google] تسجيل دخول ناجح: ${patient.email}`);
 
     res.json({
       success: true,
@@ -1644,19 +1600,19 @@ router.post('/google-login', async (req, res) => {
       user: {
         id: patient.id,
         full_name: patient.full_name,
-        phone: patient.phone,
+        phone: patient.must_complete_profile == 1 ? null : patient.phone,
         email: patient.email,
         google_id: patient.google_id,
-        picture: patient.picture || picture,
+        picture: patient.picture || null,
         role: 'patient',
         type: 'patient',
         status: patient.status,
         age: patient.age,
         gender: patient.gender,
         governorate: patient.governorate,
-        must_complete_profile: patient.must_complete_profile == 1 ? 1 : 0,
+        must_complete_profile: patient.must_complete_profile == 1 ? 1 : 0
       },
-      permissions: { all: true },
+      permissions: { all: true }
     });
   } catch (err) {
     console.error('❌ خطأ في google-login:', err);
@@ -1673,7 +1629,7 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
     if (!full_name || !phone) {
       return res.status(400).json({
         success: false,
-        message: 'الاسم الكامل ورقم الهاتف مطلوبان',
+        message: 'الاسم الكامل ورقم الهاتف مطلوبان'
       });
     }
 
@@ -1686,7 +1642,7 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
     if (nameWords.length < 3) {
       return res.status(400).json({
         success: false,
-        message: 'الاسم يجب أن يكون 3 كلمات على الأقل',
+        message: 'الاسم يجب أن يكون 3 كلمات على الأقل'
       });
     }
 
@@ -1694,13 +1650,13 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
     if (!/^[0-9]{9}$/.test(cleanPhone)) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف يجب أن يكون 9 أرقام',
+        message: 'رقم الهاتف يجب أن يكون 9 أرقام'
       });
     }
     if (!/^(70|71|73|77|78)/.test(cleanPhone)) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف يجب أن يبدأ بـ 70، 71، 73، 77، أو 78',
+        message: 'رقم الهاتف يجب أن يبدأ بـ 70، 71، 73، 77، أو 78'
       });
     }
 
@@ -1708,18 +1664,18 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
     let user = null;
     let userType = null;
 
-    const doctor = db
-      .prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0')
-      .get(cleanPhone);
+    const doctor = await db.
+    prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').
+    get(cleanPhone);
     if (doctor) {
       user = doctor;
       userType = 'doctor';
     }
 
     if (!user) {
-      const secretary = db
-        .prepare('SELECT * FROM secretaries WHERE phone = ?')
-        .get(cleanPhone);
+      const secretary = await db.
+      prepare('SELECT * FROM secretaries WHERE phone = ?').
+      get(cleanPhone);
       if (secretary) {
         user = secretary;
         userType = 'secretary';
@@ -1727,9 +1683,9 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
     }
 
     if (!user) {
-      const patient = db
-        .prepare('SELECT * FROM patients WHERE phone = ?')
-        .get(cleanPhone);
+      const patient = await db.
+      prepare('SELECT * FROM patients WHERE phone = ?').
+      get(cleanPhone);
       if (patient) {
         user = patient;
         userType = 'patient';
@@ -1740,7 +1696,7 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'رقم الهاتف غير مسجل. تأكد من الرقم أو تواصل مع الدعم.',
+        message: 'رقم الهاتف غير مسجل. تأكد من الرقم أو تواصل مع الدعم.'
       });
     }
 
@@ -1755,24 +1711,24 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
     if (matchRatio < 0.5) {
       return res.status(400).json({
         success: false,
-        message: 'البيانات غير متطابقة مع السجلات. تأكد من الاسم ورقم الهاتف.',
+        message: 'البيانات غير متطابقة مع السجلات. تأكد من الاسم ورقم الهاتف.'
       });
     }
 
     // 8. هل يوجد طلب سابق قيد المراجعة لنفس المستخدم؟
-    const existing = db
-      .prepare(`
+    const existing = await db.
+    prepare(`
         SELECT * FROM registration_requests
         WHERE type = ? AND user_id = ? AND status = 'pending'
         ORDER BY created_at DESC
         LIMIT 1
-      `)
-      .get('password_reset', user.id);
+      `).
+    get('password_reset', user.id);
 
     if (existing) {
       return res.json({
         success: true,
-        message: 'لديك طلب قيد المراجعة. سيتم التواصل معك قريبًا.',
+        message: 'لديك طلب قيد المراجعة. سيتم التواصل معك قريبًا.'
       });
     }
 
@@ -1784,15 +1740,15 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
       matched_words: matchedWords.length,
       total_words: providedWords.length,
       match_ratio: matchRatio,
-      requested_at: new Date().toISOString(),
+      requested_at: new Date().toISOString()
     });
 
-    const result = db
-      .prepare(`
+    const result = await db.
+    prepare(`
         INSERT INTO registration_requests (type, user_id, data, status)
         VALUES (?, ?, ?, 'pending')
-      `)
-      .run('password_reset', user.id, requestData);
+      `).
+    run('password_reset', user.id, requestData);
 
     console.log(`📩 [Recovery] طلب استعادة حساب:`);
     console.log(`   النوع: ${userType}`);
@@ -1804,27 +1760,27 @@ router.post('/recovery-request', otpLimiter, async (req, res) => {
     return res.status(201).json({
       success: true,
       message: 'تم استلام طلبك. سيتم مراجعته من قبل الإدارة والتواصل معك قريبًا.',
-      request_id: result.lastInsertRowid,
+      request_id: result.lastInsertRowid
     });
 
   } catch (err) {
     console.error('❌ خطأ في recovery-request:', err);
     return res.status(500).json({
       success: false,
-      message: 'حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.',
+      message: 'حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.'
     });
   }
 });
 // ==================== إعادة تعيين كلمة المرور ====================
 router.post('/reset-password', otpLimiter, async (req, res) => {
   try {
-    const { phone, new_password } = req.body;
+    const { phone, new_password, reset_token } = req.body;
 
     // 1. التحقق من المدخلات
-    if (!phone || !new_password) {
+    if (!phone || !new_password || !reset_token) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف وكلمة المرور الجديدة مطلوبان',
+        message: 'رقم الهاتف وكلمة المرور الجديدة ورمز الاستعادة المؤقت مطلوبون'
       });
     }
 
@@ -1833,32 +1789,52 @@ router.post('/reset-password', otpLimiter, async (req, res) => {
     if (!/^[0-9]{9}$/.test(cleanPhone)) {
       return res.status(400).json({
         success: false,
-        message: 'رقم الهاتف يجب أن يكون 9 أرقام',
+        message: 'رقم الهاتف يجب أن يكون 9 أرقام'
       });
     }
 
     // 2. التحقق من قوة كلمة المرور
-    if (new_password.length < 6 || new_password.length > 8) {
+    if (new_password.length < 6 || new_password.length > 128) {
       return res.status(400).json({
         success: false,
-        message: 'كلمة المرور يجب أن تكون بين 6 و 8 خانات',
+        message: 'كلمة المرور يجب أن تكون بين 6 و 128 خانة'
       });
     }
 
-    // 3. البحث عن طلب استعادة معتمد لهذا الرقم
-    const recoveryRequest = db.prepare(`
+    // 3. البحث عن طلب استعادة معتمد لهذا الرقم والتحقق من رمز أحادي الاستخدام قصير الصلاحية
+    const recoveryRequest = await db.prepare(`
       SELECT * FROM registration_requests
       WHERE type = 'password_reset'
         AND status = 'approved'
-        AND json_extract(data, '$.phone') = ?
-      ORDER BY reviewed_at DESC
+        AND (json_extract(data, '$.phone') = ? OR json_extract(data, '$.login') = ?)
+      ORDER BY reviewed_at DESC, id DESC
       LIMIT 1
-    `).get(cleanPhone);
+    `).get(cleanPhone, cleanPhone);
 
     if (!recoveryRequest) {
-      return res.status(404).json({
+      return res.status(403).json({
         success: false,
-        message: 'لا يوجد طلب استعادة معتمد لهذا الرقم. تواصل مع الدعم.',
+        message: 'رمز الاستعادة غير صالح أو منتهي الصلاحية.'
+      });
+    }
+
+    let reqMeta = {};
+    try {reqMeta = JSON.parse(recoveryRequest.data || '{}');} catch (_) {}
+
+    const expiresMs = Number(reqMeta.reset_expires_at || 0);
+    if (!reqMeta.reset_token_hash || !expiresMs || Date.now() > expiresMs) {
+      return res.status(403).json({
+        success: false,
+        message: 'انتهت صلاحية رمز الاستعادة. يرجى تقديم طلب جديد.'
+      });
+    }
+
+    const providedHash = crypto.createHash('sha256').update(String(reset_token)).digest();
+    const expectedHash = Buffer.from(String(reqMeta.reset_token_hash), 'hex');
+    if (providedHash.length !== expectedHash.length || !crypto.timingSafeEqual(providedHash, expectedHash)) {
+      return res.status(403).json({
+        success: false,
+        message: 'رمز الاستعادة غير صحيح.'
       });
     }
 
@@ -1866,74 +1842,85 @@ router.post('/reset-password', otpLimiter, async (req, res) => {
     let user = null;
     let table = null;
 
-    const patient = db.prepare('SELECT * FROM patients WHERE phone = ?').get(cleanPhone);
-    if (patient) { user = patient; table = 'patients'; }
+    const patient = await db.prepare('SELECT * FROM patients WHERE phone = ?').get(cleanPhone);
+    if (patient) {user = patient;table = 'patients';}
 
     if (!user) {
-      const doctor = db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(cleanPhone);
-      if (doctor) { user = doctor; table = 'doctors'; }
+      const doctor = await db.prepare('SELECT * FROM doctors WHERE phone = ? AND is_deleted = 0').get(cleanPhone);
+      if (doctor) {user = doctor;table = 'doctors';}
     }
 
     if (!user) {
-      const secretary = db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(cleanPhone);
-      if (secretary) { user = secretary; table = 'secretaries'; }
+      const secretary = await db.prepare('SELECT * FROM secretaries WHERE phone = ?').get(cleanPhone);
+      if (secretary) {user = secretary;table = 'secretaries';}
     }
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'المستخدم غير موجود',
+        message: 'المستخدم غير موجود'
       });
     }
 
-    // 5. تحديث كلمة المرور
-    const bcrypt = (await import('bcryptjs')).default;
+    // 5. تحديث كلمة المرور وتدمير رمز الاستعادة وإبطال كل الجلسات القائمة
     const newHash = bcrypt.hashSync(new_password, 12);
+    const cleanedData = { ...reqMeta };
+    delete cleanedData.reset_token_hash;
+    cleanedData.reset_used_at = new Date().toISOString();
 
-    db.prepare(`
-      UPDATE ${table}
-      SET password_hash = ?,
-          updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(newHash, user.id);
+    const resetTx = db.transaction(async () => {
+      const updateSql = table === 'patients' ?
+      `UPDATE patients SET password_hash = ? WHERE id = ?` :
+      `UPDATE ${table} SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`;
+      await db.prepare(updateSql).run(newHash, user.id);
 
-    // 6. تحديث حالة طلب الاستعادة إلى completed
-    db.prepare(`
-      UPDATE registration_requests
-      SET status = 'completed',
-          notes = COALESCE(notes, '') || ' | تم تعيين كلمة مرور جديدة في ' || datetime('now')
-      WHERE id = ?
-    `).run(recoveryRequest.id);
+      await db.prepare(`
+        UPDATE registration_requests
+        SET status = 'completed',
+            data = ?,
+            notes = COALESCE(notes, '') || ' | تم تعيين كلمة مرور جديدة في ' || datetime('now')
+        WHERE id = ?
+      `).run(JSON.stringify(cleanedData), recoveryRequest.id);
 
-    console.log(`🔐 [ResetPassword] تم تعيين كلمة مرور جديدة للمستخدم ${user.full_name} (${table}#${user.id})`);
+      const userRole = table === 'patients' ? 'patient' : table === 'doctors' ? 'doctor' : 'secretary';
+      await revokeUserSessions(user.id, userRole);
+    });
+    await resetTx();
 
     return res.json({
       success: true,
-      message: 'تم تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.',
+      message: 'تم تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.'
     });
 
   } catch (err) {
     console.error('❌ خطأ في reset-password:', err);
     return res.status(500).json({
       success: false,
-      message: 'حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.',
+      message: 'حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.'
     });
   }
 });
 // ═══════════════════════════════════════════
 // 🆕 حذف الحساب (متطلبات Google Play Store)
 // ═══════════════════════════════════════════
-router.post('/delete-account', authenticate, (req, res) => {
+router.post('/delete-account', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     const userRole = req.user.role || req.user.type;
 
     if (userRole === 'doctor') {
-      db.prepare("UPDATE doctors SET is_deleted = 1, is_active = 0, status = 'deleted' WHERE id = ?").run(userId);
+      await db.prepare("UPDATE doctors SET is_deleted = 1, is_active = 0, status = 'deleted' WHERE id = ?").run(userId);
+      await revokeUserSessions(userId, 'doctor');
     } else if (userRole === 'secretary') {
-      db.prepare("UPDATE secretaries SET is_active = 0, status = 'deleted' WHERE id = ?").run(userId);
+      await db.prepare("UPDATE secretaries SET is_active = 0, status = 'deleted' WHERE id = ?").run(userId);
+      await revokeUserSessions(userId, 'secretary');
+    } else if (userRole === 'patient') {
+      const deleted = await deletePatientAccountData(userId);
+      if (!deleted) {
+        return res.status(404).json({ success: false, message: 'المريض غير موجود' });
+      }
     } else {
-      db.prepare("UPDATE patients SET is_active = 0 WHERE id = ?").run(userId);
+      return res.status(403).json({ success: false, message: 'لا يمكن حذف حساب المسؤول من هذا المسار' });
     }
 
     res.json({
@@ -1949,7 +1936,7 @@ router.post('/delete-account', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // 🆕 إضافة / تحديث البريد الإلكتروني
 // ═══════════════════════════════════════════
-router.post('/update-email', authenticate, (req, res) => {
+router.post('/update-email', authenticate, async (req, res) => {
   try {
     const { email } = req.body;
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -1961,12 +1948,12 @@ router.post('/update-email', authenticate, (req, res) => {
     const userRole = req.user.role || req.user.type;
 
     if (userRole === 'secretary') {
-      const existing = db.prepare('SELECT id FROM secretaries WHERE email = ? AND id != ?').get(cleanEmail, userId);
+      const existing = await db.prepare('SELECT id FROM secretaries WHERE email = ? AND id != ?').get(cleanEmail, userId);
       if (existing) {
         return res.status(400).json({ success: false, message: 'هذا البريد الإلكتروني مسجل بحساب آخر' });
       }
-      db.prepare('UPDATE secretaries SET email = ? WHERE id = ?').run(cleanEmail, userId);
-      const updatedSec = db.prepare(`
+      await db.prepare('UPDATE secretaries SET email = ? WHERE id = ?').run(cleanEmail, userId);
+      const updatedSec = await db.prepare(`
         SELECT s.id, s.full_name, s.email, s.phone, s.clinic_id, s.permissions,
                s.avatar, s.avatar_url, s.status, s.must_complete_profile, s.must_change_password,
                c.name as clinic_name, c.name as clinic_full_name, c.governorate as clinic_governorate
@@ -1981,12 +1968,12 @@ router.post('/update-email', authenticate, (req, res) => {
         user: { ...updatedSec, role: 'secretary', type: 'secretary' }
       });
     } else if (userRole === 'doctor') {
-      const existing = db.prepare('SELECT id FROM doctors WHERE email = ? AND id != ?').get(cleanEmail, userId);
+      const existing = await db.prepare('SELECT id FROM doctors WHERE email = ? AND id != ?').get(cleanEmail, userId);
       if (existing) {
         return res.status(400).json({ success: false, message: 'هذا البريد الإلكتروني مسجل بحساب آخر' });
       }
-      db.prepare('UPDATE doctors SET email = ? WHERE id = ?').run(cleanEmail, userId);
-      const updatedDoc = db.prepare(`
+      await db.prepare('UPDATE doctors SET email = ? WHERE id = ?').run(cleanEmail, userId);
+      const updatedDoc = await db.prepare(`
         SELECT d.id, d.full_name, d.email, d.specialty, d.clinic_name, d.governorate,
                d.phone, d.avatar, d.avatar_url, d.status, d.must_complete_profile, d.must_change_password,
                c.id as clinic_id, c.name as clinic_full_name
@@ -2001,13 +1988,19 @@ router.post('/update-email', authenticate, (req, res) => {
         user: { ...updatedDoc, role: 'doctor', type: 'doctor' }
       });
     } else {
-      db.prepare('UPDATE patients SET email = ? WHERE id = ?').run(cleanEmail, userId);
-      const updatedPat = db.prepare('SELECT * FROM patients WHERE id = ?').get(userId);
+      await db.prepare('UPDATE patients SET email = ? WHERE id = ?').run(cleanEmail, userId);
+      const updatedPat = await db.prepare(`
+        SELECT id, full_name, phone, email, google_id, picture, avatar_url, age, gender,
+               governorate, blood_group, status, phone_verified, is_blocked, no_show_count,
+               COALESCE(balance, 0.0) as balance, created_at
+        FROM patients WHERE id = ?
+      `).get(userId);
+      const safePat = { ...updatedPat, role: 'patient', type: 'patient' };
       return res.json({
         success: true,
         message: 'تم حفظ البريد الإلكتروني بنجاح ✅',
-        data: updatedPat,
-        user: updatedPat
+        data: safePat,
+        user: safePat
       });
     }
   } catch (err) {
@@ -2020,14 +2013,14 @@ router.post('/update-email', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // 🔄 REFRESH TOKEN ROTATION (RTR) ENDPOINT
 // ═══════════════════════════════════════════
-router.post('/refresh-token', (req, res) => {
+router.post('/refresh-token', async (req, res) => {
   try {
     const { refreshToken } = req.body;
     if (!refreshToken) {
       return res.status(400).json({ success: false, message: 'Refresh token مطلوب' });
     }
 
-    const record = db.prepare(`
+    const record = await db.prepare(`
       SELECT * FROM refresh_tokens WHERE token = ?
     `).get(refreshToken);
 
@@ -2037,7 +2030,7 @@ router.post('/refresh-token', (req, res) => {
 
     // 🚨 Reuse detection (OWASP): If an already-revoked token is used, someone may have compromised it!
     if (record.revoked === 1) {
-      db.prepare(`
+      await db.prepare(`
         UPDATE refresh_tokens SET revoked = 1 WHERE user_id = ? AND user_type = ?
       `).run(record.user_id, record.user_type);
       return res.status(403).json({
@@ -2056,41 +2049,33 @@ router.post('/refresh-token', (req, res) => {
 
     // Fetch user to confirm account is still active
     let userTable = 'patients';
-    if (record.user_type === 'doctor') userTable = 'doctors';
-    else if (record.user_type === 'secretary') userTable = 'secretaries';
-    else if (record.user_type === 'admin') userTable = 'admins';
+    if (record.user_type === 'doctor') userTable = 'doctors';else
+    if (record.user_type === 'secretary') userTable = 'secretaries';else
+    if (record.user_type === 'admin') userTable = 'admins';
 
-    const user = db.prepare(`SELECT * FROM ${userTable} WHERE id = ?`).get(record.user_id);
+    const user = await db.prepare(`SELECT * FROM ${userTable} WHERE id = ?`).get(record.user_id);
     if (!user || user.is_active === 0 || user.is_blocked === 1) {
       return res.status(403).json({ success: false, message: 'الحساب غير نشط أو محظور' });
     }
 
     // Generate new Access Token + new Refresh Token (Rotation)
-    const payload = {
-      id: user.id,
-      phone: user.phone || null,
-      email: user.email || null,
-      username: user.username || null,
-      role: record.user_type,
-      type: record.user_type
-    };
-    const newAccessToken = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
+    const newAccessToken = signAccessToken(user, record.user_type);
     const newRefreshToken = crypto.randomBytes(40).toString('hex');
-    const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
-    const rotateTx = db.transaction(() => {
-      db.prepare(`
+    const rotateTx = db.transaction(async () => {
+      await db.prepare(`
         UPDATE refresh_tokens
         SET revoked = 1, replaced_by_token = ?
         WHERE id = ?
       `).run(newRefreshToken, record.id);
 
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO refresh_tokens (user_id, user_type, token, expires_at)
         VALUES (?, ?, ?, ?)
       `).run(user.id, record.user_type, newRefreshToken, newExpiresAt);
     });
-    rotateTx();
+    await rotateTx();
 
     res.json({
       success: true,
@@ -2107,11 +2092,11 @@ router.post('/refresh-token', (req, res) => {
 // ═══════════════════════════════════════════
 // 🚪 LOGOUT & REVOKE REFRESH TOKEN
 // ═══════════════════════════════════════════
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
   try {
     const { refreshToken } = req.body;
     if (refreshToken) {
-      db.prepare(`UPDATE refresh_tokens SET revoked = 1 WHERE token = ?`).run(refreshToken);
+      await db.prepare(`UPDATE refresh_tokens SET revoked = 1 WHERE token = ?`).run(refreshToken);
     }
     res.json({ success: true, message: 'تم تسجيل الخروج بنجاح' });
   } catch (err) {
@@ -2120,4 +2105,3 @@ router.post('/logout', (req, res) => {
 });
 
 export default router;
-

@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -12,16 +13,20 @@ import {
   sanitizeId,
   validateImageSignature,
   sanitizeAndReencodeImage,
-  safeDeleteFile,
-} from '../utils/sanitize.js';
+  safeDeleteFile } from
+'../utils/sanitize.js';
 
 const router = express.Router();
 
 // ==================== إعدادات المجلدات ====================
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const OFFERS_UPLOAD_DIR = path.join(__dirname, '../../uploads/offers');
-const TEMP_UPLOAD_DIR = path.join(__dirname, '../../uploads/temp');
+const OFFERS_UPLOAD_DIR = process.env.VERCEL
+  ? '/tmp/uploads/offers'
+  : path.join(__dirname, '../../uploads/offers');
+const TEMP_UPLOAD_DIR = process.env.VERCEL
+  ? '/tmp/uploads/temp'
+  : path.join(__dirname, '../../uploads/temp');
 
 // إنشاء المجلدات
 try {
@@ -44,9 +49,9 @@ const storage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    const uniqueName = `temp_${Date.now()}_${Math.round(Math.random() * 1e9)}${ext}`;
+    const uniqueName = `temp_${crypto.randomUUID()}${ext}`;
     cb(null, uniqueName);
-  },
+  }
 });
 
 const fileFilter = (req, file, cb) => {
@@ -62,8 +67,8 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024,  // ✅ 5 MB (بدلاً من 10)
-  },
+    fileSize: 5 * 1024 * 1024 // ✅ 5 MB (بدلاً من 10)
+  }
 });
 
 // ==================== Helper: حساب end_date ====================
@@ -93,9 +98,9 @@ function isExpired(end_date) {
 }
 
 // ==================== Helper: جلب صور عرض ====================
-function getOfferImages(offerId) {
+async function getOfferImages(offerId) {
   try {
-    return db.prepare(`
+    return await db.prepare(`
       SELECT id, image_path, sort_order
       FROM offer_images
       WHERE offer_id = ?
@@ -117,8 +122,8 @@ function formatRemainingTime(endDateStr) {
 
     const diffSec = Math.floor(diffMs / 1000);
     const days = Math.floor(diffSec / 86400);
-    const hours = Math.floor((diffSec % 86400) / 3600);
-    const minutes = Math.floor((diffSec % 3600) / 60);
+    const hours = Math.floor(diffSec % 86400 / 3600);
+    const minutes = Math.floor(diffSec % 3600 / 60);
 
     if (days > 0) {
       return `متبقي ${days} يوم ${hours > 0 ? `و ${hours} س` : ''}`.trim();
@@ -133,13 +138,13 @@ function formatRemainingTime(endDateStr) {
 }
 
 // ==================== Helper: إضافة صور لعرض ====================
-function enrichOfferWithImages(offer) {
+async function enrichOfferWithImages(offer) {
   if (!offer) return offer;
   return {
     ...offer,
     is_expired: isExpired(offer.end_date) ? 1 : 0,
     remaining_time_display: formatRemainingTime(offer.end_date),
-    images: getOfferImages(offer.id),
+    images: await getOfferImages(offer.id)
   };
 }
 
@@ -159,15 +164,15 @@ function sanitizeOfferBody(body) {
     discount_percent: sanitizeNumber(body.discount_percent, 0, 100),
     start_date: sanitizeText(body.start_date, 50),
     end_date: sanitizeText(body.end_date, 50),
-    duration_hours: sanitizeNumber(body.duration_hours, 1, 8760),    // حتى سنة
-    duration_days: sanitizeNumber(body.duration_days, 1, 365),       // حتى سنة
+    duration_hours: sanitizeNumber(body.duration_hours, 1, 8760), // حتى سنة
+    duration_days: sanitizeNumber(body.duration_days, 1, 365) // حتى سنة
   };
 }
 
 // ==================== قائمة العروض (للمريض) — النشطة فقط ====================
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    const offers = db.prepare(`
+    const offers = await db.prepare(`
       SELECT 
         o.*,
         d.full_name as doctor_name,
@@ -193,7 +198,7 @@ router.get('/', (req, res) => {
 });
 
 // ==================== كل العروض (للأدمن) ====================
-router.get('/all', authenticate, (req, res) => {
+router.get('/all', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { status } = req.query;
 
@@ -212,7 +217,7 @@ router.get('/all', authenticate, (req, res) => {
       whereClause = "WHERE o.is_active = 0";
     }
 
-    const offers = db.prepare(`
+    const offers = await db.prepare(`
       SELECT 
         o.*,
         d.full_name as doctor_name,
@@ -235,19 +240,19 @@ router.get('/all', authenticate, (req, res) => {
   }
 });
 // ==================== عروض العيادة (للسكرتيرة والطبيب) ====================
-router.get('/my', authenticate, (req, res) => {
+router.get('/my', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     let clinicId = null;
 
     if (role === 'secretary') {
-      const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
+      const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
       clinicId = sec?.clinic_id;
     } else if (role === 'doctor') {
-      const doc = db.prepare('SELECT clinic_id, clinic_name FROM doctors WHERE id = ?').get(req.user.id);
+      const doc = await db.prepare('SELECT clinic_id, clinic_name FROM doctors WHERE id = ?').get(req.user.id);
       clinicId = doc?.clinic_id;
       if (!clinicId && doc?.clinic_name) {
-        const cl = db.prepare('SELECT id FROM clinics WHERE name = ?').get(doc.clinic_name);
+        const cl = await db.prepare('SELECT id FROM clinics WHERE name = ?').get(doc.clinic_name);
         clinicId = cl?.id;
       }
     }
@@ -288,11 +293,11 @@ router.get('/my', authenticate, (req, res) => {
 
     query += ` ORDER BY o.created_at DESC`;
 
-    const offers = db.prepare(query).all(...params);
+    const offers = await db.prepare(query).all(...params);
     const enriched = offers.map(enrichOfferWithImages);
 
     const now = Date.now();
-    const current = enriched.filter(o => {
+    const current = enriched.filter((o) => {
       if (o.status === 'rejected') return false;
       if (o.end_date) {
         const end = new Date(o.end_date).getTime();
@@ -301,7 +306,7 @@ router.get('/my', authenticate, (req, res) => {
       return true;
     });
 
-    const completed = enriched.filter(o => {
+    const completed = enriched.filter((o) => {
       if (o.end_date) {
         const end = new Date(o.end_date).getTime();
         return end < now;
@@ -313,7 +318,7 @@ router.get('/my', authenticate, (req, res) => {
       success: true,
       data: enriched,
       current,
-      completed,
+      completed
     });
   } catch (err) {
     console.error('خطأ في جلب عروض العيادة:', err);
@@ -322,9 +327,9 @@ router.get('/my', authenticate, (req, res) => {
 });
 
 // ==================== عرض واحد ====================
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
   try {
-    const offer = db.prepare(`
+    const offer = await db.prepare(`
       SELECT 
         o.*,
         d.full_name as doctor_name,
@@ -344,7 +349,7 @@ router.get('/:id', (req, res) => {
 
     res.json({
       success: true,
-      data: enrichOfferWithImages(offer),
+      data: await enrichOfferWithImages(offer)
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -352,7 +357,7 @@ router.get('/:id', (req, res) => {
 });
 
 // ==================== إضافة عرض ====================
-router.post('/', authenticate, (req, res) => {
+router.post('/', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (role !== 'admin' && role !== 'secretary') {
@@ -368,14 +373,14 @@ router.post('/', authenticate, (req, res) => {
 
     let clinicId = clean.clinic_id;
     if (role === 'secretary') {
-      const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
+      const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
       if (sec && sec.clinic_id) {
         clinicId = sec.clinic_id;
       }
     }
 
     if (clean.doctor_id) {
-      const doc = db.prepare('SELECT id, clinic_id, clinic_name, consultation_fee FROM doctors WHERE id = ?').get(clean.doctor_id);
+      const doc = await db.prepare('SELECT id, clinic_id, clinic_name, consultation_fee FROM doctors WHERE id = ?').get(clean.doctor_id);
       if (doc) {
         if (!clean.original_price || clean.original_price === 0) {
           clean.original_price = doc.consultation_fee || 5000;
@@ -393,7 +398,7 @@ router.post('/', authenticate, (req, res) => {
 
     let percent = clean.discount_percent;
     if (!percent && clean.original_price && clean.discounted_price) {
-      percent = Math.round(((clean.original_price - clean.discounted_price) / clean.original_price) * 100);
+      percent = Math.round((clean.original_price - clean.discounted_price) / clean.original_price * 100);
     } else if (percent && clean.original_price && (!clean.discounted_price || clean.discounted_price === 0)) {
       clean.discounted_price = Math.max(0, Math.round(clean.original_price * (1 - percent / 100)));
     }
@@ -412,17 +417,17 @@ router.post('/', authenticate, (req, res) => {
     let providerName = clean.provider_name;
     if (!providerName) {
       if (clean.doctor_id) {
-        const d = db.prepare('SELECT full_name FROM doctors WHERE id = ?').get(clean.doctor_id);
+        const d = await db.prepare('SELECT full_name FROM doctors WHERE id = ?').get(clean.doctor_id);
         providerName = d?.full_name || 'طبيب';
       } else if (facilityId) {
-        const c = db.prepare('SELECT name FROM clinics WHERE id = ?').get(facilityId);
+        const c = await db.prepare('SELECT name FROM clinics WHERE id = ?').get(facilityId);
         providerName = c?.name || 'المنشأة الطبية';
       } else {
         providerName = req.user.full_name || 'الإدارة';
       }
     }
 
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO offers 
       (title, description, doctor_id, clinic_id, facility_id, provider_name, target_audience, max_capacity, booked_count, original_price, 
        discounted_price, discount_percent, image_url, start_date, end_date, created_by,
@@ -449,14 +454,14 @@ router.post('/', authenticate, (req, res) => {
       role
     );
 
-    const offer = db.prepare('SELECT * FROM offers WHERE id = ?').get(result.lastInsertRowid);
+    const offer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(result.lastInsertRowid);
 
     // إذا أضافت السكرتيرة عرضاً: إشعار للأدمن لمراجعته واعتماده
     if (isSecretary) {
       try {
-        const admins = db.prepare('SELECT id FROM admins WHERE is_active = 1').all();
+        const admins = await db.prepare('SELECT id FROM admins WHERE is_active = 1').all();
         for (const adm of admins) {
-          createNotification(
+          await createNotification(
             adm.id,
             'admin',
             'عرض طبي جديد بانتظار الموافقة 🏷️',
@@ -471,7 +476,7 @@ router.post('/', authenticate, (req, res) => {
     res.status(201).json({
       success: true,
       message: isSecretary ? 'تم إرسال العرض بنجاح وهو بانتظار موافقة واعتماد إدارة المنصة ⏳' : 'تم إضافة ونشر العرض بنجاح ✅',
-      data: enrichOfferWithImages(offer)
+      data: await enrichOfferWithImages(offer)
     });
   } catch (err) {
     console.error('خطأ في إضافة العرض:', err);
@@ -480,9 +485,9 @@ router.post('/', authenticate, (req, res) => {
 });
 
 // ==================== تعديل عرض ====================
-router.put('/:id', authenticate, authorize('admin'), (req, res) => {
+router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const existing = db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
+    const existing = await db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
     if (!existing) {
       return res.status(404).json({ success: false, message: 'العرض غير موجود' });
     }
@@ -495,7 +500,7 @@ router.put('/:id', authenticate, authorize('admin'), (req, res) => {
     const discPrice = clean.discounted_price !== null ? clean.discounted_price : existing.discounted_price;
 
     if (!percent && origPrice && discPrice) {
-      percent = Math.round(((origPrice - discPrice) / origPrice) * 100);
+      percent = Math.round((origPrice - discPrice) / origPrice * 100);
     }
 
     let newEndDate = existing.end_date;
@@ -505,16 +510,16 @@ router.put('/:id', authenticate, authorize('admin'), (req, res) => {
       newEndDate = clean.end_date;
     }
 
-    const isActive = req.body.is_active !== undefined
-      ? (req.body.is_active ? 1 : 0)
-      : existing.is_active;
+    const isActive = req.body.is_active !== undefined ?
+    req.body.is_active ? 1 : 0 :
+    existing.is_active;
 
-    const facilityId = clean.facility_id !== null ? clean.facility_id : (clean.clinic_id !== null ? clean.clinic_id : existing.facility_id);
+    const facilityId = clean.facility_id !== null ? clean.facility_id : clean.clinic_id !== null ? clean.clinic_id : existing.facility_id;
     const providerName = clean.provider_name || existing.provider_name;
     const targetAudience = clean.target_audience !== null ? clean.target_audience : existing.target_audience;
     const maxCapacity = clean.max_capacity !== null ? clean.max_capacity : existing.max_capacity;
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE offers SET
         title = ?, description = ?, doctor_id = ?, clinic_id = ?, facility_id = ?,
         provider_name = ?, target_audience = ?, max_capacity = ?,
@@ -540,28 +545,28 @@ router.put('/:id', authenticate, authorize('admin'), (req, res) => {
       req.params.id
     );
 
-    const updated = db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
-    res.json({ success: true, data: enrichOfferWithImages(updated) });
+    const updated = await db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
+    res.json({ success: true, data: await enrichOfferWithImages(updated) });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
 // ==================== تفعيل/تعطيل عرض ====================
-router.patch('/:id/toggle', authenticate, authorize('admin'), (req, res) => {
+router.patch('/:id/toggle', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const offer = db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
+    const offer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
     if (!offer) {
       return res.status(404).json({ success: false, message: 'العرض غير موجود' });
     }
 
     const newStatus = offer.is_active ? 0 : 1;
-    db.prepare('UPDATE offers SET is_active = ? WHERE id = ?').run(newStatus, req.params.id);
+    await db.prepare('UPDATE offers SET is_active = ? WHERE id = ?').run(newStatus, req.params.id);
 
     res.json({
       success: true,
       message: newStatus ? 'تم تفعيل العرض' : 'تم تعطيل العرض',
-      data: { is_active: newStatus },
+      data: { is_active: newStatus }
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -569,13 +574,13 @@ router.patch('/:id/toggle', authenticate, authorize('admin'), (req, res) => {
 });
 
 // ==================== إعادة تفعيل عرض منتهي ====================
-router.patch('/:id/reactivate', authenticate, authorize('admin'), (req, res) => {
+router.patch('/:id/reactivate', authenticate, authorize('admin'), async (req, res) => {
   try {
     const duration_hours = sanitizeNumber(req.body.duration_hours, 1, 8760);
     const duration_days = sanitizeNumber(req.body.duration_days, 1, 365);
     const end_date = sanitizeText(req.body.end_date, 50);
 
-    const offer = db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
+    const offer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
     if (!offer) {
       return res.status(404).json({ success: false, message: 'العرض غير موجود' });
     }
@@ -589,17 +594,17 @@ router.patch('/:id/reactivate', authenticate, authorize('admin'), (req, res) => 
       });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE offers 
       SET is_active = 1, end_date = ? 
       WHERE id = ?
     `).run(newEndDate, req.params.id);
 
-    const updated = db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
+    const updated = await db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
     res.json({
       success: true,
       message: 'تم إعادة تفعيل العرض',
-      data: enrichOfferWithImages(updated),
+      data: await enrichOfferWithImages(updated)
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -607,7 +612,7 @@ router.patch('/:id/reactivate', authenticate, authorize('admin'), (req, res) => 
 });
 
 // ==================== 🆕 رفع صور للعرض (متعدد + فحص أمني) ====================
-router.post('/:id/images', authenticate, (req, res) => {
+router.post('/:id/images', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (role !== 'admin' && role !== 'secretary') {
@@ -616,13 +621,13 @@ router.post('/:id/images', authenticate, (req, res) => {
 
     const offerId = req.params.id;
 
-    const offer = db.prepare('SELECT * FROM offers WHERE id = ?').get(offerId);
+    const offer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(offerId);
     if (!offer) {
       return res.status(404).json({ success: false, message: 'العرض غير موجود' });
     }
 
     if (role === 'secretary') {
-      const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
+      const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
       if (offer.clinic_id && sec?.clinic_id && offer.clinic_id !== sec.clinic_id) {
         return res.status(403).json({ success: false, message: 'غير مصرح لك بتعديل عروض عيادة أخرى' });
       }
@@ -638,7 +643,7 @@ router.post('/:id/images', authenticate, (req, res) => {
         return res.status(400).json({ success: false, message: 'لم يتم رفع أي صورة' });
       }
 
-      const existingCount = db.prepare('SELECT COUNT(*) as count FROM offer_images WHERE offer_id = ?').get(offerId)?.count || 0;
+      const existingCount = (await db.prepare('SELECT COUNT(*) as count FROM offer_images WHERE offer_id = ?').get(offerId))?.count || 0;
       if (existingCount + req.files.length > 3) {
         for (const file of req.files) safeDeleteFile(file.path);
         return res.status(400).json({
@@ -652,7 +657,7 @@ router.post('/:id/images', authenticate, (req, res) => {
 
       try {
         // احسب sort_order التالي
-        const lastOrder = db.prepare(`
+        const lastOrder = await db.prepare(`
           SELECT MAX(sort_order) as max_order FROM offer_images WHERE offer_id = ?
         `).get(offerId);
         let nextOrder = (lastOrder?.max_order || 0) + 1;
@@ -674,7 +679,7 @@ router.post('/:id/images', authenticate, (req, res) => {
           }
 
           // 🛡️ 2. إعادة ترميز بـ sharp (يحذف أي شيء مخفي + يفحص الصحة)
-          const finalName = `offer_${offerId}_${Date.now()}_${Math.round(Math.random() * 1e9)}.jpg`;
+          const finalName = `offer_${offerId}_${crypto.randomUUID()}.jpg`;
           const finalPath = path.join(OFFERS_UPLOAD_DIR, finalName);
 
           const reencodeResult = await sanitizeAndReencodeImage(tempPath, finalPath);
@@ -691,12 +696,12 @@ router.post('/:id/images', authenticate, (req, res) => {
 
           // 🛡️ 3. حفظ في قاعدة البيانات
           const relativePath = `/uploads/offers/${finalName}`;
-          const result = insert.run(offerId, relativePath, nextOrder);
+          const result = await insert.run(offerId, relativePath, nextOrder);
 
           inserted.push({
             id: result.lastInsertRowid,
             image_path: relativePath,
-            sort_order: nextOrder,
+            sort_order: nextOrder
           });
           nextOrder++;
         }
@@ -705,7 +710,7 @@ router.post('/:id/images', authenticate, (req, res) => {
           success: true,
           message: `تم رفع ${inserted.length} صورة${failed.length > 0 ? ` (فشل ${failed.length})` : ''}`,
           data: inserted,
-          failed,
+          failed
         });
       } catch (dbErr) {
         console.error('DB error:', dbErr);
@@ -719,9 +724,9 @@ router.post('/:id/images', authenticate, (req, res) => {
 });
 
 // ==================== 🆕 حذف صورة ====================
-router.delete('/images/:imageId', authenticate, authorize('admin'), (req, res) => {
+router.delete('/images/:imageId', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const image = db.prepare('SELECT * FROM offer_images WHERE id = ?').get(req.params.imageId);
+    const image = await db.prepare('SELECT * FROM offer_images WHERE id = ?').get(req.params.imageId);
     if (!image) {
       return res.status(404).json({ success: false, message: 'الصورة غير موجودة' });
     }
@@ -735,7 +740,7 @@ router.delete('/images/:imageId', authenticate, authorize('admin'), (req, res) =
     }
 
     // احذف من قاعدة البيانات
-    db.prepare('DELETE FROM offer_images WHERE id = ?').run(req.params.imageId);
+    await db.prepare('DELETE FROM offer_images WHERE id = ?').run(req.params.imageId);
 
     res.json({ success: true, message: 'تم حذف الصورة' });
   } catch (err) {
@@ -745,13 +750,13 @@ router.delete('/images/:imageId', authenticate, authorize('admin'), (req, res) =
 });
 
 // ==================== حذف عرض ====================
-router.delete('/:id', authenticate, authorize('admin'), (req, res) => {
+router.delete('/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
     const offerId = req.params.id;
 
     // احذف صور العرض من القرص
     try {
-      const images = db.prepare('SELECT image_path FROM offer_images WHERE offer_id = ?').all(offerId);
+      const images = await db.prepare('SELECT image_path FROM offer_images WHERE offer_id = ?').all(offerId);
       for (const img of images) {
         const filePath = path.join(__dirname, '../..', img.image_path);
         safeDeleteFile(filePath);
@@ -761,7 +766,7 @@ router.delete('/:id', authenticate, authorize('admin'), (req, res) => {
     }
 
     // احذف العرض (offer_images تُحذف تلقائياً بسبب CASCADE)
-    db.prepare('DELETE FROM offers WHERE id = ?').run(offerId);
+    await db.prepare('DELETE FROM offers WHERE id = ?').run(offerId);
 
     res.json({ success: true, message: 'تم حذف العرض وصوره' });
   } catch (err) {
@@ -770,14 +775,14 @@ router.delete('/:id', authenticate, authorize('admin'), (req, res) => {
 });
 
 // ==================== موافقة واعتماد عرض (للأدمن) ====================
-router.patch('/:id/approve', authenticate, authorize('admin'), (req, res) => {
+router.patch('/:id/approve', authenticate, authorize('admin'), async (req, res) => {
   try {
-    const offer = db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
+    const offer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
     if (!offer) {
       return res.status(404).json({ success: false, message: 'العرض غير موجود' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE offers
       SET status = 'approved', is_active = 1, rejection_reason = NULL
       WHERE id = ?
@@ -786,7 +791,7 @@ router.patch('/:id/approve', authenticate, authorize('admin'), (req, res) => {
     // إشعار للسكرتيرة أو منشئ العرض
     if (offer.created_by) {
       try {
-        createNotification(
+        await createNotification(
           offer.created_by,
           offer.created_by_role || 'secretary',
           'تمت الموافقة على عرضك الطبي ✅',
@@ -799,14 +804,14 @@ router.patch('/:id/approve', authenticate, authorize('admin'), (req, res) => {
 
     // 📢 إشعار لجميع المرضى باعتماد العرض الطبي
     try {
-      const activePatients = db.prepare('SELECT id FROM patients WHERE is_active = 1').all();
+      const activePatients = await db.prepare("SELECT id FROM patients WHERE (is_blocked = 0 OR is_blocked IS NULL) AND status = 'approved'").all();
       const notifTitle = `عرض طبي جديد: ${offer.title} 🎁`;
-      const notifBody = offer.discount_percent
-        ? `خصم ${offer.discount_percent}% متاح الآن! احجز موعدك واستفد من العرض.`
-        : `عرض جديد متاح الآن في التطبيق. اطلع على التفاصيل واحجز موعدك.`;
+      const notifBody = offer.discount_percent ?
+      `خصم ${offer.discount_percent}% متاح الآن! احجز موعدك واستفد من العرض.` :
+      `عرض جديد متاح الآن في التطبيق. اطلع على التفاصيل واحجز موعدك.`;
 
       for (const p of activePatients) {
-        createNotification(
+        await createNotification(
           p.id,
           'patient',
           notifTitle,
@@ -826,14 +831,14 @@ router.patch('/:id/approve', authenticate, authorize('admin'), (req, res) => {
 });
 
 // ==================== تكرار/تجديد عرض مكتمل (للسكرتيرة والأدمن) ====================
-router.post('/:id/repeat', authenticate, (req, res) => {
+router.post('/:id/repeat', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (role !== 'secretary' && role !== 'admin') {
       return res.status(403).json({ success: false, message: 'غير مصرح لك بتكرار العروض' });
     }
 
-    const oldOffer = db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
+    const oldOffer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
     if (!oldOffer) {
       return res.status(404).json({ success: false, message: 'العرض غير موجود' });
     }
@@ -855,7 +860,7 @@ router.post('/:id/repeat', authenticate, (req, res) => {
     const initialStatus = role === 'admin' ? 'approved' : 'pending';
     const initialActive = role === 'admin' ? 1 : 0;
 
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO offers 
       (title, description, doctor_id, clinic_id, original_price, 
        discounted_price, discount_percent, image_url, start_date, end_date, created_by,
@@ -880,9 +885,9 @@ router.post('/:id/repeat', authenticate, (req, res) => {
     const newOfferId = result.lastInsertRowid;
 
     // نسخ صور العرض السابق إن وجدت
-    const oldImages = db.prepare('SELECT image_path, sort_order FROM offer_images WHERE offer_id = ?').all(oldOffer.id);
+    const oldImages = await db.prepare('SELECT image_path, sort_order FROM offer_images WHERE offer_id = ?').all(oldOffer.id);
     for (const img of oldImages) {
-      db.prepare(`
+      await db.prepare(`
         INSERT INTO offer_images (offer_id, image_path, sort_order)
         VALUES (?, ?, ?)
       `).run(newOfferId, img.image_path, img.sort_order);
@@ -891,9 +896,9 @@ router.post('/:id/repeat', authenticate, (req, res) => {
     // إشعار للأدمن
     if (role === 'secretary') {
       try {
-        const admins = db.prepare('SELECT id FROM admins WHERE is_active = 1').all();
+        const admins = await db.prepare('SELECT id FROM admins WHERE is_active = 1').all();
         for (const adm of admins) {
-          createNotification(
+          await createNotification(
             adm.id,
             'admin',
             'تكرار عرض طبي بانتظار الاعتماد 🏷️',
@@ -905,11 +910,11 @@ router.post('/:id/repeat', authenticate, (req, res) => {
       } catch (_) {}
     }
 
-    const newOffer = db.prepare('SELECT * FROM offers WHERE id = ?').get(newOfferId);
+    const newOffer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(newOfferId);
     res.status(201).json({
       success: true,
       message: role === 'secretary' ? 'تم تكرار العرض بنجاح وإرساله للإدارة للموافقة عليه ⏳' : 'تم تكرار العرض بنجاح ✅',
-      data: enrichOfferWithImages(newOffer)
+      data: await enrichOfferWithImages(newOffer)
     });
   } catch (err) {
     console.error('خطأ في تكرار العرض:', err);
@@ -918,15 +923,15 @@ router.post('/:id/repeat', authenticate, (req, res) => {
 });
 
 // ==================== رفض عرض (للأدمن) ====================
-router.patch('/:id/reject', authenticate, authorize('admin'), (req, res) => {
+router.patch('/:id/reject', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { reason } = req.body;
-    const offer = db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
+    const offer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(req.params.id);
     if (!offer) {
       return res.status(404).json({ success: false, message: 'العرض غير موجود' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE offers
       SET status = 'rejected', is_active = 0, rejection_reason = ?
       WHERE id = ?
@@ -934,7 +939,7 @@ router.patch('/:id/reject', authenticate, authorize('admin'), (req, res) => {
 
     if (offer.created_by) {
       try {
-        createNotification(
+        await createNotification(
           offer.created_by,
           offer.created_by_role || 'secretary',
           'تنبيه حول العرض الطبي ⚠️',
@@ -956,9 +961,9 @@ router.patch('/:id/reject', authenticate, authorize('admin'), (req, res) => {
 // POST /api/v1/offers/:id/book
 
 // 🔒 دالة حجز العرض الطبي بالمعاملة الذرية الصارمة لمنع تجاوز السعة
-const executeOfferBookingTx = db.transaction((offerId, patientId, notes, maxCap) => {
+const executeOfferBookingTx = db.transaction(async (offerId, patientId, notes, maxCap) => {
   // 1. زيادة العداد ذرياً بشرط عدم تجاوز السعة القصوى
-  const updateCap = db.prepare(`
+  const updateCap = await db.prepare(`
     UPDATE offers
     SET booked_count = booked_count + 1,
         status = CASE WHEN booked_count + 1 >= ? THEN 'completed' ELSE status END,
@@ -971,7 +976,7 @@ const executeOfferBookingTx = db.transaction((offerId, patientId, notes, maxCap)
   }
 
   // 2. إدراج الحجز
-  const ins = db.prepare(`
+  const ins = await db.prepare(`
     INSERT INTO offer_bookings (offer_id, patient_id, status, notes)
     VALUES (?, ?, 'confirmed', ?)
   `).run(offerId, patientId, notes || null);
@@ -979,7 +984,7 @@ const executeOfferBookingTx = db.transaction((offerId, patientId, notes, maxCap)
   return ins.lastInsertRowid;
 });
 
-router.post('/:id/book', authenticate, (req, res) => {
+router.post('/:id/book', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (role !== 'patient') {
@@ -990,7 +995,7 @@ router.post('/:id/book', authenticate, (req, res) => {
     const patientId = req.user.id;
     const { notes } = req.body;
 
-    const offer = db.prepare('SELECT * FROM offers WHERE id = ?').get(offerId);
+    const offer = await db.prepare('SELECT * FROM offers WHERE id = ?').get(offerId);
     if (!offer) {
       return res.status(404).json({ success: false, message: 'العرض غير موجود' });
     }
@@ -1008,7 +1013,7 @@ router.post('/:id/book', authenticate, (req, res) => {
     const maxCap = Number(offer.max_capacity || 50);
 
     if (currentBooked >= maxCap) {
-      db.prepare("UPDATE offers SET status = 'completed', is_active = 0 WHERE id = ?").run(offerId);
+      await db.prepare("UPDATE offers SET status = 'completed', is_active = 0 WHERE id = ?").run(offerId);
       return res.status(400).json({
         success: false,
         message: 'عذراً، اكتملت السعة القصوى المحددة لهذا العرض الطبي (مكتمل بالكامل).'
@@ -1016,14 +1021,14 @@ router.post('/:id/book', authenticate, (req, res) => {
     }
 
     // التحقق من الحجز المسبق لنفس المريض
-    const alreadyBooked = db.prepare('SELECT id FROM offer_bookings WHERE offer_id = ? AND patient_id = ?').get(offerId, patientId);
+    const alreadyBooked = await db.prepare('SELECT id FROM offer_bookings WHERE offer_id = ? AND patient_id = ?').get(offerId, patientId);
     if (alreadyBooked) {
       return res.status(400).json({ success: false, message: 'لقد قمت بحجز هذا العرض الطبي مسبقاً' });
     }
 
     let bookingId;
     try {
-      bookingId = executeOfferBookingTx(offerId, patientId, notes || null, maxCap);
+      bookingId = await executeOfferBookingTx(offerId, patientId, notes || null, maxCap);
     } catch (txErr) {
       if (txErr.message === 'OFFER_FULL') {
         return res.status(409).json({
@@ -1040,7 +1045,7 @@ router.post('/:id/book', authenticate, (req, res) => {
 
     // إشعار المريض
     try {
-      createNotification(
+      await createNotification(
         patientId,
         'patient',
         'تأكيد حجز العرض الطبي بنجاح 🏷️',
@@ -1054,7 +1059,7 @@ router.post('/:id/book', authenticate, (req, res) => {
       success: true,
       message: 'تم حجز العرض الطبي بنجاح 🎉',
       data: {
-        booking_id: ins.lastInsertRowid,
+        booking_id: bookingId,
         offer_id: offerId,
         booked_count: newBookedCount,
         max_capacity: maxCap,

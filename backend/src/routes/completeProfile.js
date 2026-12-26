@@ -10,9 +10,9 @@ const router = express.Router();
 // ═══════════════════════════════════════════
 // Helper: جلب إعداد
 // ═══════════════════════════════════════════
-function getSetting(key, defaultValue = null) {
+async function getSetting(key, defaultValue = null) {
   try {
-    const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+    const row = await db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
     return row ? row.value : defaultValue;
   } catch (e) {
     return defaultValue;
@@ -44,13 +44,13 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
     const {
       specialty,
       phone,
-      clinic_id,        // ← جديد
+      clinic_id, // ← جديد
       governorate,
       address,
       bio,
       experience_years,
       consultation_fee,
-      password          // ← كلمة المرور (اختياري)
+      password // ← كلمة المرور (اختياري)
     } = req.body;
 
     // التحقق من الإلزامي
@@ -71,7 +71,7 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
     // التحقق من العيادة (اختياري — إذا لم تُوجد عيادات)
     let clinicName = null;
     if (clinic_id) {
-      const clinic = db.prepare('SELECT id, name FROM clinics WHERE id = ? AND is_active = 1').get(clinic_id);
+      const clinic = await db.prepare('SELECT id, name FROM clinics WHERE id = ? AND is_active = 1').get(clinic_id);
       if (!clinic) {
         return res.status(400).json({
           success: false,
@@ -82,8 +82,8 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
     }
 
     // التحقق من سعر الاستشارة
-    const minFee = Number(getSetting('min_booking_fee', '0'));
-    const maxFee = Number(getSetting('max_booking_fee', '100000'));
+    const minFee = Number(await getSetting('min_booking_fee', '0'));
+    const maxFee = Number(await getSetting('max_booking_fee', '100000'));
     const fee = Number(consultation_fee) || 0;
 
     if (fee < minFee || fee > maxFee) {
@@ -95,8 +95,8 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
 
     // التحقق من عدم التكرار
     const cleanPhone = phone.replace(/^(\+?967)/, '');
-// ✅ فحص تكرار phone في جدول doctors
-    const phoneCheck = checkPhoneExists('doctors', cleanPhone, req.user.id);
+    // ✅ فحص تكرار phone في جدول doctors
+    const phoneCheck = await checkPhoneExists('doctors', cleanPhone, req.user.id);
     if (phoneCheck.exists) {
       return res.status(400).json({
         success: false,
@@ -109,7 +109,7 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
     if (password && String(password).trim().length >= 6) {
       passwordHash = bcrypt.hashSync(String(password), 12);
     }
-    const existing = db.prepare(
+    const existing = await db.prepare(
       'SELECT id FROM doctors WHERE phone = ? AND id != ?'
     ).get(cleanPhone, req.user.id);
 
@@ -120,16 +120,16 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
       });
     }
 
-    const existingDoc = db.prepare('SELECT * FROM doctors WHERE id = ?').get(req.user.id);
-    const finalFee = (existingDoc && existingDoc.consultation_fee !== null && Number(existingDoc.consultation_fee) > 0)
-      ? Number(existingDoc.consultation_fee)
-      : fee;
-    const finalStatus = (existingDoc && existingDoc.status === 'approved') ? 'approved' : 'pending';
+    const existingDoc = await db.prepare('SELECT * FROM doctors WHERE id = ?').get(req.user.id);
+    const finalFee = existingDoc && existingDoc.consultation_fee !== null && Number(existingDoc.consultation_fee) > 0 ?
+    Number(existingDoc.consultation_fee) :
+    fee;
+    const finalStatus = existingDoc && existingDoc.status === 'approved' ? 'approved' : 'pending';
 
-    const targetClinicId = clinic_id ? Number(clinic_id) : (existingDoc ? existingDoc.clinic_id : null);
+    const targetClinicId = clinic_id ? Number(clinic_id) : existingDoc ? existingDoc.clinic_id : null;
 
     // تحديث
-    db.prepare(`
+    await db.prepare(`
       UPDATE doctors
       SET full_name = COALESCE(?, full_name),
           specialty = ?,
@@ -167,8 +167,8 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
     // ═══════════════════════════════════════════
     if (targetClinicId) {
       try {
-        db.prepare('INSERT OR IGNORE INTO doctor_clinics (doctor_id, clinic_id) VALUES (?, ?)')
-          .run(req.user.id, targetClinicId);
+        await db.prepare('INSERT OR IGNORE INTO doctor_clinics (doctor_id, clinic_id) VALUES (?, ?)').
+        run(req.user.id, targetClinicId);
         console.log("✅ [doctor_clinics] ربط الطبيب " + req.user.id + " بالعيادة " + targetClinicId);
       } catch (e) {
         console.error('⚠️ فشل ربط الطبيب بالعيادة:', e.message);
@@ -177,10 +177,10 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
 
     // تسجيل أو تحديث طلب التسجيل دون إنشاء طلبات مكررة
     try {
-      const currentDoc = db.prepare('SELECT status FROM doctors WHERE id = ?').get(req.user.id);
+      const currentDoc = await db.prepare('SELECT status FROM doctors WHERE id = ?').get(req.user.id);
       const isAlreadyApproved = currentDoc && currentDoc.status === 'approved';
 
-      const existingRR = db.prepare(
+      const existingRR = await db.prepare(
         "SELECT id FROM registration_requests WHERE type = 'doctor' AND user_id = ?"
       ).get(req.user.id);
 
@@ -193,20 +193,20 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
       });
 
       if (existingRR) {
-        db.prepare(`
+        await db.prepare(`
           UPDATE registration_requests
           SET data = ?,
               status = CASE WHEN ? = 1 THEN 'approved' ELSE status END
           WHERE id = ?
         `).run(rrData, isAlreadyApproved ? 1 : 0, existingRR.id);
       } else if (!isAlreadyApproved) {
-        const rrRes = db.prepare(`
+        const rrRes = await db.prepare(`
           INSERT INTO registration_requests (type, user_id, data, status)
           VALUES ('doctor', ?, ?, 'pending')
         `).run(req.user.id, rrData);
 
         // 🔔 إشعار الإدارة بطلب اعتماد طبيب جديد
-        notifyAdmins(
+        await notifyAdmins(
           'طلب اعتماد طبيب جديد 🩺',
           `قام د. ${req.body.full_name || 'طبيب جديد'} (${specialty || 'طبيب'}) بإكمال بياناته وهو بانتظار الاعتماد.`,
           'doctor_registration_request',
@@ -217,9 +217,9 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
       // 🔔 إشعار سكرتيرة العيادة إذا انضم لعيادة
       if (targetClinicId && !isAlreadyApproved) {
         try {
-          const secretaries = db.prepare('SELECT id FROM secretaries WHERE clinic_id = ? AND is_active = 1').all(targetClinicId);
+          const secretaries = await db.prepare('SELECT id FROM secretaries WHERE clinic_id = ? AND is_active = 1').all(targetClinicId);
           for (const sec of secretaries) {
-            createNotification(
+            await createNotification(
               sec.id,
               'secretary',
               'طلب انضمام طبيب للعيادة 🩺',
@@ -232,7 +232,7 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
       }
     } catch (e) {}
 
-    const updatedUser = db.prepare('SELECT * FROM doctors WHERE id = ?').get(req.user.id);
+    const updatedUser = await db.prepare('SELECT * FROM doctors WHERE id = ?').get(req.user.id);
     const userData = {
       id: updatedUser ? updatedUser.id : req.user.id,
       full_name: updatedUser ? updatedUser.full_name : req.body.full_name,
@@ -249,7 +249,7 @@ router.post('/doctors/complete-profile', authenticate, async (req, res) => {
 
     res.json({
       success: true,
-      message: (updatedUser && updatedUser.status === 'approved') ? 'تم إكمال وتحديث بياناتك بنجاح 🩺' : 'تم إكمال بياناتك بنجاح. حسابك قيد المراجعة والاعتماد ⏳',
+      message: updatedUser && updatedUser.status === 'approved' ? 'تم إكمال وتحديث بياناتك بنجاح 🩺' : 'تم إكمال بياناتك بنجاح. حسابك قيد المراجعة والاعتماد ⏳',
       status: userData.status,
       data: userData,
       user: userData
@@ -279,14 +279,14 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
 
     const {
       phone,
-      clinic_mode,       // 'create' أو 'join'
-      clinic_name,       // للإنشاء
-      clinic_id,         // للانضمام
+      clinic_mode, // 'create' أو 'join'
+      clinic_name, // للإنشاء
+      clinic_id, // للانضمام
       governorate,
       address,
       google_maps_url,
       notes,
-      password          // ← كلمة المرور (اختياري)
+      password // ← كلمة المرور (اختياري)
     } = req.body;
 
     // التحقق من الإلزامي
@@ -300,8 +300,8 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
 
     let mode = clinic_mode;
     if (!mode) {
-      if (clinic_id) mode = 'join';
-      else if (clinic_name) mode = 'create';
+      if (clinic_id) mode = 'join';else
+      if (clinic_name) mode = 'create';
     }
 
     if (!mode || !['create', 'join'].includes(mode)) {
@@ -314,7 +314,7 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
     let finalClinicId = null;
 
     // ✅ فحص تكرار phone في جدول secretaries
-    const secPhoneCheck = checkPhoneExists('secretaries', phone.replace(/^(\+?967)/, ''), req.user.id);
+    const secPhoneCheck = await checkPhoneExists('secretaries', phone.replace(/^(\+?967)/, ''), req.user.id);
     if (secPhoneCheck.exists) {
       return res.status(400).json({
         success: false,
@@ -331,7 +331,7 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
     // إنشاء عيادة جديدة
     // ═══════════════════════════════════════════
     if (mode === 'create') {
-      const currentSec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
+      const currentSec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(req.user.id);
       if (currentSec && currentSec.clinic_id) {
         return res.status(400).json({
           success: false,
@@ -361,7 +361,7 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
       }
 
       // هل الاسم موجود؟
-      const existingClinic = db.prepare(
+      const existingClinic = await db.prepare(
         'SELECT id FROM clinics WHERE name = ?'
       ).get(clinic_name.trim());
 
@@ -372,7 +372,7 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
         });
       }
 
-      const result = db.prepare(`
+      const result = await db.prepare(`
         INSERT INTO clinics (name, governorate, address, phone, notes, google_maps_url, is_active)
         VALUES (?, ?, ?, ?, ?, ?, 0)
       `).run(
@@ -398,8 +398,8 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
         });
       }
 
-      const clinic = db.prepare('SELECT id, is_active FROM clinics WHERE id = ?')
-        .get(clinic_id);
+      const clinic = await db.prepare('SELECT id, is_active FROM clinics WHERE id = ?').
+      get(clinic_id);
 
       if (!clinic) {
         return res.status(404).json({
@@ -411,14 +411,14 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
       finalClinicId = clinic_id;
     }
 
-    const existingSec = db.prepare('SELECT * FROM secretaries WHERE id = ?').get(req.user.id);
+    const existingSec = await db.prepare('SELECT * FROM secretaries WHERE id = ?').get(req.user.id);
     if (existingSec && existingSec.clinic_id) {
       // 🔒 لا يمكن للسكرتيرة تغيير عيادتها إلا من قبل الأدمن
       finalClinicId = existingSec.clinic_id;
 
       // فحص بيانات العيادة الحالية:
       // يمكنها تعديل بروفايل العيادة مرة واحدة فقط، وبعد حفظ واستكمال كل المعلومات لا يمكنها تعديلها، فقط يمكنها إضافة المعلومات الناقصة
-      const existingClinic = db.prepare('SELECT * FROM clinics WHERE id = ?').get(finalClinicId);
+      const existingClinic = await db.prepare('SELECT * FROM clinics WHERE id = ?').get(finalClinicId);
       if (existingClinic) {
         const updateClinicParts = [];
         const updateClinicParams = [];
@@ -442,15 +442,15 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
 
         if (updateClinicParts.length > 0) {
           updateClinicParams.push(finalClinicId);
-          db.prepare(`UPDATE clinics SET ${updateClinicParts.join(', ')} WHERE id = ?`).run(...updateClinicParams);
+          await db.prepare(`UPDATE clinics SET ${updateClinicParts.join(', ')} WHERE id = ?`).run(...updateClinicParams);
           console.log(`✅ [Clinic] تم إكمال الحقول الناقصة فقط للعيادة ${finalClinicId}`);
         }
       }
     }
-    const finalSecStatus = (existingSec && existingSec.status === 'approved') ? 'approved' : 'pending';
+    const finalSecStatus = existingSec && existingSec.status === 'approved' ? 'approved' : 'pending';
 
     // تحديث السكرتيرة (الحقول المكتملة لا تُستبدل إلا إذا كانت ناقصة)
-    db.prepare(`
+    await db.prepare(`
       UPDATE secretaries
       SET full_name = COALESCE(?, full_name),
           phone = ?,
@@ -481,7 +481,7 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
     // ═══════════════════════════════════════════
     try {
       // فحص وجود سجل سابق
-      const existingRR = db.prepare(
+      const existingRR = await db.prepare(
         "SELECT id FROM registration_requests WHERE type = 'secretary' AND user_id = ?"
       ).get(req.user.id);
 
@@ -492,12 +492,12 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
         method: 'complete_profile'
       });
 
-      const currentSec = db.prepare('SELECT status FROM secretaries WHERE id = ?').get(req.user.id);
+      const currentSec = await db.prepare('SELECT status FROM secretaries WHERE id = ?').get(req.user.id);
       const isAlreadyApproved = currentSec && currentSec.status === 'approved';
 
       if (existingRR) {
         // تحديث السجل الموجود مع الحفاظ على التوثيق إن كان موثقاً
-        db.prepare(`
+        await db.prepare(`
           UPDATE registration_requests
           SET status = CASE WHEN ? = 1 THEN 'approved' ELSE status END,
               data = ?
@@ -506,14 +506,14 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
         console.log(`✅ [RR] تحديث سجل السكرتيرة ${req.user.id} (RR.id=${existingRR.id})`);
       } else if (!isAlreadyApproved) {
         // إنشاء سجل جديد فقط إذا لم تكن السكرتيرة معتمدة مسبقاً
-        const result = db.prepare(`
+        const result = await db.prepare(`
           INSERT INTO registration_requests (type, user_id, data, status)
           VALUES ('secretary', ?, ?, 'pending')
         `).run(req.user.id, rrData);
         console.log(`✅ [RR] إنشاء سجل للسكرتيرة ${req.user.id} (RR.id=${result.lastInsertRowid})`);
 
         // 🔔 إشعار الإدارة بطلب اعتماد سكرتيرة جديدة
-        notifyAdmins(
+        await notifyAdmins(
           'طلب اعتماد سكرتيرة جديدة 📋',
           `قامت السكرتيرة ${req.user.full_name || req.body.full_name || 'جديدة'} بإكمال بياناتها وهي بانتظار الاعتماد.`,
           'secretary_registration_request',
@@ -525,7 +525,7 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
       // لا نوقف الطلب — الحفظ الأساسي نجح
     }
 
-    const updatedSec = db.prepare('SELECT * FROM secretaries WHERE id = ?').get(req.user.id);
+    const updatedSec = await db.prepare('SELECT * FROM secretaries WHERE id = ?').get(req.user.id);
     const secData = {
       id: updatedSec ? updatedSec.id : req.user.id,
       full_name: updatedSec ? updatedSec.full_name : req.body.full_name,
@@ -539,7 +539,7 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
 
     res.json({
       success: true,
-      message: (updatedSec && updatedSec.status === 'approved') ? 'تم إكمال وتحديث بياناتك بنجاح' : 'تم إكمال بياناتك بنجاح. حسابك قيد المراجعة والاعتماد ⏳',
+      message: updatedSec && updatedSec.status === 'approved' ? 'تم إكمال وتحديث بياناتك بنجاح' : 'تم إكمال بياناتك بنجاح. حسابك قيد المراجعة والاعتماد ⏳',
       status: secData.status,
       clinic_id: finalClinicId,
       data: secData,
@@ -559,9 +559,9 @@ router.post('/secretaries/complete-profile', authenticate, async (req, res) => {
 // GET /clinics/list-for-join
 //    قائمة العيادات للانضمام
 // ═══════════════════════════════════════════
-router.get('/clinics/list-for-join', (req, res) => {
+router.get('/clinics/list-for-join', async (req, res) => {
   try {
-    const clinics = db.prepare(`
+    const clinics = await db.prepare(`
       SELECT id, name, governorate, address, google_maps_url, is_active
       FROM clinics
       ORDER BY name
@@ -583,23 +583,23 @@ router.get('/clinics/list-for-join', (req, res) => {
 // POST /clinics/create
 //    إنشاء عيادة جديدة عند إكمال الملف
 // ═══════════════════════════════════════════
-router.post('/clinics/create', (req, res) => {
+router.post('/clinics/create', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { name, governorate, address, phone, google_maps_url } = req.body;
     if (!name || !name.trim()) {
       return res.status(400).json({ success: false, message: 'اسم العيادة مطلوب' });
     }
     const cleanName = name.trim();
-    const existing = db.prepare('SELECT id, name, governorate, address, google_maps_url FROM clinics WHERE name = ?').get(cleanName);
+    const existing = await db.prepare('SELECT id, name, governorate, address, google_maps_url FROM clinics WHERE name = ?').get(cleanName);
     if (existing) {
       return res.json({ success: true, message: 'العيادة موجودة مسبقاً', data: existing });
     }
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO clinics (name, governorate, address, phone, google_maps_url, is_active)
       VALUES (?, ?, ?, ?, ?, 1)
     `).run(cleanName, governorate || 'صنعاء', address || null, phone || null, google_maps_url || null);
 
-    const clinic = db.prepare('SELECT id, name, governorate, address, google_maps_url FROM clinics WHERE id = ?').get(result.lastInsertRowid);
+    const clinic = await db.prepare('SELECT id, name, governorate, address, google_maps_url FROM clinics WHERE id = ?').get(result.lastInsertRowid);
     res.status(201).json({ success: true, message: 'تم إنشاء العيادة بنجاح', data: clinic });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

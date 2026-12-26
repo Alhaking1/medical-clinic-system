@@ -11,9 +11,12 @@ const IV_LENGTH = 12; // 96 bits recommended for GCM
 const AUTH_TAG_LENGTH = 16; // 128 bits
 const PREFIX = 'enc:gcm:v1:';
 
-// توليد مفتاح تشفير 256-بت ثابت وموثوق
+// توليد مفتاح تشفير 256-بت من متغيرات البيئة فقط
 function getMasterKey() {
-  const secretSource = process.env.CHAT_ENCRYPTION_KEY || process.env.JWT_SECRET || 'tabeebak-medical-secure-key-2026';
+  const secretSource = process.env.CHAT_ENCRYPTION_KEY || process.env.JWT_SECRET;
+  if (!secretSource) {
+    throw new Error('CHAT_ENCRYPTION_KEY or JWT_SECRET environment variable must be set');
+  }
   return crypto.createHash('sha256').update(secretSource).digest();
 }
 

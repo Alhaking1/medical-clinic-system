@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 
@@ -7,18 +7,18 @@ const router = express.Router();
 // ═══════════════════════════════════════════
 // Helper: التحقق من صلاحية المستخدم على الطبيب
 // ═══════════════════════════════════════════
-function canAccessDoctor(user, doctorId) {
+async function canAccessDoctor(user, doctorId) {
   if (user.type === 'admin') return true;
   if (user.type === 'doctor') return user.id === Number(doctorId);
 
   if (user.type === 'secretary') {
-    const secretary = db.prepare(
+    const secretary = await db.prepare(
       'SELECT clinic_id FROM secretaries WHERE id = ?'
     ).get(user.id);
 
     if (!secretary || !secretary.clinic_id) return false;
 
-    const doctor = db.prepare(`
+    const doctor = await db.prepare(`
       SELECT d.id FROM doctors d
       LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
       WHERE d.id = ?
@@ -34,9 +34,9 @@ function canAccessDoctor(user, doctorId) {
 // ═══════════════════════════════════════════
 // Helper: توليد رقم الطابور التالي
 // ═══════════════════════════════════════════
-function getNextQueueNumber(doctorId) {
+async function getNextQueueNumber(doctorId) {
   const today = new Date().toISOString().split('T')[0];
-  const row = db.prepare(`
+  const row = await db.prepare(`
     SELECT MAX(queue_number) as max_num
     FROM queue
     WHERE doctor_id = ?
@@ -49,7 +49,7 @@ function getNextQueueNumber(doctorId) {
 // ═══════════════════════════════════════════
 // GET /check-in/search — البحث عن حجز
 // ═══════════════════════════════════════════
-router.get('/search', authenticate, authorize('secretary', 'admin'), (req, res) => {
+router.get('/search', authenticate, authorize('secretary', 'admin'), async (req, res) => {
   try {
     const { q, doctor_id } = req.query;
 
@@ -92,11 +92,15 @@ router.get('/search', authenticate, authorize('secretary', 'admin'), (req, res) 
 
     query += ' ORDER BY a.created_at DESC LIMIT 20';
 
-    let appointments = db.prepare(query).all(...params);
+    let appointments = await db.prepare(query).all(...params);
 
     // فلترة حسب دور السكرتيرة (فقط أطباء عيادتها)
     if (req.user.type === 'secretary') {
-      appointments = appointments.filter(a => canAccessDoctor(req.user, a.doctor_id));
+      const filtered = [];
+      for (const a of appointments) {
+        if (await canAccessDoctor(req.user, a.doctor_id)) filtered.push(a);
+      }
+      appointments = filtered;
     }
 
     res.json({
@@ -113,7 +117,7 @@ router.get('/search', authenticate, authorize('secretary', 'admin'), (req, res) 
 // ═══════════════════════════════════════════
 // GET /check-in/today — حجوزات اليوم
 // ═══════════════════════════════════════════
-router.get('/today', authenticate, authorize('secretary', 'admin', 'doctor'), (req, res) => {
+router.get('/today', authenticate, authorize('secretary', 'admin', 'doctor'), async (req, res) => {
   try {
     const { doctor_id } = req.query;
     const today = new Date().toISOString().split('T')[0];
@@ -154,11 +158,15 @@ router.get('/today', authenticate, authorize('secretary', 'admin', 'doctor'), (r
 
     query += ' ORDER BY per.start_time ASC';
 
-    let appointments = db.prepare(query).all(...params);
+    let appointments = await db.prepare(query).all(...params);
 
     // فلترة السكرتيرة
     if (req.user.type === 'secretary') {
-      appointments = appointments.filter(a => canAccessDoctor(req.user, a.doctor_id));
+      const filtered = [];
+      for (const a of appointments) {
+        if (await canAccessDoctor(req.user, a.doctor_id)) filtered.push(a);
+      }
+      appointments = filtered;
     }
 
     res.json({
@@ -167,8 +175,8 @@ router.get('/today', authenticate, authorize('secretary', 'admin', 'doctor'), (r
       meta: {
         date: today,
         total: appointments.length,
-        checked_in: appointments.filter(a => a.queue_id).length,
-        waiting: appointments.filter(a => a.queue_status === 'waiting').length
+        checked_in: appointments.filter((a) => a.queue_id).length,
+        waiting: appointments.filter((a) => a.queue_status === 'waiting').length
       }
     });
   } catch (err) {
@@ -180,7 +188,7 @@ router.get('/today', authenticate, authorize('secretary', 'admin', 'doctor'), (r
 // ═══════════════════════════════════════════
 // POST /check-in — تسجيل وصول
 // ═══════════════════════════════════════════
-router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
+router.post('/', authenticate, authorize('secretary', 'admin'), async (req, res) => {
   try {
     const { appointment_id, booking_code, phone } = req.body;
 
@@ -194,7 +202,7 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
     // البحث عن الحجز
     let appointment = null;
     if (appointment_id) {
-      appointment = db.prepare(`
+      appointment = await db.prepare(`
         SELECT a.*, p.full_name as patient_name, p.phone as patient_phone,
                d.full_name as doctor_name, per.date as period_date,
                per.start_time as period_start_time, per.end_time as period_end_time
@@ -205,7 +213,7 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
         WHERE a.id = ?
       `).get(appointment_id);
     } else if (booking_code) {
-      appointment = db.prepare(`
+      appointment = await db.prepare(`
         SELECT a.*, p.full_name as patient_name, p.phone as patient_phone,
                d.full_name as doctor_name, per.date as period_date,
                per.start_time as period_start_time, per.end_time as period_end_time
@@ -218,7 +226,7 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
     } else if (phone) {
       // آخر حجز نشط لهذا الرقم
       const cleanPhone = String(phone).replace(/^(\+?967)/, '');
-      appointment = db.prepare(`
+      appointment = await db.prepare(`
         SELECT a.*, p.full_name as patient_name, p.phone as patient_phone,
                d.full_name as doctor_name, per.date as period_date,
                per.start_time as period_start_time, per.end_time as period_end_time
@@ -249,7 +257,7 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
     }
 
     // التحقق من الصلاحية
-    if (!canAccessDoctor(req.user, appointment.doctor_id)) {
+    if (!(await canAccessDoctor(req.user, appointment.doctor_id))) {
       return res.status(403).json({
         success: false,
         message: 'غير مصرح لك بتسجيل وصول لهذا الطبيب'
@@ -257,7 +265,7 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
     }
 
     // التحقق: هل هو مسجّل مسبقاً في الطابور؟
-    const existingQueue = db.prepare(`
+    const existingQueue = await db.prepare(`
       SELECT * FROM queue
       WHERE appointment_id = ?
         AND DATE(checked_in_at) = DATE('now')
@@ -273,10 +281,10 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
     }
 
     // توليد رقم الطابور
-    const queueNumber = getNextQueueNumber(appointment.doctor_id);
+    const queueNumber = await getNextQueueNumber(appointment.doctor_id);
 
     // إضافة للطابور
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO queue
         (appointment_id, doctor_id, patient_name, patient_phone, queue_number, status)
       VALUES (?, ?, ?, ?, ?, 'waiting')
@@ -290,15 +298,15 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
 
     // تحديث حالة الحجز إلى confirmed (إذا كان pending)
     if (appointment.status === 'pending') {
-      db.prepare(`
+      await db.prepare(`
         UPDATE appointments
         SET status = 'confirmed', updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
       `).run(appointment.id);
     }
 
-    const queueItem = db.prepare('SELECT * FROM queue WHERE id = ?')
-      .get(result.lastInsertRowid);
+    const queueItem = await db.prepare('SELECT * FROM queue WHERE id = ?').
+    get(result.lastInsertRowid);
 
     res.status(201).json({
       success: true,

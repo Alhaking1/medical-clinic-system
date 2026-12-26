@@ -7,9 +7,9 @@ const router = express.Router();
 // ═══════════════════════════════════════════
 // Helper: إنشاء إشعار
 // ═══════════════════════════════════════════
-export function createNotification(userId, userType, title, body, type = 'info', data = null) {
+export async function createNotification(userId, userType, title, body, type = 'info', data = null) {
   try {
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO notifications (user_id, user_type, title, body, type, data)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(userId, userType, title, body || null, type, data ? JSON.stringify(data) : null);
@@ -25,11 +25,11 @@ export function createNotification(userId, userType, title, body, type = 'info',
 // ═══════════════════════════════════════════
 // Helper: إرسال إشعار لجميع مدراء النظام (Admins)
 // ═══════════════════════════════════════════
-export function notifyAdmins(title, body, type = 'admin_alert', data = null) {
+export async function notifyAdmins(title, body, type = 'admin_alert', data = null) {
   try {
-    const admins = db.prepare("SELECT id FROM admins WHERE is_active = 1").all();
+    const admins = await db.prepare("SELECT id FROM admins WHERE is_active = 1").all();
     for (const adm of admins) {
-      createNotification(adm.id, 'admin', title, body, type, data);
+      await createNotification(adm.id, 'admin', title, body, type, data);
     }
   } catch (err) {
     console.error('⚠️ فشل إرسال إشعار للأدمن:', err.message);
@@ -39,7 +39,7 @@ export function notifyAdmins(title, body, type = 'admin_alert', data = null) {
 // ═══════════════════════════════════════════
 // GET /notifications — إشعارات المستخدم
 // ═══════════════════════════════════════════
-router.get('/', authenticate, (req, res) => {
+router.get('/', authenticate, async (req, res) => {
   try {
     const { unread_only } = req.query;
     const uType = req.user.type || req.user.role;
@@ -57,9 +57,9 @@ router.get('/', authenticate, (req, res) => {
 
     query += ' ORDER BY created_at DESC LIMIT 50';
 
-    let notifications = db.prepare(query).all(...params);
+    let notifications = await db.prepare(query).all(...params);
 
-    const unreadCount = db.prepare(`
+    const unreadCount = await db.prepare(`
       SELECT COUNT(*) as count FROM notifications
       WHERE user_id = ? AND (user_type = ? OR user_type = ?) AND is_read = 0
     `).get(req.user.id, uType, uRole);
@@ -80,11 +80,11 @@ router.get('/', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // GET /notifications/count — عدد غير المقروء
 // ═══════════════════════════════════════════
-router.get('/count', authenticate, (req, res) => {
+router.get('/count', authenticate, async (req, res) => {
   try {
     const uType = req.user.type || req.user.role;
     const uRole = req.user.role || req.user.type;
-    const unread = db.prepare(`
+    const unread = await db.prepare(`
       SELECT COUNT(*) as count FROM notifications
       WHERE user_id = ? AND (user_type = ? OR user_type = ?) AND is_read = 0
     `).get(req.user.id, uType, uRole);
@@ -101,11 +101,11 @@ router.get('/count', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // PATCH /notifications/:id/read
 // ═══════════════════════════════════════════
-router.patch('/:id/read', authenticate, (req, res) => {
+router.patch('/:id/read', authenticate, async (req, res) => {
   try {
     const uType = req.user.type || req.user.role;
     const uRole = req.user.role || req.user.type;
-    db.prepare(`
+    await db.prepare(`
       UPDATE notifications SET is_read = 1
       WHERE id = ? AND user_id = ? AND (user_type = ? OR user_type = ?)
     `).run(req.params.id, req.user.id, uType, uRole);
@@ -119,11 +119,11 @@ router.patch('/:id/read', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // PATCH /notifications/read-all
 // ═══════════════════════════════════════════
-router.patch('/read-all', authenticate, (req, res) => {
+router.patch('/read-all', authenticate, async (req, res) => {
   try {
     const uType = req.user.type || req.user.role;
     const uRole = req.user.role || req.user.type;
-    db.prepare(`
+    await db.prepare(`
       UPDATE notifications SET is_read = 1
       WHERE user_id = ? AND (user_type = ? OR user_type = ?)
     `).run(req.user.id, uType, uRole);
@@ -138,7 +138,7 @@ router.patch('/read-all', authenticate, (req, res) => {
 // 📢 POST /notifications/broadcast
 // إرسال إشعار عام من لوحة الأدمن (المرضى، الأطباء، السكرتيرات، أو الجميع)
 // ═══════════════════════════════════════════
-router.post('/broadcast', authenticate, (req, res) => {
+router.post('/broadcast', authenticate, async (req, res) => {
   try {
     const role = req.user.role || req.user.type;
     if (role !== 'admin') {
@@ -153,18 +153,18 @@ router.post('/broadcast', authenticate, (req, res) => {
     const usersToSend = [];
 
     if (target_group === 'patients' || target_group === 'all') {
-      const patients = db.prepare('SELECT id FROM patients WHERE (is_blocked = 0 OR is_blocked IS NULL)').all();
-      patients.forEach(p => usersToSend.push({ id: p.id, type: 'patient' }));
+      const patients = await db.prepare('SELECT id FROM patients WHERE (is_blocked = 0 OR is_blocked IS NULL)').all();
+      patients.forEach((p) => usersToSend.push({ id: p.id, type: 'patient' }));
     }
 
     if (target_group === 'doctors' || target_group === 'all') {
-      const doctors = db.prepare("SELECT id FROM doctors WHERE (is_deleted = 0 OR is_deleted IS NULL)").all();
-      doctors.forEach(d => usersToSend.push({ id: d.id, type: 'doctor' }));
+      const doctors = await db.prepare("SELECT id FROM doctors WHERE (is_deleted = 0 OR is_deleted IS NULL)").all();
+      doctors.forEach((d) => usersToSend.push({ id: d.id, type: 'doctor' }));
     }
 
     if (target_group === 'secretaries' || target_group === 'all') {
-      const secs = db.prepare("SELECT id FROM secretaries").all();
-      secs.forEach(s => usersToSend.push({ id: s.id, type: 'secretary' }));
+      const secs = await db.prepare("SELECT id FROM secretaries").all();
+      secs.forEach((s) => usersToSend.push({ id: s.id, type: 'secretary' }));
     }
 
     const insertStmt = db.prepare(`
@@ -172,16 +172,16 @@ router.post('/broadcast', authenticate, (req, res) => {
       VALUES (?, ?, ?, ?, 'broadcast', ?)
     `);
 
-    const insertMany = db.transaction((list) => {
+    const insertMany = db.transaction(async (list) => {
       let count = 0;
       for (const u of list) {
-        insertStmt.run(u.id, u.type, title, message, JSON.stringify({ broadcast: true, sent_at: new Date().toISOString() }));
+        await insertStmt.run(u.id, u.type, title, message, JSON.stringify({ broadcast: true, sent_at: new Date().toISOString() }));
         count++;
       }
       return count;
     });
 
-    const totalSent = insertMany(usersToSend);
+    const totalSent = await insertMany(usersToSend);
 
     res.json({
       success: true,

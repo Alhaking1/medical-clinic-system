@@ -2,25 +2,26 @@ import express from 'express';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { createNotification } from './notifications.js';
+import { canAccessAppointment } from '../middleware/permissions.js';
 
 const router = express.Router();
 
 // ═══════════════════════════════════════════
 // Helper: التحقق من صلاحية المستخدم على الطبيب
 // ═══════════════════════════════════════════
-function canAccessDoctor(user, doctorId) {
+async function canAccessDoctor(user, doctorId) {
   if (user.type === 'admin') return true;
 
   if (user.type === 'doctor') return user.id === Number(doctorId);
 
   if (user.type === 'secretary') {
-    const secretary = db.prepare(
+    const secretary = await db.prepare(
       'SELECT clinic_id FROM secretaries WHERE id = ?'
     ).get(user.id);
 
     if (!secretary || !secretary.clinic_id) return false;
 
-    const doctor = db.prepare(`
+    const doctor = await db.prepare(`
       SELECT d.id FROM doctors d
       LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
       WHERE d.id = ?
@@ -40,26 +41,26 @@ function canAccessDoctor(user, doctorId) {
 // ═══════════════════════════════════════════
 // 🔔 الذكاء الاصطناعي للطابور: إرسال تنبيهات تقدم الطابور واقتراب الدور
 // ═══════════════════════════════════════════
-export function notifyQueueProgress(doctorId, currentQueueNumber, currentApptId = null) {
+export async function notifyQueueProgress(doctorId, currentQueueNumber, currentApptId = null) {
   try {
     const today = new Date().toISOString().split('T')[0];
 
     // 1. جلب بيانات الطبيب والعيادة
-    const doctor = db.prepare('SELECT id, full_name, clinic_name FROM doctors WHERE id = ?').get(doctorId);
-    const docName = doctor?.full_name ? ('د. ' + doctor.full_name) : 'الطبيب';
+    const doctor = await db.prepare('SELECT id, full_name, clinic_name FROM doctors WHERE id = ?').get(doctorId);
+    const docName = doctor?.full_name ? 'د. ' + doctor.full_name : 'الطبيب';
     const clinicName = doctor?.clinic_name || 'العيادة';
 
     // 2. إشعار المريض صاحب الدور الحالي (الذي حان دوره للدخول الآن)
     let currentAppt = null;
     if (currentApptId) {
-      currentAppt = db.prepare(`
+      currentAppt = await db.prepare(`
         SELECT a.*, p.id as patient_user_id, p.full_name as patient_name
         FROM appointments a
         LEFT JOIN patients p ON a.user_id = p.id
         WHERE a.id = ?
       `).get(currentApptId);
     } else {
-      currentAppt = db.prepare(`
+      currentAppt = await db.prepare(`
         SELECT a.*, p.id as patient_user_id, p.full_name as patient_name
         FROM appointments a
         LEFT JOIN patients p ON a.user_id = p.id
@@ -71,7 +72,7 @@ export function notifyQueueProgress(doctorId, currentQueueNumber, currentApptId 
     }
 
     if (currentAppt && currentAppt.patient_user_id) {
-      createNotification(
+      await createNotification(
         currentAppt.patient_user_id,
         'patient',
         '🏥 حان دورك الآن في العيادة!',
@@ -82,7 +83,7 @@ export function notifyQueueProgress(doctorId, currentQueueNumber, currentApptId 
     }
 
     // 3. إشعار المريض التالي مباشرة (المتبقي قبله مريض واحد فقط: currentQueueNumber + 1)
-    const nextAppt = db.prepare(`
+    const nextAppt = await db.prepare(`
       SELECT a.*, p.id as patient_user_id, p.full_name as patient_name
       FROM appointments a
       LEFT JOIN patients p ON a.user_id = p.id
@@ -93,7 +94,7 @@ export function notifyQueueProgress(doctorId, currentQueueNumber, currentApptId 
     `).get(doctorId, currentQueueNumber + 1, today);
 
     if (nextAppt && nextAppt.patient_user_id) {
-      createNotification(
+      await createNotification(
         nextAppt.patient_user_id,
         'patient',
         '⏳ أنت المريض التالي!',
@@ -104,7 +105,7 @@ export function notifyQueueProgress(doctorId, currentQueueNumber, currentApptId 
     }
 
     // 4. إشعار المريض الذي يبتعد بـ 3 أدوار (المتبقي قبله 3 مرضى: currentQueueNumber + 3)
-    const threeAwayAppt = db.prepare(`
+    const threeAwayAppt = await db.prepare(`
       SELECT a.*, p.id as patient_user_id, p.full_name as patient_name
       FROM appointments a
       LEFT JOIN patients p ON a.user_id = p.id
@@ -115,7 +116,7 @@ export function notifyQueueProgress(doctorId, currentQueueNumber, currentApptId 
     `).get(doctorId, currentQueueNumber + 3, today);
 
     if (threeAwayAppt && threeAwayAppt.patient_user_id) {
-      createNotification(
+      await createNotification(
         threeAwayAppt.patient_user_id,
         'patient',
         '⏱️ تنبيه: تبقّى 3 مرضى قبل دورك!',
@@ -129,9 +130,9 @@ export function notifyQueueProgress(doctorId, currentQueueNumber, currentApptId 
   }
 }
 
-function getNextQueueNumber(doctorId) {
+async function getNextQueueNumber(doctorId) {
   const today = new Date().toISOString().split('T')[0];
-  const row = db.prepare(`
+  const row = await db.prepare(`
     SELECT MAX(queue_number) as max_num
     FROM queue
     WHERE doctor_id = ?
@@ -144,7 +145,7 @@ function getNextQueueNumber(doctorId) {
 // ═══════════════════════════════════════════
 // POST /queue — إضافة مريض للطابور
 // ═══════════════════════════════════════════
-router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
+router.post('/', authenticate, authorize('secretary', 'admin'), async (req, res) => {
   try {
     const { appointment_id, doctor_id, patient_name, patient_phone } = req.body;
 
@@ -155,14 +156,14 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
       });
     }
 
-    if (!canAccessDoctor(req.user, doctor_id)) {
+    if (!(await canAccessDoctor(req.user, doctor_id))) {
       return res.status(403).json({
         success: false,
         message: 'غير مصرح لك بالوصول لهذا الطبيب'
       });
     }
 
-    const doctor = db.prepare(
+    const doctor = await db.prepare(
       'SELECT id FROM doctors WHERE id = ? AND is_deleted = 0'
     ).get(doctor_id);
 
@@ -177,7 +178,7 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
     let finalPatientPhone = patient_phone;
 
     if (appointment_id) {
-      const appointment = db.prepare(`
+      const appointment = await db.prepare(`
         SELECT a.*, p.full_name as p_name, p.phone as p_phone
         FROM appointments a
         LEFT JOIN patients p ON a.user_id = p.id
@@ -191,7 +192,7 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
         });
       }
 
-      const existing = db.prepare(`
+      const existing = await db.prepare(`
         SELECT id FROM queue
         WHERE appointment_id = ?
           AND DATE(checked_in_at) = DATE('now')
@@ -209,9 +210,9 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
       finalPatientPhone = appointment.p_phone || finalPatientPhone;
     }
 
-    const queueNumber = getNextQueueNumber(doctor_id);
+    const queueNumber = await getNextQueueNumber(doctor_id);
 
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO queue
         (appointment_id, doctor_id, patient_name, patient_phone, queue_number, status)
       VALUES (?, ?, ?, ?, ?, 'waiting')
@@ -223,8 +224,8 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
       queueNumber
     );
 
-    const queueItem = db.prepare('SELECT * FROM queue WHERE id = ?')
-      .get(result.lastInsertRowid);
+    const queueItem = await db.prepare('SELECT * FROM queue WHERE id = ?').
+    get(result.lastInsertRowid);
 
     res.status(201).json({
       success: true,
@@ -240,12 +241,12 @@ router.post('/', authenticate, authorize('secretary', 'admin'), (req, res) => {
 // ═══════════════════════════════════════════
 // GET /queue/doctor/:doctorId — طابور الطبيب
 // ═══════════════════════════════════════════
-router.get('/doctor/:doctorId', authenticate, (req, res) => {
+router.get('/doctor/:doctorId', authenticate, async (req, res) => {
   try {
     const { doctorId } = req.params;
     const { status, date } = req.query;
 
-    if (!canAccessDoctor(req.user, doctorId)) {
+    if (!(await canAccessDoctor(req.user, doctorId))) {
       return res.status(403).json({
         success: false,
         message: 'غير مصرح لك بالوصول لهذا الطابور'
@@ -291,16 +292,16 @@ router.get('/doctor/:doctorId', authenticate, (req, res) => {
         q.queue_number ASC
     `;
 
-    const queue = db.prepare(query).all(...params);
+    const queue = await db.prepare(query).all(...params);
 
     res.json({
       success: true,
       data: queue,
       meta: {
         total: queue.length,
-        waiting: queue.filter(q => q.status === 'waiting').length,
-        in_progress: queue.filter(q => q.status === 'in_progress').length,
-        done: queue.filter(q => q.status === 'done').length,
+        waiting: queue.filter((q) => q.status === 'waiting').length,
+        in_progress: queue.filter((q) => q.status === 'in_progress').length,
+        done: queue.filter((q) => q.status === 'done').length,
         date: targetDate
       }
     });
@@ -313,11 +314,11 @@ router.get('/doctor/:doctorId', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // GET /queue/doctor/:doctorId/stats — إحصائيات اليوم
 // ═══════════════════════════════════════════
-router.get('/doctor/:doctorId/stats', authenticate, (req, res) => {
+router.get('/doctor/:doctorId/stats', authenticate, async (req, res) => {
   try {
     const { doctorId } = req.params;
 
-    if (!canAccessDoctor(req.user, doctorId)) {
+    if (!(await canAccessDoctor(req.user, doctorId))) {
       return res.status(403).json({
         success: false,
         message: 'غير مصرح'
@@ -326,7 +327,7 @@ router.get('/doctor/:doctorId/stats', authenticate, (req, res) => {
 
     const today = new Date().toISOString().split('T')[0];
 
-    const stats = db.prepare(`
+    const stats = await db.prepare(`
       SELECT
         COUNT(*) as total,
         SUM(CASE WHEN status = 'waiting' THEN 1 ELSE 0 END) as waiting,
@@ -337,7 +338,7 @@ router.get('/doctor/:doctorId/stats', authenticate, (req, res) => {
         AND DATE(checked_in_at) = DATE(?)
     `).get(doctorId, today);
 
-    const appointments = db.prepare(`
+    const appointments = await db.prepare(`
       SELECT
         COUNT(*) as total,
         SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed,
@@ -363,7 +364,7 @@ router.get('/doctor/:doctorId/stats', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // PUT /queue/:id — تحديث الحالة
 // ═══════════════════════════════════════════
-router.put('/:id', authenticate, authorize('doctor', 'secretary', 'admin'), (req, res) => {
+router.put('/:id', authenticate, authorize('doctor', 'secretary', 'admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -375,7 +376,7 @@ router.put('/:id', authenticate, authorize('doctor', 'secretary', 'admin'), (req
       });
     }
 
-    const item = db.prepare('SELECT * FROM queue WHERE id = ?').get(id);
+    const item = await db.prepare('SELECT * FROM queue WHERE id = ?').get(id);
 
     if (!item) {
       return res.status(404).json({
@@ -384,7 +385,7 @@ router.put('/:id', authenticate, authorize('doctor', 'secretary', 'admin'), (req
       });
     }
 
-    if (!canAccessDoctor(req.user, item.doctor_id)) {
+    if (!(await canAccessDoctor(req.user, item.doctor_id))) {
       return res.status(403).json({
         success: false,
         message: 'غير مصرح'
@@ -403,15 +404,15 @@ router.put('/:id', authenticate, authorize('doctor', 'secretary', 'admin'), (req
     updateQuery += ' WHERE id = ?';
     updateParams.push(id);
 
-        db.prepare(updateQuery).run(...updateParams);
+    await db.prepare(updateQuery).run(...updateParams);
 
     if (status === 'in_progress') {
-      notifyQueueProgress(item.doctor_id, item.queue_number, item.appointment_id);
+      await notifyQueueProgress(item.doctor_id, item.queue_number, item.appointment_id);
     } else if (status === 'done') {
-      notifyQueueProgress(item.doctor_id, item.queue_number + 1);
+      await notifyQueueProgress(item.doctor_id, item.queue_number + 1);
     }
 
-    const updated = db.prepare('SELECT * FROM queue WHERE id = ?').get(id);
+    const updated = await db.prepare('SELECT * FROM queue WHERE id = ?').get(id);
 
     res.json({
       success: true,
@@ -427,11 +428,11 @@ router.put('/:id', authenticate, authorize('doctor', 'secretary', 'admin'), (req
 // ═══════════════════════════════════════════
 // DELETE /queue/:id — إزالة من الطابور
 // ═══════════════════════════════════════════
-router.delete('/:id', authenticate, authorize('secretary', 'admin'), (req, res) => {
+router.delete('/:id', authenticate, authorize('secretary', 'admin'), async (req, res) => {
   try {
     const { id } = req.params;
 
-    const item = db.prepare('SELECT * FROM queue WHERE id = ?').get(id);
+    const item = await db.prepare('SELECT * FROM queue WHERE id = ?').get(id);
 
     if (!item) {
       return res.status(404).json({
@@ -440,14 +441,14 @@ router.delete('/:id', authenticate, authorize('secretary', 'admin'), (req, res) 
       });
     }
 
-    if (!canAccessDoctor(req.user, item.doctor_id)) {
+    if (!(await canAccessDoctor(req.user, item.doctor_id))) {
       return res.status(403).json({
         success: false,
         message: 'غير مصرح'
       });
     }
 
-    db.prepare('DELETE FROM queue WHERE id = ?').run(id);
+    await db.prepare('DELETE FROM queue WHERE id = ?').run(id);
 
     res.json({
       success: true,
@@ -462,32 +463,32 @@ router.delete('/:id', authenticate, authorize('secretary', 'admin'), (req, res) 
 // ═══════════════════════════════════════════
 // POST /queue/:id/call — نداء المريض وإشعار الطابور
 // ═══════════════════════════════════════════
-router.post('/:id/call', authenticate, authorize('doctor', 'secretary', 'admin'), (req, res) => {
+router.post('/:id/call', authenticate, authorize('doctor', 'secretary', 'admin'), async (req, res) => {
   try {
     const { id } = req.params;
-    const item = db.prepare('SELECT * FROM queue WHERE id = ?').get(id);
+    const item = await db.prepare('SELECT * FROM queue WHERE id = ?').get(id);
     if (!item) {
       return res.status(404).json({ success: false, message: 'العنصر غير موجود في الطابور' });
     }
-    if (!canAccessDoctor(req.user, item.doctor_id)) {
+    if (!(await canAccessDoctor(req.user, item.doctor_id))) {
       return res.status(403).json({ success: false, message: 'غير مصرح' });
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE queue 
       SET status = 'in_progress', started_at = COALESCE(started_at, CURRENT_TIMESTAMP)
       WHERE id = ?
     `).run(id);
 
     if (item.appointment_id) {
-      db.prepare(`
+      await db.prepare(`
         UPDATE appointments
         SET status = 'in_progress', attendance_status = 'arrived', updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
       `).run(item.appointment_id);
     }
 
-    notifyQueueProgress(item.doctor_id, item.queue_number, item.appointment_id);
+    await notifyQueueProgress(item.doctor_id, item.queue_number, item.appointment_id);
 
     res.json({
       success: true,
@@ -502,10 +503,10 @@ router.post('/:id/call', authenticate, authorize('doctor', 'secretary', 'admin')
 // ═══════════════════════════════════════════
 // GET /queue/live-status/:appointmentId — استعلام العداد التنازلي الحي للمريض
 // ═══════════════════════════════════════════
-router.get('/live-status/:appointmentId', authenticate, (req, res) => {
+router.get('/live-status/:appointmentId', authenticate, async (req, res) => {
   try {
     const apptId = Number(req.params.appointmentId);
-    const appointment = db.prepare(`
+    const appointment = await db.prepare(`
       SELECT a.*, d.full_name as doctor_name, d.clinic_name,
              p.full_name as patient_name
       FROM appointments a
@@ -520,19 +521,23 @@ router.get('/live-status/:appointmentId', authenticate, (req, res) => {
 
     const today = new Date().toISOString().split('T')[0];
 
+    if (!(await canAccessAppointment(req.user, appointment))) {
+      return res.status(403).json({ success: false, message: 'ليس لديك صلاحية للوصول لهذا الحجز' });
+    }
+
     // Find currently serving queue number (in_progress in queue, or max done + 1)
-    const inProgressRow = db.prepare(`
+    const inProgressRow = await db.prepare(`
       SELECT queue_number FROM queue
       WHERE doctor_id = ? AND status = 'in_progress' AND DATE(checked_in_at) = DATE(?)
       ORDER BY queue_number ASC LIMIT 1
     `).get(appointment.doctor_id, today);
 
-    const maxDoneRow = db.prepare(`
+    const maxDoneRow = await db.prepare(`
       SELECT MAX(queue_number) as max_done FROM queue
       WHERE doctor_id = ? AND status = 'done' AND DATE(checked_in_at) = DATE(?)
     `).get(appointment.doctor_id, today);
 
-    const currentServing = inProgressRow?.queue_number || ((maxDoneRow?.max_done || 0) + 1);
+    const currentServing = inProgressRow?.queue_number || (maxDoneRow?.max_done || 0) + 1;
     const myQueue = appointment.queue_number || 1;
     const patientsAhead = Math.max(0, myQueue - currentServing);
     const avgConsultationMinutes = 12; // متوسط كشف 12 دقيقة لكل مريض
@@ -571,18 +576,32 @@ router.get('/live-status/:appointmentId', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // 📡 Real-time SSE Live Queue Stream
 // ═══════════════════════════════════════════
-router.get('/stream/:appointmentId', (req, res) => {
-  const apptId = req.params.appointmentId;
+router.get('/stream/:appointmentId', authenticate, async (req, res) => {
+  const apptId = Number(req.params.appointmentId);
+  const initialAppt = await db.prepare(`
+    SELECT a.*, d.full_name as doctor_name, d.clinic_name
+    FROM appointments a
+    LEFT JOIN doctors d ON a.doctor_id = d.id
+    WHERE a.id = ?
+  `).get(apptId);
+
+  if (!initialAppt) {
+    return res.status(404).json({ success: false, message: 'الحجز غير موجود' });
+  }
+
+  if (!(await canAccessAppointment(req.user, initialAppt))) {
+    return res.status(403).json({ success: false, message: 'ليس لديك صلاحية لمتابعة هذا الطابور' });
+  }
 
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders?.();
 
-  const sendQueueUpdate = () => {
+  const sendQueueUpdate = async () => {
     try {
       const today = new Date().toISOString().split('T')[0];
-      const appt = db.prepare(`
+      const appt = await db.prepare(`
         SELECT a.*, d.full_name as doctor_name, d.clinic_name
         FROM appointments a
         LEFT JOIN doctors d ON a.doctor_id = d.id
@@ -594,26 +613,26 @@ router.get('/stream/:appointmentId', (req, res) => {
         return;
       }
 
-      const inProgressRow = db.prepare(`
+      const inProgressRow = await db.prepare(`
         SELECT queue_number FROM queue
         WHERE doctor_id = ? AND status = 'in_progress' AND DATE(checked_in_at) = DATE(?)
         ORDER BY queue_number ASC LIMIT 1
       `).get(appt.doctor_id, today);
 
-      const maxDoneRow = db.prepare(`
+      const maxDoneRow = await db.prepare(`
         SELECT MAX(queue_number) as max_done FROM queue
         WHERE doctor_id = ? AND status = 'done' AND DATE(checked_in_at) = DATE(?)
       `).get(appt.doctor_id, today);
 
-      const currentServing = inProgressRow?.queue_number || ((maxDoneRow?.max_done || 0) + 1);
+      const currentServing = inProgressRow?.queue_number || (maxDoneRow?.max_done || 0) + 1;
       const myQueue = appt.queue_number || 1;
       const patientsAhead = Math.max(0, myQueue - currentServing);
       const estimatedWaitMinutes = patientsAhead * 12;
 
       let statusText = 'قيد الانتظار';
-      if (patientsAhead === 0) statusText = 'حان دورك الآن! يرجى الدخول للطبيب 🏥';
-      else if (patientsAhead === 1) statusText = 'أنت المريض التالي! استعد عند الباب ⏳';
-      else statusText = `يتبقى ${patientsAhead} مرضى قبل دورك ⏱️`;
+      if (patientsAhead === 0) statusText = 'حان دورك الآن! يرجى الدخول للطبيب 🏥';else
+      if (patientsAhead === 1) statusText = 'أنت المريض التالي! استعد عند الباب ⏳';else
+      statusText = `يتبقى ${patientsAhead} مرضى قبل دورك ⏱️`;
 
       const payload = {
         appointment_id: apptId,
@@ -632,16 +651,20 @@ router.get('/stream/:appointmentId', (req, res) => {
   };
 
   // Send initial data immediately
-  sendQueueUpdate();
+  await sendQueueUpdate();
 
   // Send heartbeat / updates every 5 seconds
   const intervalId = setInterval(sendQueueUpdate, 5000);
+  const maxDurationTimeout = setTimeout(() => {
+    clearInterval(intervalId);
+    res.end();
+  }, 15 * 60 * 1000);
 
   req.on('close', () => {
     clearInterval(intervalId);
+    clearTimeout(maxDurationTimeout);
     res.end();
   });
 });
 
 export default router;
-

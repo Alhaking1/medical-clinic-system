@@ -67,11 +67,33 @@ export const verifyOtpLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
-    const phone = (req.body && req.body.phone) ? String(req.body.phone) : 'unknown';
-    return `_`;
+    const phone = (req.body && req.body.phone) ? String(req.body.phone).trim() : 'unknown';
+    return `${req.ip}:${phone}`;
   },
   message: {
     success: false,
     message: 'محاولات تحقق كثيرة — حاول بعد 15 دقيقة'
+  }
+});
+
+export const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'محاولات دخول كثيرة — يرجى الانتظار 15 دقيقة'
+  }
+});
+
+export const staticLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'طلبات كثيرة — حاول بعد قليل'
   }
 });

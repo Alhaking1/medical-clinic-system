@@ -1,11 +1,12 @@
 import express from 'express';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
+import { canStaffManageDoctor } from '../middleware/permissions.js';
 
 const router = express.Router();
 
 // ==================== مواعيد طبيب ====================
-router.get('/doctor/:doctorId', (req, res) => {
+router.get('/doctor/:doctorId', async (req, res) => {
   try {
     const { date } = req.query;
 
@@ -19,7 +20,7 @@ router.get('/doctor/:doctorId', (req, res) => {
 
     query += ' ORDER BY date, start_time';
 
-    const slots = db.prepare(query).all(...params);
+    const slots = await db.prepare(query).all(...params);
     res.json({ success: true, data: slots });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -27,14 +28,21 @@ router.get('/doctor/:doctorId', (req, res) => {
 });
 
 // ==================== إنشاء مواعيد لطبيب (توليد تلقائي) ====================
-router.post('/generate', authenticate, (req, res) => {
+router.post('/generate', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
     const { doctor_id, date, start_time, end_time, duration } = req.body;
 
     if (!doctor_id || !date || !start_time || !end_time) {
       return res.status(400).json({
         success: false,
-        message: 'جميع الحقول مطلوبة',
+        message: 'جميع الحقول مطلوبة'
+      });
+    }
+
+    if (!(await canStaffManageDoctor(req.user, doctor_id))) {
+      return res.status(403).json({
+        success: false,
+        message: 'غير مصرح لك بتوليد مواعيد لهذا الطبيب'
       });
     }
 
@@ -49,7 +57,7 @@ router.post('/generate', authenticate, (req, res) => {
     if (endTotal <= startTotal) {
       return res.status(400).json({
         success: false,
-        message: 'وقت النهاية يجب أن يكون بعد وقت البداية',
+        message: 'وقت النهاية يجب أن يكون بعد وقت البداية'
       });
     }
 
@@ -72,7 +80,7 @@ router.post('/generate', authenticate, (req, res) => {
       const endH = Math.floor(endMin / 60).toString().padStart(2, '0');
       const endM = (endMin % 60).toString().padStart(2, '0');
 
-      const result = insert.run(
+      const result = await insert.run(
         doctor_id,
         date,
         slot,
@@ -85,7 +93,7 @@ router.post('/generate', authenticate, (req, res) => {
     res.json({
       success: true,
       message: `تم إنشاء ${created} موعد`,
-      data: { created, total: slots.length },
+      data: { created, total: slots.length }
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -93,30 +101,34 @@ router.post('/generate', authenticate, (req, res) => {
 });
 
 // ==================== فتح/إغلاق موعد ====================
-router.patch('/:id/toggle', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.patch('/:id/toggle', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const slot = db.prepare('SELECT * FROM slots WHERE id = ?').get(req.params.id);
+    const slot = await db.prepare('SELECT * FROM slots WHERE id = ?').get(req.params.id);
 
     if (!slot) {
       return res.status(404).json({ success: false, message: 'الموعد غير موجود' });
     }
 
+    if (!(await canStaffManageDoctor(req.user, slot.doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بتعديل مواعيد هذا الطبيب' });
+    }
+
     if (slot.is_booked) {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن تعديل موعد محجوز',
+        message: 'لا يمكن تعديل موعد محجوز'
       });
     }
 
     const newStatus = slot.is_closed ? 0 : 1;
-    db.prepare('UPDATE slots SET is_closed = ? WHERE id = ?').run(
+    await db.prepare('UPDATE slots SET is_closed = ? WHERE id = ?').run(
       newStatus,
       req.params.id
     );
 
     res.json({
       success: true,
-      message: newStatus ? 'تم إغلاق الموعد' : 'تم فتح الموعد',
+      message: newStatus ? 'تم إغلاق الموعد' : 'تم فتح الموعد'
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -124,22 +136,26 @@ router.patch('/:id/toggle', authenticate, authorize('admin', 'doctor', 'secretar
 });
 
 // ==================== حذف موعد ====================
-router.delete('/:id', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.delete('/:id', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const slot = db.prepare('SELECT * FROM slots WHERE id = ?').get(req.params.id);
+    const slot = await db.prepare('SELECT * FROM slots WHERE id = ?').get(req.params.id);
 
     if (!slot) {
       return res.status(404).json({ success: false, message: 'الموعد غير موجود' });
     }
 
+    if (!(await canStaffManageDoctor(req.user, slot.doctor_id))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بحذف مواعيد هذا الطبيب' });
+    }
+
     if (slot.is_booked) {
       return res.status(400).json({
         success: false,
-        message: 'لا يمكن حذف موعد محجوز',
+        message: 'لا يمكن حذف موعد محجوز'
       });
     }
 
-    db.prepare('DELETE FROM slots WHERE id = ?').run(req.params.id);
+    await db.prepare('DELETE FROM slots WHERE id = ?').run(req.params.id);
 
     res.json({ success: true, message: 'تم حذف الموعد' });
   } catch (err) {
@@ -148,17 +164,20 @@ router.delete('/:id', authenticate, authorize('admin', 'doctor', 'secretary'), (
 });
 
 // ==================== حذف كل مواعيد يوم (غير محجوزة) ====================
-router.delete('/doctor/:doctorId/date/:date', authenticate, authorize('admin', 'doctor', 'secretary'), (req, res) => {
+router.delete('/doctor/:doctorId/date/:date', authenticate, authorize('admin', 'doctor', 'secretary'), async (req, res) => {
   try {
-    const result = db
-      .prepare(
-        'DELETE FROM slots WHERE doctor_id = ? AND date = ? AND is_booked = 0'
-      )
-      .run(req.params.doctorId, req.params.date);
+    if (!(await canStaffManageDoctor(req.user, req.params.doctorId))) {
+      return res.status(403).json({ success: false, message: 'غير مصرح لك بحذف مواعيد هذا الطبيب' });
+    }
+    const result = await db.
+    prepare(
+      'DELETE FROM slots WHERE doctor_id = ? AND date = ? AND is_booked = 0'
+    ).
+    run(req.params.doctorId, req.params.date);
 
     res.json({
       success: true,
-      message: `تم حذف ${result.changes} موعد`,
+      message: `تم حذف ${result.changes} موعد`
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

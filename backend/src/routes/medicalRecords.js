@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 
@@ -16,7 +16,7 @@ function canDoctorAccessAppointment(user, appointment) {
 // ═══════════════════════════════════════════
 // POST /medical-records — إنشاء سجل طبي
 // ═══════════════════════════════════════════
-router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
+router.post('/', authenticate, authorize('doctor', 'admin'), async (req, res) => {
   try {
     const {
       appointment_id,
@@ -35,7 +35,7 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
     }
 
     // التحقق من الحجز
-    const appointment = db.prepare(`
+    const appointment = await db.prepare(`
       SELECT a.*, p.full_name as patient_name
       FROM appointments a
       LEFT JOIN patients p ON a.user_id = p.id
@@ -58,7 +58,7 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
     }
 
     // التحقق: هل يوجد سجل مسبق؟
-    const existing = db.prepare(`
+    const existing = await db.prepare(`
       SELECT id FROM medical_records WHERE appointment_id = ?
     `).get(appointment_id);
 
@@ -71,7 +71,7 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
     }
 
     // إدراج
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO medical_records
         (appointment_id, user_id, doctor_id, diagnosis, prescription, lab_tests, notes, follow_up_date)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -86,7 +86,7 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
       follow_up_date || null
     );
 
-    const record = db.prepare(`
+    const record = await db.prepare(`
       SELECT r.*,
              p.full_name as patient_name,
              p.phone as patient_phone,
@@ -113,11 +113,11 @@ router.post('/', authenticate, authorize('doctor', 'admin'), (req, res) => {
 // ═══════════════════════════════════════════
 // GET /medical-records/appointment/:appointmentId
 // ═══════════════════════════════════════════
-router.get('/appointment/:appointmentId', authenticate, authorize('doctor', 'admin'), (req, res) => {
+router.get('/appointment/:appointmentId', authenticate, authorize('doctor', 'admin'), async (req, res) => {
   try {
     const { appointmentId } = req.params;
 
-    const appointment = db.prepare(
+    const appointment = await db.prepare(
       'SELECT * FROM appointments WHERE id = ?'
     ).get(appointmentId);
 
@@ -135,7 +135,7 @@ router.get('/appointment/:appointmentId', authenticate, authorize('doctor', 'adm
       });
     }
 
-    const records = db.prepare(`
+    const records = await db.prepare(`
       SELECT r.*,
              p.full_name as patient_name,
              p.phone as patient_phone,
@@ -160,7 +160,7 @@ router.get('/appointment/:appointmentId', authenticate, authorize('doctor', 'adm
 // ═══════════════════════════════════════════
 // GET /medical-records/patient/:patientId
 // ═══════════════════════════════════════════
-router.get('/patient/:patientId', authenticate, authorize('doctor', 'admin'), (req, res) => {
+router.get('/patient/:patientId', authenticate, authorize('doctor', 'admin'), async (req, res) => {
   try {
     const { patientId } = req.params;
 
@@ -186,7 +186,7 @@ router.get('/patient/:patientId', authenticate, authorize('doctor', 'admin'), (r
 
     query += ' ORDER BY r.created_at DESC';
 
-    const records = db.prepare(query).all(...params);
+    const records = await db.prepare(query).all(...params);
 
     res.json({
       success: true,
@@ -201,7 +201,7 @@ router.get('/patient/:patientId', authenticate, authorize('doctor', 'admin'), (r
 // ═══════════════════════════════════════════
 // GET /medical-records/my — سجلات المريض الحالي
 // ═══════════════════════════════════════════
-router.get('/my', authenticate, (req, res) => {
+router.get('/my', authenticate, async (req, res) => {
   try {
     if (req.user.type !== 'patient') {
       return res.status(403).json({
@@ -210,7 +210,7 @@ router.get('/my', authenticate, (req, res) => {
       });
     }
 
-    const records = db.prepare(`
+    const records = await db.prepare(`
       SELECT r.*,
              d.full_name as doctor_name,
              d.specialty as doctor_specialty,
@@ -238,12 +238,12 @@ router.get('/my', authenticate, (req, res) => {
 // ═══════════════════════════════════════════
 // PUT /medical-records/:id — تعديل سجل (خلال 24 ساعة)
 // ═══════════════════════════════════════════
-router.put('/:id', authenticate, authorize('doctor', 'admin'), (req, res) => {
+router.put('/:id', authenticate, authorize('doctor', 'admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const { diagnosis, prescription, lab_tests, notes, follow_up_date } = req.body;
 
-    const record = db.prepare('SELECT * FROM medical_records WHERE id = ?').get(id);
+    const record = await db.prepare('SELECT * FROM medical_records WHERE id = ?').get(id);
 
     if (!record) {
       return res.status(404).json({
@@ -271,7 +271,7 @@ router.put('/:id', authenticate, authorize('doctor', 'admin'), (req, res) => {
       }
     }
 
-    db.prepare(`
+    await db.prepare(`
       UPDATE medical_records
       SET diagnosis = COALESCE(?, diagnosis),
           prescription = COALESCE(?, prescription),
@@ -288,7 +288,7 @@ router.put('/:id', authenticate, authorize('doctor', 'admin'), (req, res) => {
       id
     );
 
-    const updated = db.prepare('SELECT * FROM medical_records WHERE id = ?').get(id);
+    const updated = await db.prepare('SELECT * FROM medical_records WHERE id = ?').get(id);
 
     res.json({
       success: true,
@@ -303,11 +303,11 @@ router.put('/:id', authenticate, authorize('doctor', 'admin'), (req, res) => {
 // ═══════════════════════════════════════════
 // DELETE /medical-records/:id — حذف (أدمن فقط)
 // ═══════════════════════════════════════════
-router.delete('/:id', authenticate, authorize('admin'), (req, res) => {
+router.delete('/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { id } = req.params;
 
-    const record = db.prepare('SELECT id FROM medical_records WHERE id = ?').get(id);
+    const record = await db.prepare('SELECT id FROM medical_records WHERE id = ?').get(id);
 
     if (!record) {
       return res.status(404).json({
@@ -316,7 +316,7 @@ router.delete('/:id', authenticate, authorize('admin'), (req, res) => {
       });
     }
 
-    db.prepare('DELETE FROM medical_records WHERE id = ?').run(id);
+    await db.prepare('DELETE FROM medical_records WHERE id = ?').run(id);
 
     res.json({
       success: true,

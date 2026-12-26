@@ -19,19 +19,19 @@ export const DEFAULT_SECRETARY_PERMISSIONS = {
   approve_doctors: true,
 
   // 🆕 الجديدة
-  manage_schedules: true,     // إدارة القوالب الأسبوعية
-  manage_periods: true,       // إدارة الفترات (stop/resume/max-bookings)
-  delegate_doctors: true,     // إرسال طلبات تفويض
-  receive_delegations: true,  // استقبال طلبات تفويض
+  manage_schedules: true, // إدارة القوالب الأسبوعية
+  manage_periods: true, // إدارة الفترات (stop/resume/max-bookings)
+  delegate_doctors: true, // إرسال طلبات تفويض
+  receive_delegations: true // استقبال طلبات تفويض
 };
 
 // ═══════════════════════════════════════════
 // قراءة صلاحيات مستخدم من DB
 // ═══════════════════════════════════════════
 
-export function getSecretaryPermissions(secretaryId) {
+export async function getSecretaryPermissions(secretaryId) {
   try {
-    const row = db.prepare('SELECT permissions FROM secretaries WHERE id = ?').get(secretaryId);
+    const row = await db.prepare('SELECT permissions FROM secretaries WHERE id = ?').get(secretaryId);
     if (!row) return {};
 
     let saved = {};
@@ -60,12 +60,12 @@ export const DEFAULT_DOCTOR_PERMISSIONS = {
   manage_schedule: true,
   prescriptions: true,
   chat_patients: true,
-  video_consultations: true,
+  video_consultations: true
 };
 
-export function getDoctorPermissions(doctorId) {
+export async function getDoctorPermissions(doctorId) {
   try {
-    const row = db.prepare('SELECT permissions FROM doctors WHERE id = ?').get(doctorId);
+    const row = await db.prepare('SELECT permissions FROM doctors WHERE id = ?').get(doctorId);
     if (!row) return {};
 
     let saved = {};
@@ -86,19 +86,19 @@ export function getDoctorPermissions(doctorId) {
 // فحص صلاحية محددة لمستخدم
 // ═══════════════════════════════════════════
 
-export function hasPermission(userType, userId, permission) {
+export async function hasPermission(userType, userId, permission) {
   // Admin — كل الصلاحيات
   if (userType === 'admin') return true;
 
   // Doctor — من DB مع افتراضيات
   if (userType === 'doctor') {
-    const perms = getDoctorPermissions(userId);
+    const perms = await getDoctorPermissions(userId);
     return perms[permission] === true;
   }
 
   // Secretary — من DB
   if (userType === 'secretary') {
-    const perms = getSecretaryPermissions(userId);
+    const perms = await getSecretaryPermissions(userId);
     return perms[permission] === true;
   }
 
@@ -110,7 +110,7 @@ export function hasPermission(userType, userId, permission) {
 // ═══════════════════════════════════════════
 
 export function requirePermission(permission) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({
         success: false,
@@ -121,7 +121,7 @@ export function requirePermission(permission) {
     const userType = req.user.type || req.user.role;
     const userId = req.user.id;
 
-    if (hasPermission(userType, userId, permission)) {
+    if (await hasPermission(userType, userId, permission)) {
       return next();
     }
 
@@ -138,12 +138,12 @@ export function requirePermission(permission) {
 // (عبر secretary_doctors أو التفويض النشط)
 // ═══════════════════════════════════════════
 
-export function canManageDoctor(secretaryId, doctorId) {
+export async function canManageDoctor(secretaryId, doctorId) {
   try {
     // 1. فحص هل السكرتيرة والطبيب في نفس العيادة
-    const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(secretaryId);
+    const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(secretaryId);
     if (sec && sec.clinic_id) {
-      const inSameClinic = db.prepare(`
+      const inSameClinic = await db.prepare(`
         SELECT 1 FROM doctors d
         LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
         WHERE d.id = ? AND (dc.clinic_id = ? OR d.clinic_id = ? OR d.clinic_name = (SELECT name FROM clinics WHERE id = ?))
@@ -152,7 +152,7 @@ export function canManageDoctor(secretaryId, doctorId) {
     }
 
     // 2. فحص الربط المباشر
-    const directLink = db.prepare(
+    const directLink = await db.prepare(
       'SELECT 1 FROM secretary_doctors WHERE secretary_id = ? AND doctor_id = ?'
     ).get(secretaryId, doctorId);
 
@@ -160,7 +160,7 @@ export function canManageDoctor(secretaryId, doctorId) {
 
     // 3. فحص التفويض النشط (اليوم داخل المدة)
     const today = new Date().toISOString().split('T')[0];
-    const activeDelegation = db.prepare(`
+    const activeDelegation = await db.prepare(`
       SELECT 1 FROM secretary_delegations
       WHERE to_secretary_id = ?
         AND doctor_id = ?
@@ -184,22 +184,22 @@ export function canManageDoctor(secretaryId, doctorId) {
 // جلب قائمة أطباء السكرتيرة (مباشر + مفوّض + نفس العيادة)
 // ═══════════════════════════════════════════
 
-export function getManageableDoctorIds(secretaryId) {
+export async function getManageableDoctorIds(secretaryId) {
   try {
-    const sec = db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(secretaryId);
+    const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(secretaryId);
     let clinicDocIds = [];
     if (sec && sec.clinic_id) {
-      const docs = db.prepare(`
+      const docs = await db.prepare(`
         SELECT DISTINCT d.id FROM doctors d
         LEFT JOIN doctor_clinics dc ON d.id = dc.doctor_id
         WHERE d.is_deleted = 0 AND (dc.clinic_id = ? OR d.clinic_id = ? OR d.clinic_name = (SELECT name FROM clinics WHERE id = ?))
       `).all(sec.clinic_id, sec.clinic_id, sec.clinic_id);
-      clinicDocIds = docs.map(d => d.id);
+      clinicDocIds = docs.map((d) => d.id);
     }
 
     const today = new Date().toISOString().split('T')[0];
 
-    const rows = db.prepare(`
+    const rows = await db.prepare(`
       SELECT DISTINCT doctor_id FROM (
         SELECT doctor_id FROM secretary_doctors WHERE secretary_id = ?
         UNION
@@ -211,10 +211,57 @@ export function getManageableDoctorIds(secretaryId) {
       )
     `).all(secretaryId, secretaryId, today, today);
 
-    const allIds = new Set([...clinicDocIds, ...rows.map(r => r.doctor_id)]);
+    const allIds = new Set([...clinicDocIds, ...rows.map((r) => r.doctor_id)]);
     return Array.from(allIds);
   } catch (err) {
     console.error('❌ getManageableDoctorIds:', err.message);
     return [];
   }
+}
+
+export async function canStaffManageDoctor(user, doctorId) {
+  if (!user) return false;
+  const role = user.role || user.type;
+  if (role === 'admin') return true;
+  if (role === 'doctor') return Number(user.id) === Number(doctorId);
+  if (role === 'secretary') return await canManageDoctor(user.id, doctorId);
+  return false;
+}
+
+export async function canAccessAppointment(user, appointment) {
+  if (!user || !appointment) return false;
+  const role = user.role || user.type;
+  if (role === 'admin') return true;
+  if (role === 'patient') return Number(user.id) === Number(appointment.user_id);
+  if (role === 'doctor') return Number(user.id) === Number(appointment.doctor_id);
+  if (role === 'secretary') return await canManageDoctor(user.id, appointment.doctor_id);
+  return false;
+}
+
+export async function canAccessPrescription(user, prescription) {
+  if (!user || !prescription) return false;
+  const role = user.role || user.type;
+  if (role === 'admin') return true;
+  if (role === 'patient') return Number(user.id) === Number(prescription.patient_id);
+  if (role === 'doctor') return Number(user.id) === Number(prescription.doctor_id);
+  if (role === 'secretary') return await canManageDoctor(user.id, prescription.doctor_id);
+  return false;
+}
+
+export async function canAccessConversation(user, conv) {
+  if (!user || !conv) return false;
+  const role = user.role || user.type;
+  const userId = Number(user.id);
+  if (role === 'admin') return true;
+  if (role === 'patient') return Number(conv.patient_id) === userId;
+  if (role === 'doctor') return Number(conv.doctor_id) === userId;
+  if (role === 'secretary') {
+    if (conv.secretary_id && Number(conv.secretary_id) === userId) return true;
+    if (conv.clinic_id) {
+      const sec = await db.prepare('SELECT clinic_id FROM secretaries WHERE id = ?').get(userId);
+      if (sec && Number(sec.clinic_id) === Number(conv.clinic_id)) return true;
+    }
+    if (conv.doctor_id && (await canManageDoctor(userId, conv.doctor_id))) return true;
+  }
+  return false;
 }
