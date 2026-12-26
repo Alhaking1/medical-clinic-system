@@ -57,16 +57,11 @@ async function generatePeriodsFromSchedule(doctorId, daysAhead = 90) {
     return { created: 0, skipped: 0, message: 'لا يوجد قالب أسبوعي' };
   }
 
-  const insert = db.prepare(`
-    INSERT OR IGNORE INTO doctor_periods
-    (doctor_id, date, start_time, end_time, max_bookings)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-
-  let created = 0;
-  let skipped = 0;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+
+  const values = [];
+  const params = [];
 
   for (let i = 0; i < daysAhead; i++) {
     const currentDate = new Date(today);
@@ -75,27 +70,24 @@ async function generatePeriodsFromSchedule(doctorId, daysAhead = 90) {
     const dayOfWeek = currentDate.getDay();
 
     const daySchedules = schedules.filter((s) => s.day_of_week === dayOfWeek);
-
     for (const schedule of daySchedules) {
-      try {
-        const result = await insert.run(
-          doctorId,
-          dateStr,
-          schedule.start_time,
-          schedule.end_time,
-          schedule.max_bookings
-        );
-        if (result.changes > 0) {
-          created++;
-        } else {
-          skipped++;
-        }
-      } catch (e) {
-        skipped++;
-      }
+      values.push('(?, ?, ?, ?, ?)');
+      params.push(doctorId, dateStr, schedule.start_time, schedule.end_time, schedule.max_bookings);
     }
   }
 
+  if (values.length === 0) {
+    return { created: 0, skipped: 0 };
+  }
+
+  const bulkResult = await db.prepare(`
+    INSERT OR IGNORE INTO doctor_periods
+    (doctor_id, date, start_time, end_time, max_bookings)
+    VALUES ${values.join(', ')}
+  `).run(...params);
+
+  const created = bulkResult.changes || 0;
+  const skipped = Math.max(0, values.length - created);
   return { created, skipped };
 }
 
