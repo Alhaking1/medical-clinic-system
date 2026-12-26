@@ -2,8 +2,8 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import db from '../config/database.js';
 
-export const ACCESS_TOKEN_EXPIRY = '365d';
-export const REFRESH_TOKEN_DAYS = 365;
+export const ACCESS_TOKEN_EXPIRY = '3650d';
+export const REFRESH_TOKEN_DAYS = 3650;
 
 // Ensure refresh_tokens table exists regardless of which route module loads first
 await db.exec(`
