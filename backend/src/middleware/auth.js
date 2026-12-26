@@ -104,7 +104,19 @@ export async function authenticate(req, res, next) {
       // Patient
       // البحث أولاً عن طريق الهاتف أو البريد الإلكتروني لدعم مزامنة الجلسات المتنقلة بأمان
       if (decoded.phone || decoded.email) {
-        const matched = await db.prepare('SELECT id, status, is_blocked FROM patients WHERE (phone = ? AND ? IS NOT NULL) OR (email = ? AND ? IS NOT NULL)').get(decoded.phone, decoded.phone, decoded.email, decoded.email);
+        const conds = [];
+        const vals = [];
+        if (decoded.phone) {
+          conds.push('phone = ?');
+          vals.push(decoded.phone);
+        }
+        if (decoded.email) {
+          conds.push('LOWER(email) = LOWER(?)');
+          vals.push(decoded.email);
+        }
+        const matched = await db
+          .prepare(`SELECT id, status, is_blocked FROM patients WHERE ${conds.join(' OR ')}`)
+          .get(...vals);
         if (matched) {
           activeUser = matched;
           userId = matched.id;

@@ -24,20 +24,22 @@ function toPrivateChatAttachmentUrl(attachmentUrl) {
   return attachmentUrl;
 }
 
-// 🔒 ترقية وتشفير الرسائل الطبية القديمة المخزنة مسبقاً تلقائياً
-try {
-  const unencrypted = await db.prepare("SELECT id, message_text FROM chat_messages WHERE message_text IS NOT NULL AND message_text NOT LIKE 'enc:gcm:v1:%' LIMIT 500").all();
-  if (unencrypted && unencrypted.length > 0) {
-    const updateStmt = db.prepare('UPDATE chat_messages SET message_text = ? WHERE id = ?');
-    for (const row of unencrypted) {
-      if (row.message_text) {
-        await updateStmt.run(encryptChatMessage(row.message_text), row.id);
+// 🔒 ترقية وتشفير الرسائل الطبية القديمة المخزنة مسبقاً تلقائياً (خارج Vercel لتسريع الإقلاع البارد)
+if (!process.env.VERCEL) {
+  try {
+    const unencrypted = await db.prepare("SELECT id, message_text FROM chat_messages WHERE message_text IS NOT NULL AND message_text NOT LIKE 'enc:gcm:v1:%' LIMIT 500").all();
+    if (unencrypted && unencrypted.length > 0) {
+      const updateStmt = db.prepare('UPDATE chat_messages SET message_text = ? WHERE id = ?');
+      for (const row of unencrypted) {
+        if (row.message_text) {
+          await updateStmt.run(encryptChatMessage(row.message_text), row.id);
+        }
       }
     }
-  }
-} catch (e) {
+  } catch (e) {
 
-  // console.warn('Chat encryption migration note:', e.message);
+    // console.warn('Chat encryption migration note:', e.message);
+  }
 }
 /**
  * 🔒 GET /api/v1/chat/security-info

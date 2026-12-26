@@ -147,6 +147,11 @@ export function normalizeSqlForPg(rawSql) {
   // Convert SQLite DATE(expr) -> CAST(expr AS DATE)
   sql = replaceDateFuncCalls(sql);
 
+  // Prevent PostgreSQL 42P18: "could not determine data type of parameter $n"
+  // when a bare placeholder is checked with IS NULL / IS NOT NULL
+  sql = sql.replace(/(\$\d+)\s+IS\s+NOT\s+NULL\b/gi, 'CAST($1 AS TEXT) IS NOT NULL');
+  sql = sql.replace(/(\$\d+)\s+IS\s+NULL\b/gi, 'CAST($1 AS TEXT) IS NULL');
+
   // TEXT date column comparisons against CURRENT_DATE need ::text cast
   sql = sql.replace(
     /(\b[a-zA-Z_][a-zA-Z0-9_]*\.)?date\s*(>=|<=|>|<|=)\s*CURRENT_DATE\b/gi,
