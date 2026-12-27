@@ -75,7 +75,7 @@ fun AuraStaffQueueScreen(
         ) {
             Column {
                 Text(
-                    text = "طابور المرضى 🩺",
+                    text = "طابور المرضى",
                     fontFamily = Cairo,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
@@ -339,7 +339,7 @@ fun StaffPatientCardWithRibbon(
                         .height(40.dp)
                 ) {
                     Text(
-                        "كتابة روشتة 📄",
+                        "كتابة روشتة",
                         fontFamily = Cairo,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Bold,

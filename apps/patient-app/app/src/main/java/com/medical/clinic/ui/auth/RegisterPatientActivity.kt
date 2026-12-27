@@ -2,6 +2,7 @@ package com.medical.clinic.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
@@ -9,9 +10,11 @@ import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.medical.clinic.R
@@ -38,6 +41,8 @@ class RegisterPatientActivity : AppCompatActivity() {
     private lateinit var actvGovernorate: AutoCompleteTextView
     private lateinit var actvBlood: AutoCompleteTextView
     private lateinit var actvGender: AutoCompleteTextView
+    private lateinit var cbPrivacyConsent: MaterialCheckBox
+    private lateinit var tvPrivacyConsentText: TextView
     private lateinit var btnRegister: MaterialButton
     private lateinit var progressBar: ProgressBar
     private lateinit var tvLoginRedirect: TextView
@@ -68,9 +73,34 @@ class RegisterPatientActivity : AppCompatActivity() {
         actvGovernorate = findViewById(R.id.actvGovernorate)
         actvBlood = findViewById(R.id.actvBlood)
         actvGender = findViewById(R.id.actvGender)
+        cbPrivacyConsent = findViewById(R.id.cbPrivacyConsent)
+        tvPrivacyConsentText = findViewById(R.id.tvPrivacyConsentText)
+        setupPrivacyConsentLinks()
         btnRegister = findViewById(R.id.btnRegister)
         progressBar = findViewById(R.id.progressBar)
         tvLoginRedirect = findViewById(R.id.tvLoginRedirect)
+
+        etPassword.filters = arrayOf(
+            android.text.InputFilter.LengthFilter(32),
+            android.text.InputFilter { source, _, _, _, _, _ ->
+                if (source.isNullOrEmpty()) null
+                else source.filter { it.code in 32..126 }
+            }
+        )
+        updateRegisterButtonState(cbPrivacyConsent.isChecked)
+        cbPrivacyConsent.setOnCheckedChangeListener { _, isChecked ->
+            updateRegisterButtonState(isChecked)
+        }
+    }
+
+    private fun updateRegisterButtonState(enabled: Boolean) {
+        btnRegister.isEnabled = enabled
+        val bgColor = if (enabled) {
+            androidx.core.content.ContextCompat.getColor(this, com.medical.clinic.R.color.brand_primary)
+        } else {
+            android.graphics.Color.parseColor("#94A3B8")
+        }
+        btnRegister.backgroundTintList = android.content.res.ColorStateList.valueOf(bgColor)
     }
 
     private fun setupDropdowns() {
@@ -91,7 +121,44 @@ class RegisterPatientActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupPrivacyConsentLinks() {
+        val fullText = "أوافق على سياسة الخصوصية وشروط الخدمة"
+        val spannable = android.text.SpannableString(fullText)
+        val linkColor = androidx.core.content.ContextCompat.getColor(this, com.medical.clinic.R.color.brand_primary)
+
+        listOf("سياسة الخصوصية", "شروط الخدمة").forEach { phrase ->
+            val start = fullText.indexOf(phrase)
+            if (start >= 0) {
+                val end = start + phrase.length
+                spannable.setSpan(
+                    object : android.text.style.ClickableSpan() {
+                        override fun onClick(widget: View) {
+                            showPrivacyPolicyDialog()
+                        }
+                        override fun updateDrawState(ds: android.text.TextPaint) {
+                            super.updateDrawState(ds)
+                            ds.color = linkColor
+                            ds.isUnderlineText = true
+                            ds.isFakeBoldText = true
+                        }
+                    },
+                    start,
+                    end,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+
+        tvPrivacyConsentText.text = spannable
+        tvPrivacyConsentText.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+        tvPrivacyConsentText.highlightColor = android.graphics.Color.TRANSPARENT
+    }
+
     private fun performRegistration() {
+        if (!com.medical.clinic.utils.NetworkUtils.isInternetAvailable(this)) {
+            Toast.makeText(this, com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE, Toast.LENGTH_LONG).show()
+            return
+        }
         tilFullName.error = null
         tilPhone.error = null
         tilPassword.error = null
@@ -142,6 +209,13 @@ class RegisterPatientActivity : AppCompatActivity() {
             return
         }
 
+        // 5. التحقق من الموافقة الصريحة على سياسة الخصوصية (PDPL)
+        if (!cbPrivacyConsent.isChecked) {
+            Toast.makeText(this, "يجب الموافقة على سياسة الخصوصية للمتابعة", Toast.LENGTH_LONG).show()
+            cbPrivacyConsent.requestFocus()
+            return
+        }
+
         // بدء الإرسال والتسجيل الفوري المباشر
         setLoading(true)
 
@@ -177,6 +251,22 @@ class RegisterPatientActivity : AppCompatActivity() {
                 ).show()
             }
         }
+    }
+
+    private fun showPrivacyPolicyDialog() {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_privacy_policy, null)
+        val tvMessage = dialogView.findViewById<TextView>(R.id.tvPrivacyMessage)
+        tvMessage.text = getString(R.string.privacy_policy_content)
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        dialogView.findViewById<ImageButton>(R.id.btnClosePrivacy).setOnClickListener { dialog.dismiss() }
+        dialogView.findViewById<MaterialButton>(R.id.btnPrivacyOk).setOnClickListener { dialog.dismiss() }
+
+        dialog.show()
     }
 
     private fun setLoading(isLoading: Boolean) {

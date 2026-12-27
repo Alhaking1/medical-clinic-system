@@ -19,7 +19,9 @@ data class ApiResponse<T>(
 data class BaseResponse(
     @SerializedName("success") val success: Boolean,
     @SerializedName("message") val message: String? = null,
-    @SerializedName("error") val error: String? = null
+    @SerializedName("error") val error: String? = null,
+    @SerializedName("reset_token") val resetToken: String? = null,
+    @SerializedName("auto_approved") val autoApproved: Boolean? = null
 )
 
 data class RefreshResponse(

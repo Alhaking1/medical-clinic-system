@@ -63,11 +63,7 @@ class PatientProfileFragment : Fragment() {
     lateinit var apiClient: ApiClient
 
     private lateinit var tvName: TextView
-    private lateinit var tvPhone: TextView
-    private lateinit var tvBadge: TextView
-    private lateinit var tvBlood: TextView
-    private lateinit var tvGovernorate: TextView
-    private lateinit var tvAge: TextView
+    private var ivVerifiedBadge: ImageView? = null
     private lateinit var btnLogout: MaterialButton
     private lateinit var rowEditProfile: View
     private var cardEditProfile: View? = null
@@ -93,11 +89,7 @@ class PatientProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         tvName = view.findViewById(R.id.tvProfileName)
-        tvPhone = view.findViewById(R.id.tvProfilePhone)
-        tvBadge = view.findViewById(R.id.tvProfileBadge)
-        tvBlood = view.findViewById(R.id.tvProfileBlood)
-        tvGovernorate = view.findViewById(R.id.tvProfileGovernorate)
-        tvAge = view.findViewById(R.id.tvProfileAge)
+        ivVerifiedBadge = view.findViewById(R.id.ivVerifiedBadge)
         btnLogout = view.findViewById(R.id.btnLogout)
         rowEditProfile = view.findViewById(R.id.rowEditProfile)
         cardEditProfile = view.findViewById(R.id.cardEditProfile)
@@ -130,26 +122,13 @@ class PatientProfileFragment : Fragment() {
             val user = sessionManager.getUser()
             if (user != null) {
                                 displayAvatar(user.bestAvatar)
-                tvName.text = user.fullName.ifBlank { "مستخدم طبيبك" }
-                tvPhone.text = user.phone ?: user.email ?: "+967"
-                tvGovernorate.text = user.governorate ?: "صنعاء"
-                tvAge.text = if (user.age != null && user.age > 0) "${user.age} سنة" else "--"
-                tvBlood.text = user.bloodGroup ?: "O+"
-
-                when {
-                    user.status == "pending" -> {
-                        tvBadge.text = "قيد المراجعة ⏳"
-                        tvBadge.setTextColor(Color.parseColor("#FBBF24"))
-                    }
-                    user.isProfileComplete -> {
-                        tvBadge.text = "حساب موثق"
-                        tvBadge.setTextColor(Color.parseColor("#5EEAD4"))
-                    }
-                    else -> {
-                        tvBadge.text = "أكمل ملفك الطبي ←"
-                        tvBadge.setTextColor(Color.parseColor("#FDA4AF"))
-                    }
+                val nameParts = user.fullName.trim().split("\\s+".toRegex()).filter { it.isNotBlank() }
+                tvName.text = when {
+                    nameParts.isEmpty() -> "مستخدم طبيبك"
+                    nameParts.size == 1 -> nameParts.first()
+                    else -> "${nameParts.first()} ${nameParts.last()}"
                 }
+                ivVerifiedBadge?.visibility = if (user.isProfileComplete && user.status != "pending") View.VISIBLE else View.GONE
 
                 val initialBal = user.balance ?: 0.0
                 tvProfileWalletBalance?.text = "${String.format(java.util.Locale.US, "%,.2f", initialBal)} ر.ي"
@@ -184,12 +163,7 @@ class PatientProfileFragment : Fragment() {
                 // Guest mode
                                 displayAvatar(null)
                 tvName.text = "زائر كريم"
-                tvPhone.text = "وضع التصفح السريع"
-                tvGovernorate.text = "اليمن"
-                tvAge.text = "--"
-                tvBlood.text = "--"
-                tvBadge.text = "تصفح كزائر"
-                tvBadge.setTextColor(Color.parseColor("#5EEAD4"))
+                ivVerifiedBadge?.visibility = View.GONE
                 btnLogout.text = "تسجيل الدخول / إنشاء حساب"
                 btnLogout.setTextColor(Color.WHITE)
                 btnLogout.strokeWidth = 0
@@ -224,7 +198,7 @@ class PatientProfileFragment : Fragment() {
             }
         }
 
-        tvBadge.setOnClickListener { openProfileEditor() }
+        ivVerifiedBadge?.setOnClickListener { openProfileEditor() }
         rowEditProfile.setOnClickListener { openProfileEditor() }
         view?.findViewById<View>(R.id.rowFamilyMembers)?.setOnClickListener { openFamilyManager() }
 
@@ -450,7 +424,7 @@ class PatientProfileFragment : Fragment() {
                 val response = apiClient.apiService.uploadAvatar(part)
                 if (response.isSuccessful && response.body()?.success == true) {
                     val avatarUrl = response.body()?.avatarUrl
-                    Toast.makeText(context, "تم فحص وتحديث صورتك الشخصية بأمان بنجاح ✨", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "تم تحديث صورتك الشخصية بنجاح", Toast.LENGTH_SHORT).show()
                     val currentUser = sessionManager.getUser()
                     if (currentUser != null && avatarUrl != null) {
                         val updatedUser = currentUser.copy(avatarUrl = avatarUrl)
@@ -467,7 +441,12 @@ class PatientProfileFragment : Fragment() {
                     Toast.makeText(context, "فشل الرفع: " + parsedMsg, Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
-                Toast.makeText(requireContext(), "خطأ: " + (e.localizedMessage ?: "تعذر رفع الصورة"), Toast.LENGTH_LONG).show()
+                val msg = if (e is java.io.IOException) {
+                    com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE
+                } else {
+                    "تعذر معالجة الصورة، اختر صورة أخرى"
+                }
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
             } finally {
                 progressAvatarUpload?.visibility = View.GONE
                 layoutAvatarContainer?.isEnabled = true
@@ -487,11 +466,11 @@ class PatientProfileFragment : Fragment() {
                 .load(fullUrl)
                 .transition(DrawableTransitionOptions.withCrossFade(300))
                 .circleCrop()
-                .placeholder(R.drawable.ic_tabeebak_logo)
-                .error(R.drawable.ic_tabeebak_logo)
+                .placeholder(R.drawable.ic_tabeebak_emblem)
+                .error(R.drawable.ic_tabeebak_emblem)
                 .into(imageView)
         } else {
-            imageView.setImageResource(R.drawable.ic_tabeebak_logo)
+            imageView.setImageResource(R.drawable.ic_tabeebak_emblem)
         }
     }
 

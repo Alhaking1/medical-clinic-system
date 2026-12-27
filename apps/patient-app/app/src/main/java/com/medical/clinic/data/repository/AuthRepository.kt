@@ -73,7 +73,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من الإنترنت."))
+            Result.failure(Exception(com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }
@@ -131,43 +131,6 @@ class AuthRepository @Inject constructor(
     }
 
     // ═══════════════════════════════════════════
-    // Google Direct Login (تسجيل دخول رسمي وإصدار توكن صالح من السيرفر)
-    // ═══════════════════════════════════════════
-    suspend fun loginWithGoogleDirect(email: String, name: String): Result<User> = withContext(Dispatchers.IO) {
-        try {
-            val response = apiClient.apiService.googleDirectLogin(
-                mapOf(
-                    "email" to email,
-                    "name" to name
-                )
-            )
-
-            val token = response.token
-            val user = response.user
-            if (!response.success || user == null || token.isNullOrBlank()) {
-                return@withContext Result.failure(
-                    Exception(response.message ?: "تعذر استلام رمز الدخول من الخادم")
-                )
-            }
-
-            sessionManager.saveToken(token)
-            response.refreshToken?.let { sessionManager.saveRefreshToken(it) }
-            sessionManager.saveUser(user)
-            response.permissions?.let {
-                sessionManager.savePermissions(it)
-            }
-
-            Result.success(user)
-        } catch (e: HttpException) {
-            Result.failure(Exception(parseErrorMessage(e)))
-        } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت أو أنك على نفس شبكة Wi-Fi، ثم أعد المحاولة."))
-        } catch (e: Exception) {
-            Result.failure(Exception(e.message ?: "خطأ غير معروف"))
-        }
-    }
-
-    // ═══════════════════════════════════════════
     // Register Patient (تسجيل فوري مباشر لمريض طبيبك)
     // ═══════════════════════════════════════════
     suspend fun registerPatient(
@@ -213,7 +176,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من الإنترنت."))
+            Result.failure(Exception(com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }
@@ -260,7 +223,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من الإنترنت."))
+            Result.failure(Exception(com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }
@@ -419,7 +382,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من الإنترنت."))
+            Result.failure(Exception(com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }
@@ -513,13 +476,15 @@ class AuthRepository @Inject constructor(
 
     suspend fun resetPasswordWithRecovery(
         phone: String,
-        newPassword: String
+        newPassword: String,
+        resetToken: String = ""
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
             val response = apiClient.apiService.resetPasswordWithRecovery(
                 ResetPasswordRequest(
                     phone = phone.trim(),
-                    new_password = newPassword
+                    new_password = newPassword,
+                    reset_token = resetToken.trim()
                 )
             )
 
@@ -534,7 +499,7 @@ class AuthRepository @Inject constructor(
         } catch (e: HttpException) {
             Result.failure(Exception(parseErrorMessage(e)))
         } catch (e: IOException) {
-            Result.failure(Exception("تعذر الاتصال بالخادم. تحقق من الإنترنت."))
+            Result.failure(Exception(com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "خطأ غير معروف"))
         }

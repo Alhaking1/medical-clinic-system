@@ -4,108 +4,111 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFC">
+    android:background="@drawable/bg_splash_obsidian"
+    android:layoutDirection="rtl">
 
-    <!-- هالة تدرج ناعمة في الخلفية -->
+    <!-- فقاعات الزوايا المتباعدة بتدرّج لوني فخم -->
     <View
-        android:layout_width="340dp"
-        android:layout_height="340dp"
-        android:background="@drawable/bg_circle_primary_soft"
-        android:alpha="0.25"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:background="@drawable/bg_splash_orb_deep"
+        android:translationX="76dp"
+        android:translationY="-78dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <View
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:background="@drawable/bg_splash_orb_teal"
+        android:translationX="-46dp"
+        android:translationY="-48dp"
+        android:alpha="0.88"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/bg_splash_orb_crimson"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="92dp"
+        android:alpha="0.86"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="168dp"
+        android:background="@drawable/bg_splash_orb_teal"
+        android:translationX="-82dp"
+        android:translationY="86dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:layout_width="102dp"
+        android:layout_height="102dp"
+        android:background="@drawable/bg_splash_orb_deep"
+        android:translationX="50dp"
+        android:translationY="54dp"
+        android:alpha="0.90"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_splash_orb_crimson"
+        android:layout_marginEnd="30dp"
+        android:layout_marginBottom="96dp"
+        android:alpha="0.86"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- شعار طبيبك المتحرّك -->
+    <com.medical.clinic.staff.ui.views.TabeebakLogoRevealView
+        android:id="@+id/logoRevealView"
+        android:layout_width="204dp"
+        android:layout_height="204dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.38" />
+        app:layout_constraintVertical_bias="0.43" />
 
-    <!-- بطاقة الشعار الملكي الفاخرة لكادر العيادة -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardLogo"
-        android:layout_width="128dp"
-        android:layout_height="128dp"
-        app:cardCornerRadius="36dp"
-        app:cardElevation="10dp"
-        app:strokeWidth="1.5dp"
-        app:strokeColor="#CCFBF1"
-        app:cardBackgroundColor="#FFFFFF"
-        app:layout_constraintBottom_toTopOf="@id/tvAppName"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed"
-        android:layout_marginBottom="20dp">
-
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:padding="16dp"
-            android:src="@drawable/ic_tabeebak_logo"
-            android:contentDescription="@string/app_name" />
-    </com.google.android.material.card.MaterialCardView>
-
+    <!-- اسم المنصة -->
     <TextView
         android:id="@+id/tvAppName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="طبيبك الكادر"
-        android:textColor="#0F172A"
-        android:textSize="36sp"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/font_cairo"
+        android:includeFontPadding="false"
+        android:text="طبيبك"
+        android:textColor="@color/on_surface_dark"
+        android:textSize="33sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/tvRoleSub"
+        android:alpha="0"
+        app:layout_constraintTop_toBottomOf="@id/logoRevealView"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cardLogo"
-        android:layout_marginBottom="2dp" />
+        app:layout_constraintStart_toStartOf="parent" />
 
-    <TextView
-        android:id="@+id/tvRoleSub"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="TABEEBAK CLINICAL SUITE"
-        android:textColor="#0D9488"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.18"
-        app:layout_constraintBottom_toTopOf="@id/tvTagline"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvAppName"
-        android:layout_marginBottom="6dp" />
-
+    <!-- شعار المنصة النصي -->
     <TextView
         android:id="@+id/tvTagline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="منظومة الأطباء وإدارة العيادات والكشوفات الطبية"
-        android:textColor="#64748B"
-        android:textSize="13sp"
-        app:layout_constraintBottom_toTopOf="@id/progressBar"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/font_cairo"
+        android:text="إدارتك الطبية بين يديك"
+        android:textColor="@color/splash_tagline_color"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.01"
+        android:alpha="0"
+        app:layout_constraintTop_toBottomOf="@id/tvAppName"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvRoleSub"
-        android:layout_marginBottom="32dp" />
-
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:indeterminateTint="#0D9488"
-        app:layout_constraintBottom_toTopOf="@id/tvStatus"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTagline"
-        android:layout_marginBottom="12dp" />
-
-    <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="جارٍ تهيئة الخدمات الطبية…"
-        android:textColor="#94A3B8"
-        android:textSize="12sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginBottom="28dp" />
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

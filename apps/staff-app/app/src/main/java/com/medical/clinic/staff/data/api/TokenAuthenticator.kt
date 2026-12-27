@@ -28,7 +28,7 @@ class TokenAuthenticator @Inject constructor(
 
     companion object {
         private const val TAG = "StaffTokenAuth"
-        private const val BASE_URL = "https://medical-booking-backend-production.up.railway.app/api/v1/"
+        private const val BASE_URL = com.medical.clinic.staff.BuildConfig.BASE_URL
     }
 
     private val refreshClient = OkHttpClient.Builder()

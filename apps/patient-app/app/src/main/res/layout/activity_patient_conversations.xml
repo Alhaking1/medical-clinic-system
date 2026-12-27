@@ -17,10 +17,11 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
 
             <ImageButton
                 android:id="@+id/btnBack"
@@ -31,57 +32,57 @@
                 app:tint="@color/on_surface_dark"
                 android:contentDescription="رجوع" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:fontFamily="@font/font_cairo"
-                android:text="@string/activity_patient_conversations_text_1"
-                android:textColor="@color/on_surface_dark"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:layout_marginStart="10dp"
+                android:orientation="vertical"
+                android:gravity="start">
 
-            <TextView
-                android:id="@+id/tvRetentionBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_3d_glow"
-                android:fontFamily="@font/font_cairo"
-                android:textColor="@color/brand_primary_light"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="@string/activity_patient_conversations_text_2" />
+                <!-- شارة محادثاتك المتوهجة مع أيقونة وإطار -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_btn_primary_glow"
+                    android:elevation="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp">
+
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="محادثاتك"
+                        android:src="@drawable/ic_chat"
+                        app:tint="#FFFFFF" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/font_cairo"
+                        android:includeFontPadding="false"
+                        android:text="محادثاتك"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- نص فرعي لمدة اختفاء الرسائل -->
+                <TextView
+                    android:id="@+id/tvRetentionBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/font_cairo"
+                    android:text="تختفي الرسائل بعد 48 ساعة"
+                    android:textColor="@color/on_surface_dark_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
-
-    <!-- Info banner -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/banner_warning_bg"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="8dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/activity_patient_conversations_text_3"
-            android:textSize="14sp"
-            android:layout_marginEnd="8dp" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textColor="@color/banner_warning_text"
-            android:textSize="12sp"
-            android:text="@string/activity_patient_conversations_text_4" />
-    </LinearLayout>
 
     <!-- Main Content -->
     <FrameLayout
@@ -140,9 +141,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/activity_patient_conversations_text_6"
+                android:fontFamily="@font/font_cairo"
+                android:text="ابدأ محادثة مع طبيبك أو العيادة من صفحة التفاصيل"
                 android:textColor="@color/on_surface_dark_tertiary"
-                android:textSize="13sp"
+                android:textSize="12.5sp"
                 android:gravity="center"
                 android:layout_marginTop="6dp" />
         </LinearLayout>

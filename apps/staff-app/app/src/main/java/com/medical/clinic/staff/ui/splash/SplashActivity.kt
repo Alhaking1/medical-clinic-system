@@ -34,8 +34,25 @@ class SplashActivity : AppCompatActivity() {
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // Splash sound removed per user request
+
+        binding.logoRevealView.startReveal(4600L)
+
+        binding.tvAppName.apply {
+            alpha = 0f
+            translationY = 26f
+            animate().alpha(1f).translationY(0f).setDuration(650L).setStartDelay(2850L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
+        }
+        binding.tvTagline.apply {
+            alpha = 0f
+            translationY = 18f
+            animate().alpha(1f).translationY(0f).setDuration(600L).setStartDelay(3250L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f)).start()
+        }
+
         lifecycleScope.launch {
-            delay(1200) // Brief animation display
+            delay(4650)
             if (sessionManager.isGuestMode()) {
                 startActivity(Intent(this@SplashActivity, MainActivity::class.java))
                 finish()
@@ -47,8 +64,16 @@ class SplashActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+    }
+
     private suspend fun refreshAndNavigate() {
-        val result = authRepository.getMe()
+        val result = try {
+            kotlinx.coroutines.withTimeoutOrNull(2000L) { authRepository.getMe() }
+        } catch (_: Exception) {
+            null
+        }
         val user = (if (result is Resource.Success && result.data != null) result.data else null)
             ?: sessionManager.getUser()
 
@@ -57,16 +82,17 @@ class SplashActivity : AppCompatActivity() {
                 user.mustChangePassword == 1 -> {
                     startActivity(Intent(this@SplashActivity, ChangePasswordActivity::class.java))
                 }
-                user.status == Constants.STATUS_PENDING -> {
-                    // الحساب قيد المراجعة: السماح بتصفح التطبيق بحرية
-                    startActivity(Intent(this@SplashActivity, MainActivity::class.java))
-                }
                 user.mustCompleteProfile == 1 -> {
+                    // Enforce profile completion BEFORE pending/approved dashboard access (including Google Sign-In)
                     if (sessionManager.isDoctor()) {
                         startActivity(Intent(this@SplashActivity, CompleteDoctorProfileActivity::class.java))
                     } else {
                         startActivity(Intent(this@SplashActivity, CompleteSecretaryProfileActivity::class.java))
                     }
+                }
+                user.status == Constants.STATUS_PENDING -> {
+                    // Profile is complete and awaiting admin approval
+                    startActivity(Intent(this@SplashActivity, MainActivity::class.java))
                 }
                 else -> {
                     startActivity(Intent(this@SplashActivity, MainActivity::class.java))

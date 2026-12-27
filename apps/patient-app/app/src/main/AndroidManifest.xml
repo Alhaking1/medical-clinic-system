@@ -17,6 +17,9 @@
     <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".MedicalClinicApplication"
@@ -27,7 +30,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MedicalClinic"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:usesCleartextTraffic="true"
+        android:usesCleartextTraffic="${usesCleartext}"
         tools:targetApi="34">
 
         <receiver
@@ -59,7 +62,7 @@
         <activity android:name=".ui.auth.PendingApprovalActivity" android:exported="false" /><activity android:name=".ui.auth.CompleteDoctorProfileActivity" android:exported="false" /><activity android:name=".ui.auth.CompleteSecretaryProfileActivity" android:exported="false" /><activity android:name=".ui.auth.ChangePasswordActivity" android:exported="false" /><activity android:name=".ui.auth.OtpActivity" android:exported="false" /><activity android:name=".ui.auth.ForgotPasswordActivity" android:exported="false" /><activity android:name=".ui.auth.RecoveryStatusActivity" android:exported="false" /><activity android:name=".ui.auth.ResetPasswordActivity" android:exported="false" /><activity android:name=".ui.auth.VerifyOldPasswordActivity" android:exported="false" />
         <activity android:name=".ui.auth.RegisterPatientActivity" android:exported="false" />
         <activity android:name=".ui.patient.CompletePatientProfileActivity" android:exported="false" />
-        <activity android:name=".ui.main.MainActivity" android:exported="false" />
+        <activity android:name=".ui.main.MainActivity" android:configChanges="uiMode" android:exported="false" />
         <activity android:name=".ui.patient.HospitalDetailsActivity" android:exported="false" />
         <activity android:name=".ui.patient.DoctorDetailsActivity" android:exported="false" />
         <activity android:name=".ui.patient.OffersActivity" android:exported="false" />
@@ -91,6 +94,22 @@
                 android:name="android.nfc.cardemulation.host_apdu_service"
                 android:resource="@xml/apdu_service" />
         </service>
+
+        <!-- FileProvider for in-app APK self-update -->
+        <activity
+            android:name=".ui.chat.VideoConsultationActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
     </application>
 </manifest>

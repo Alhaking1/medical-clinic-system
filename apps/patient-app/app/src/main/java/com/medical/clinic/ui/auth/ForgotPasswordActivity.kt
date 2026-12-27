@@ -8,13 +8,22 @@ import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.tasks.Task
 import com.google.android.material.button.MaterialButton
 import com.medical.clinic.R
+import com.medical.clinic.ui.main.MainActivity
+import com.medical.clinic.ui.patient.CompletePatientProfileActivity
 import com.medical.clinic.utils.Constants
 import com.medical.clinic.viewmodel.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,23 +37,57 @@ class ForgotPasswordActivity : AppCompatActivity() {
     private lateinit var btnBack: ImageButton
     private lateinit var btnGoogleSignIn: MaterialButton
     private lateinit var btnContinue: MaterialButton
-    private lateinit var btnGuestLogin: MaterialButton
     private lateinit var etLogin: EditText
     private lateinit var progressBar: ProgressBar
     private lateinit var tvResult: TextView
 
-    private var role: String = Constants.ROLE_DOCTOR
+    private var role: String = Constants.ROLE_PATIENT
+    private lateinit var googleSignInClient: GoogleSignInClient
+
+    private val googleSignInLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val task: Task<GoogleSignInAccount> = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+        try {
+            val account = task.getResult(ApiException::class.java)
+            val idToken = account?.idToken
+            if (!idToken.isNullOrBlank()) {
+                setLoading(true)
+                viewModel.loginWithGoogle(idToken, role)
+            } else {
+                Toast.makeText(this, "تعذر الحصول على رمز تعريف Google", Toast.LENGTH_LONG).show()
+            }
+        } catch (e: ApiException) {
+            setLoading(false)
+            val explanation = when (e.statusCode) {
+                7 -> com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE
+                10, 12500 -> "إعداد Google OAuth غير مكتمل على الجهاز. جرّب الدخول برقم الهاتف"
+                16 -> "تم إلغاء عملية الدخول"
+                else -> "خطأ Google: ${e.statusCode}"
+            }
+            Toast.makeText(this, explanation, Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            setLoading(false)
+            Toast.makeText(this, "خطأ: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_forgot_password)
 
-        role = intent.getStringExtra("role") ?: Constants.ROLE_DOCTOR
+        role = intent.getStringExtra("role") ?: Constants.ROLE_PATIENT
+
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(Constants.GOOGLE_WEB_CLIENT_ID)
+            .requestEmail()
+            .requestProfile()
+            .build()
+        googleSignInClient = GoogleSignIn.getClient(this, gso)
 
         btnBack = findViewById(R.id.btnBack)
         btnGoogleSignIn = findViewById(R.id.btnGoogleSignIn)
         btnContinue = findViewById(R.id.btnContinue)
-        btnGuestLogin = findViewById(R.id.btnGuestLogin)
         etLogin = findViewById(R.id.etLogin)
         progressBar = findViewById(R.id.progressBar)
         tvResult = findViewById(R.id.tvResult)
@@ -62,17 +105,44 @@ class ForgotPasswordActivity : AppCompatActivity() {
 
         btnGoogleSignIn.setOnClickListener { openGoogleSignIn() }
 
-        btnGuestLogin.setOnClickListener {
-            // (A) → RoleSelectionActivity
-            startActivity(Intent(this, RoleSelectionActivity::class.java))
-            finish()
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-        }
-
         observeCheckAccountState()
+        observeGoogleLoginState()
+    }
+
+    private fun observeGoogleLoginState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.loginState.collect { state ->
+                    when (state) {
+                        is AuthViewModel.LoginState.Loading -> setLoading(true)
+                        is AuthViewModel.LoginState.Success -> {
+                            setLoading(false)
+                            val target = if (state.user.mustCompleteProfile) {
+                                CompletePatientProfileActivity::class.java
+                            } else {
+                                MainActivity::class.java
+                            }
+                            startActivity(Intent(this@ForgotPasswordActivity, target).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            })
+                            finish()
+                        }
+                        is AuthViewModel.LoginState.Error -> {
+                            setLoading(false)
+                            Toast.makeText(this@ForgotPasswordActivity, state.message, Toast.LENGTH_LONG).show()
+                        }
+                        else -> Unit
+                    }
+                }
+            }
+        }
     }
 
     private fun onContinueClick() {
+        if (!com.medical.clinic.utils.NetworkUtils.isInternetAvailable(this)) {
+            Toast.makeText(this, com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE, Toast.LENGTH_LONG).show()
+            return
+        }
         val login = etLogin.text.toString().trim()
 
         if (login.isEmpty()) {
@@ -156,22 +226,29 @@ class ForgotPasswordActivity : AppCompatActivity() {
     }
 
     private fun openGoogleSignIn() {
-        // (C) → Google Sign-In
-        // نستخدم launchGoogleSignIn الموجودة (سننقلها هنا أو نستخدمها من LoginActivity)
-        Toast.makeText(
-            this,
-            "Google Sign-In — قريبًا",
-            Toast.LENGTH_SHORT
-        ).show()
-
-        // TODO: نُطبق Google Sign-In هنا (نفس ما في LoginActivity)
+        if (!com.medical.clinic.utils.NetworkUtils.isInternetAvailable(this)) {
+            Toast.makeText(this, com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE, Toast.LENGTH_LONG).show()
+            return
+        }
+        setLoading(true)
+        try {
+            googleSignInClient.signOut().addOnCompleteListener {
+                googleSignInLauncher.launch(googleSignInClient.signInIntent)
+            }
+        } catch (_: Exception) {
+            try {
+                googleSignInLauncher.launch(googleSignInClient.signInIntent)
+            } catch (_: Exception) {
+                setLoading(false)
+                Toast.makeText(this, "تعذر فتح تسجيل الدخول عبر Google", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun setLoading(loading: Boolean) {
         progressBar.visibility = if (loading) View.VISIBLE else View.GONE
         btnContinue.isEnabled = !loading
         btnGoogleSignIn.isEnabled = !loading
-        btnGuestLogin.isEnabled = !loading
         btnBack.isEnabled = !loading
         etLogin.isEnabled = !loading
     }

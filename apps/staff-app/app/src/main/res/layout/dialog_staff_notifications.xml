@@ -1,60 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/bg_bottom_sheet_rounded"
-    android:paddingTop="16dp"
-    android:paddingBottom="24dp">
+    android:paddingTop="12dp"
+    android:paddingBottom="18dp"
+    android:layoutDirection="rtl">
 
-    <!-- Handle bar -->
     <View
-        android:layout_width="40dp"
+        android:layout_width="36dp"
         android:layout_height="4dp"
         android:background="@color/divider"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="12dp" />
 
-    <!-- Header bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:layout_marginBottom="12dp">
+        android:paddingHorizontal="16dp"
+        android:layout_marginBottom="8dp">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="إشعارات الكادر الطبي 🔔"
+            android:fontFamily="@font/font_cairo"
+            android:text="الإشعارات"
             android:textColor="@color/on_surface_dark"
-            android:textSize="18sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnMarkAllRead"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="تحديد الكل كمقروء"
-            android:textColor="@color/brand_primary"
-            android:textSize="12sp"
+            android:fontFamily="@font/font_cairo"
+            android:text="قراءة الكل"
+            android:textColor="@color/brand_primary_light"
+            android:textSize="11.5sp"
             android:textStyle="bold"
-            android:padding="6dp" />
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp" />
     </LinearLayout>
 
     <ProgressBar
         android:id="@+id/pbNotificationsLoading"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
         android:layout_gravity="center"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="20dp"
-        android:indeterminateTint="@color/brand_primary"
+        android:layout_marginVertical="16dp"
+        android:indeterminateTint="@color/brand_primary_light"
         android:visibility="gone" />
 
     <TextView
@@ -62,16 +61,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:padding="30dp"
-        android:text="لا توجد إشعارات حتى الآن 📭"
-        android:textColor="@color/on_surface_dark_tertiary"
-        android:textSize="14sp"
+        android:padding="24dp"
+        android:fontFamily="@font/font_cairo"
+        android:text="لا توجد إشعارات"
+        android:textColor="@color/on_surface_dark_secondary"
+        android:textSize="13sp"
+        android:textStyle="bold"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvNotifications"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxHeight="420dp"
+        android:maxHeight="400dp"
         android:nestedScrollingEnabled="true" />
 </LinearLayout>

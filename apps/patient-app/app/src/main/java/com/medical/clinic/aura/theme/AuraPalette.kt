@@ -12,16 +12,16 @@ import androidx.compose.ui.graphics.Color
  * - Text: "Deep Obsidian Slate" (#0F172A) for razor-sharp Arabic typography.
  */
 
-val SilkWhite = Color(0xFFE6EEF4)
-val SereneEmerald = Color(0xFF0B7A6F)
-val SereneEmeraldDark = Color(0xFF075E56)
-val SereneEmeraldLight = Color(0xFFCBECE7) // matches @color/brand_primary_soft
-val SoftApricot = Color(0xFFFDE68A)
-val SoftApricotBorder = Color(0xFFF59E0B)
-val RichCharcoal = Color(0xFF0B1324)
-val MutedCharcoal = Color(0xFF1E293B)
+val SilkWhite = Color(0xFFF8FAFC)
+val SereneEmerald = Color(0xFF0F766E)
+val SereneEmeraldDark = Color(0xFF115E59)
+val SereneEmeraldLight = Color(0xFFCCFBF1) // matches @color/brand_primary_soft
+val SoftApricot = Color(0xFFFEF3C7)
+val SoftApricotBorder = Color(0xFFD97706)
+val RichCharcoal = Color(0xFF0F172A)
+val MutedCharcoal = Color(0xFF334155)
 val SoftGray = Color(0xFF475569)
-val CanvasBorder = Color(0xFFB8C7D9)
+val CanvasBorder = Color(0xFFE2E8F0)
 val CardWhite = Color(0xFFFFFFFF)
 
 // Night surfaces — Obsidian Royal Emerald (kept in sync with res/values-night/colors.xml)
@@ -34,19 +34,19 @@ val NightTextPrimary = Color(0xFFF8FAFC)
 val NightTextSecondary = Color(0xFFCBD5E1)
 val NightTextMuted = Color(0xFF94A3B8)
 
-// Pastel bubble backgrounds for specialties:
-val PastelHeart = Color(0xFFF0F9FF) // Soft Sky Blue
-val PastelHeartIcon = Color(0xFF0284C7)
-val PastelDental = Color(0xFFFFF1F2) // Soft Rose
-val PastelDentalIcon = Color(0xFFE11D48)
-val PastelOrthopedic = Color(0xFFFAF5FF) // Soft Lavender
-val PastelOrthopedicIcon = Color(0xFF7C3AED)
-val PastelPediatrics = Color(0xFFFFFBEB) // Soft Amber
+// Clinical specialty icon tiles (2-color clinical teal + warm amber, zero purple)
+val PastelHeart = Color(0xFFF0FDFA)
+val PastelHeartIcon = Color(0xFF0F766E)
+val PastelDental = Color(0xFFF0FDFA)
+val PastelDentalIcon = Color(0xFF0F766E)
+val PastelOrthopedic = Color(0xFFF0FDFA)
+val PastelOrthopedicIcon = Color(0xFF0F766E)
+val PastelPediatrics = Color(0xFFFEF3C7)
 val PastelPediatricsIcon = Color(0xFFD97706)
-val PastelGeneral = Color(0xFFF0FDFA) // Soft Mint
-val PastelGeneralIcon = Color(0xFF0D9488)
-val PastelEyes = Color(0xFFEEF2FF) // Soft Indigo
-val PastelEyesIcon = Color(0xFF4F46E5)
+val PastelGeneral = Color(0xFFCCFBF1)
+val PastelGeneralIcon = Color(0xFF0F766E)
+val PastelEyes = Color(0xFFF0FDFA)
+val PastelEyesIcon = Color(0xFF0F766E)
 
 data class AuraPalette(
     val navy: Color = SilkWhite,

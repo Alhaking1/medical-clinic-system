@@ -12,14 +12,14 @@ import androidx.compose.ui.graphics.Color
  */
 
 val SilkWhite = Color(0xFFF8FAFC)
-val SereneEmerald = Color(0xFF0D9488)
-val SereneEmeraldDark = Color(0xFF0F766E)
-val SereneEmeraldLight = Color(0xFFF0FDFA)
-val SoftApricot = Color(0xFFFFF7ED)
-val SoftApricotBorder = Color(0xFFFFEDD5)
+val SereneEmerald = Color(0xFF0F766E)
+val SereneEmeraldDark = Color(0xFF115E59)
+val SereneEmeraldLight = Color(0xFFCCFBF1)
+val SoftApricot = Color(0xFFFEF3C7)
+val SoftApricotBorder = Color(0xFFD97706)
 val RichCharcoal = Color(0xFF0F172A)
 val MutedCharcoal = Color(0xFF334155)
-val SoftGray = Color(0xFF64748B)
+val SoftGray = Color(0xFF475569)
 val CanvasBorder = Color(0xFFE2E8F0)
 val CardWhite = Color(0xFFFFFFFF)
 

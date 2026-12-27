@@ -109,52 +109,42 @@ class SecretaryProfileFragment : Fragment() {
         binding.tvProfileSecClinic.text = user?.clinicFullName ?: user?.clinicName ?: "العيادة: غير محددة"
         binding.tvProfileSecPhone.text = "الهاتف: ${user?.phone?.takeIf { it.isNotBlank() } ?: "غير مسجل"}"
         val emailText = user?.email?.takeIf { it.isNotBlank() } ?: "غير مسجل"
-        binding.tvProfileSecEmail.text = "البريد: $emailText"
+        binding.tvProfileSecEmail.text = "الإيميل: $emailText"
+
+        val isApproved = user?.status == com.medical.clinic.staff.data.utils.Constants.STATUS_APPROVED && !mustComplete
+        val secName = binding.tvProfileSecName.text.toString().removeSuffix(" ✓")
+        binding.tvProfileSecName.text = if (isApproved) "$secName ✓" else secName
 
         when {
-            user?.status == com.medical.clinic.staff.data.utils.Constants.STATUS_APPROVED && !mustComplete -> {
-                binding.cardAccountStatusSec.strokeColor = android.graphics.Color.parseColor("#10B981")
-                binding.cardAccountStatusSec.setCardBackgroundColor(android.graphics.Color.parseColor("#F0FDF4"))
-                binding.tvStatusIconSec.text = "✅"
-                binding.tvStatusTitleSec.text = "حالة الحساب: معتمد ومفعل"
-                binding.tvStatusTitleSec.setTextColor(android.graphics.Color.parseColor("#065F46"))
-                binding.tvStatusSubtitleSec.text = "تم اعتماد حسابك بنجاح من إدارة المنظومة. كافة الصلاحيات مفعلة."
-                binding.btnCompleteProfileSec.visibility = View.VISIBLE
-                binding.btnCompleteProfileSec.text = "تعديل بيانات العيادة والحساب ✏️"
-                binding.btnRefreshStatusSec.visibility = View.GONE
-            }
-            user?.status == com.medical.clinic.staff.data.utils.Constants.STATUS_PENDING && !mustComplete -> {
-                binding.cardAccountStatusSec.strokeColor = android.graphics.Color.parseColor("#F59E0B")
-                binding.cardAccountStatusSec.setCardBackgroundColor(android.graphics.Color.parseColor("#FFFBEB"))
-                binding.tvStatusIconSec.text = "⏳"
-                binding.tvStatusTitleSec.text = "حالة الحساب: قيد المراجعة والاعتماد"
-                binding.tvStatusTitleSec.setTextColor(android.graphics.Color.parseColor("#92400E"))
-                binding.tvStatusSubtitleSec.text = "بياناتك مكتملة ومحفوظة وقيد المراجعة من الإدارة. يمكنك تصفح التطبيق بحرية."
-                binding.btnCompleteProfileSec.visibility = View.VISIBLE
-                binding.btnCompleteProfileSec.text = "تعديل بيانات العيادة ✏️"
-                binding.btnRefreshStatusSec.visibility = View.VISIBLE
+            isApproved -> {
+                binding.cardAccountStatusSec.visibility = View.GONE
             }
             mustComplete || isGuest -> {
-                binding.cardAccountStatusSec.strokeColor = android.graphics.Color.parseColor("#EF4444")
-                binding.cardAccountStatusSec.setCardBackgroundColor(android.graphics.Color.parseColor("#FEF2F2"))
-                binding.tvStatusIconSec.text = "⚠️"
-                binding.tvStatusTitleSec.text = "حالة الحساب: يحتاج استكمال الملف"
-                binding.tvStatusTitleSec.setTextColor(android.graphics.Color.parseColor("#991B1B"))
-                binding.tvStatusSubtitleSec.text = "يرجى استكمال واعتماد ملف السكرتارية لتفعيل حجز المواعيد وإدارة المرضى."
+                binding.cardAccountStatusSec.visibility = View.VISIBLE
+                binding.cardAccountStatusSec.strokeColor = android.graphics.Color.parseColor("#F59E0B")
+                binding.cardAccountStatusSec.setCardBackgroundColor(android.graphics.Color.parseColor("#1AF59E0B"))
+                binding.tvStatusIconSec.text = "!"
+                binding.tvStatusTitleSec.text = "أكمل ملفك"
+                binding.tvStatusTitleSec.setTextColor(android.graphics.Color.parseColor("#F59E0B"))
+                binding.tvStatusSubtitleSec.text = "أكمل بياناتك لرفعها للمراجعة"
                 binding.btnCompleteProfileSec.visibility = View.VISIBLE
-                binding.btnCompleteProfileSec.text = "📝 إكمال ملف السكرتارية الآن"
+                binding.btnCompleteProfileSec.text = "إكمال الملف"
                 binding.btnRefreshStatusSec.visibility = View.GONE
             }
+            user?.status == com.medical.clinic.staff.data.utils.Constants.STATUS_PENDING -> {
+                binding.cardAccountStatusSec.visibility = View.VISIBLE
+                binding.cardAccountStatusSec.strokeColor = android.graphics.Color.parseColor("#0D9488")
+                binding.cardAccountStatusSec.setCardBackgroundColor(android.graphics.Color.parseColor("#1A0D9488"))
+                binding.tvStatusIconSec.text = "⏳"
+                binding.tvStatusTitleSec.text = "قيد المراجعة"
+                binding.tvStatusTitleSec.setTextColor(android.graphics.Color.parseColor("#2DD4BF"))
+                binding.tvStatusSubtitleSec.text = "بانتظار اعتماد الإدارة"
+                binding.btnCompleteProfileSec.visibility = View.GONE
+                binding.btnRefreshStatusSec.visibility = View.VISIBLE
+                binding.btnRefreshStatusSec.text = "تحديث الحالة"
+            }
             else -> {
-                binding.cardAccountStatusSec.strokeColor = android.graphics.Color.parseColor("#10B981")
-                binding.cardAccountStatusSec.setCardBackgroundColor(android.graphics.Color.parseColor("#F0FDF4"))
-                binding.tvStatusIconSec.text = "✅"
-                binding.tvStatusTitleSec.text = "حالة الحساب: مفعل"
-                binding.tvStatusTitleSec.setTextColor(android.graphics.Color.parseColor("#065F46"))
-                binding.tvStatusSubtitleSec.text = "أهلاً بك في المنظومة."
-                binding.btnCompleteProfileSec.visibility = View.VISIBLE
-                binding.btnCompleteProfileSec.text = "تعديل بيانات العيادة والحساب ✏️"
-                binding.btnRefreshStatusSec.visibility = View.GONE
+                binding.cardAccountStatusSec.visibility = View.GONE
             }
         }
     }
@@ -212,19 +202,21 @@ class SecretaryProfileFragment : Fragment() {
         }
 
         binding.btnLogoutSec.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle("تسجيل الخروج")
-                .setMessage("هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟")
-                .setPositiveButton("تسجيل الخروج") { _, _ ->
-                    sessionManager.clearSession()
-                    val intent = Intent(requireContext(), RoleSelectionActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    }
-                    startActivity(intent)
-                    requireActivity().finish()
+            com.medical.clinic.staff.ui.utils.ProfileGuard.showCompactDialog(
+                context = requireContext(),
+                title = "تسجيل الخروج",
+                message = "هل تريد الخروج من حسابك؟",
+                positiveText = "خروج",
+                negativeText = "إلغاء",
+                isDanger = true
+            ) {
+                sessionManager.clearSession()
+                val intent = Intent(requireContext(), RoleSelectionActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }
-                .setNegativeButton("إلغاء", null)
-                .show()
+                startActivity(intent)
+                requireActivity().finish()
+            }
         }
 
         binding.layoutAdvancedOptionsHeader.setOnClickListener {
@@ -238,14 +230,16 @@ class SecretaryProfileFragment : Fragment() {
         }
 
         binding.btnDeleteAccountSec.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle("🗑️ حذف الحساب والبيانات نهائياً")
-                .setMessage("⚠️ تحذير مهم (متطلبات Google Play):\nسيتم حذف حسابك وجميع سجلاتك وبيانات العمل المرتبطة بك نهائياً من النظام، ولن تتمكن من استعادتها.\n\nهل تؤكد رغبتك في حذف الحساب؟")
-                .setPositiveButton("نعم، حذف الحساب") { _, _ ->
-                    performDeleteAccount()
-                }
-                .setNegativeButton("إلغاء", null)
-                .show()
+            com.medical.clinic.staff.ui.utils.ProfileGuard.showCompactDialog(
+                context = requireContext(),
+                title = "حذف الحساب",
+                message = "سيتم حذف حسابك وبياناتك نهائياً",
+                positiveText = "حذف",
+                negativeText = "إلغاء",
+                isDanger = true
+            ) {
+                performDeleteAccount()
+            }
         }
     }
 

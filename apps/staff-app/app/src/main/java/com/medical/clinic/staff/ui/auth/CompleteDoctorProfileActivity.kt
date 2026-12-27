@@ -64,7 +64,7 @@ class CompleteDoctorProfileActivity : AppCompatActivity() {
             }
         }
 
-        InputValidationUtils.applyArabicNameRules(binding.etFullName, 25)
+        InputValidationUtils.applyArabicNameRules(binding.etFullName, 50)
         InputValidationUtils.applyPhoneRules(binding.etPhone, 9)
         InputValidationUtils.applySafeTextRules(binding.etBio, 200)
 
@@ -87,10 +87,10 @@ class CompleteDoctorProfileActivity : AppCompatActivity() {
                 binding.etFee.setText(user.consultationFee.toInt().toString())
                 binding.etFee.isEnabled = false
                 binding.etFee.alpha = 0.7f
-                binding.tilFee.helperText = "🔒 تم تحديد سعر الكشف مسبقاً، التعديل متاح عبر إدارة المنصة فقط"
+                binding.tilFee.helperText = null
             } else {
                 binding.etFee.isEnabled = true
-                binding.tilFee.helperText = "⚠️ يمكن تحديد السعر مرة واحدة فقط وبعدها يقفل ولا يعدله إلا الأدمن"
+                binding.tilFee.helperText = null
             }
             val clinic = user.clinicFullName ?: user.clinicName
             if (!clinic.isNullOrBlank()) {
@@ -110,8 +110,8 @@ class CompleteDoctorProfileActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        binding.cardBtnBack.setOnClickListener { finish() }
-        binding.btnBack.setOnClickListener { finish() }
+        binding.cardBtnBack.setOnClickListener { navigateBackToBrowse() }
+        binding.btnBack.setOnClickListener { navigateBackToBrowse() }
 
         // Specialty Selector Dialog
         val openSpecialtyPicker = {
@@ -155,8 +155,9 @@ class CompleteDoctorProfileActivity : AppCompatActivity() {
             val bio = InputValidationUtils.sanitize(binding.etBio.text?.toString()).takeIf { it.isNotBlank() }
 
             val fullName = InputValidationUtils.sanitize(rawFullName)
-            if (!InputValidationUtils.isStrictlyArabicName(fullName)) {
-                binding.tilFullName.error = "الاسم يجب أن يكون بأحرف عربية فقط بدون رموز أو أرقام (بين 3 و 25 حرفاً)"
+            val nameParts = fullName.split(Regex("\\s+")).filter { it.isNotBlank() }
+            if (nameParts.size < 4 || !fullName.matches(Regex("^[\\u0600-\\u06FF\\s]{8,50}$"))) {
+                binding.tilFullName.error = "يرجى إدخال الاسم الرباعي كاملاً بأحرف عربية فقط"
                 return@setOnClickListener
             }
             binding.tilFullName.error = null
@@ -269,5 +270,15 @@ class CompleteDoctorProfileActivity : AppCompatActivity() {
                 else -> {}
             }
         }
+    }
+
+    private fun navigateBackToBrowse() {
+        if (isTaskRoot) {
+            val intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            startActivity(intent)
+        }
+        finish()
     }
 }

@@ -1,40 +1,26 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Spacing -->
-    <dimen name="spacing_xs">4dp</dimen>
-    <dimen name="spacing_sm">8dp</dimen>
-    <dimen name="spacing_md">16dp</dimen>
-    <dimen name="spacing_lg">24dp</dimen>
-    <dimen name="spacing_xl">32dp</dimen>
-    <dimen name="spacing_xxl">48dp</dimen>
+    <!-- Unified Clinical Spacing Scale -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">16dp</dimen>
+    <dimen name="space_lg">24dp</dimen>
+    <dimen name="space_xl">32dp</dimen>
 
-    <!-- Corner Radius -->
-    <dimen name="radius_sm">8dp</dimen>
+    <!-- Unified Corner Radii -->
+    <dimen name="radius_sm">10dp</dimen>
     <dimen name="radius_md">16dp</dimen>
     <dimen name="radius_lg">20dp</dimen>
-    <dimen name="radius_xl">28dp</dimen>
-    <dimen name="radius_circle">50dp</dimen>
 
-    <!-- Elevation -->
-    <dimen name="elevation_sm">2dp</dimen>
-    <dimen name="elevation_md">4dp</dimen>
-    <dimen name="elevation_lg">8dp</dimen>
-    <dimen name="elevation_xl">12dp</dimen>
+    <!-- Unified Typography Scale (Strong Title-to-Body Hierarchy) -->
+    <dimen name="text_display">26sp</dimen>
+    <dimen name="text_headline">22sp</dimen>
+    <dimen name="text_title">18sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_caption">12sp</dimen>
 
-    <!-- Text Sizes -->
-    <dimen name="text_xs">11sp</dimen>
-    <dimen name="text_sm">13sp</dimen>
-    <dimen name="text_md">15sp</dimen>
-    <dimen name="text_lg">18sp</dimen>
-    <dimen name="text_xl">22sp</dimen>
-    <dimen name="text_xxl">28sp</dimen>
-    <dimen name="text_hero">36sp</dimen>
-
-    <!-- Sizes -->
-    <dimen name="button_height">56dp</dimen>
-    <dimen name="input_height">56dp</dimen>
-    <dimen name="avatar_sm">40dp</dimen>
-    <dimen name="avatar_md">56dp</dimen>
-    <dimen name="avatar_lg">80dp</dimen>
-    <dimen name="avatar_xl">120dp</dimen>
+    <!-- Unified Controls & Touch Targets -->
+    <dimen name="button_height_primary">54dp</dimen>
+    <dimen name="button_height_secondary">48dp</dimen>
+    <dimen name="touch_target_min">48dp</dimen>
 </resources>

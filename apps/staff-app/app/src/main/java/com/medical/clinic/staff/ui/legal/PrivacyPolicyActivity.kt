@@ -12,7 +12,7 @@ class PrivacyPolicyActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPrivacyPolicyBinding
 
     companion object {
-        const val PRIVACY_URL = "https://medical-booking-backend-production.up.railway.app/privacy"
+        const val PRIVACY_URL = "https://tabeebak-admin-phi.vercel.app/privacy"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

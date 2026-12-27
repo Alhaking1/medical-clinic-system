@@ -82,7 +82,7 @@
                     android:layout_height="match_parent"
                     android:contentDescription="شعار طبيبك"
                     android:padding="13dp"
-                    android:src="@drawable/ic_tabeebak_logo" />
+                    android:src="@drawable/ic_tabeebak_emblem" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
@@ -112,87 +112,128 @@
                     android:padding="22dp">
 
                     <!-- الاسم -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:fontFamily="@font/font_cairo"
+                        android:text="الاسم الرباعي *"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilFullName"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="الاسم الرباعي *"
-                        app:boxCornerRadiusBottomEnd="14dp"
-                        app:boxCornerRadiusBottomStart="14dp"
-                        app:boxCornerRadiusTopEnd="14dp"
-                        app:boxCornerRadiusTopStart="14dp"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:hintEnabled="false"
                         app:startIconDrawable="@drawable/ic_person"
                         app:startIconTint="@color/brand_primary">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etFullName"
                             android:layout_width="match_parent"
-                            android:layout_height="52dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:fontFamily="@font/font_cairo"
                             android:inputType="textPersonName"
                             android:maxLines="1"
                             android:maxLength="60"
-                            android:gravity="center_vertical"
+                            android:gravity="center_vertical|start"
+                            android:textAlignment="viewStart"
+                            android:textDirection="rtl"
+                            android:paddingVertical="10dp"
                             android:textColor="@color/on_surface_dark"
                             android:textSize="13sp" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- الهاتف -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="4dp"
+                        android:fontFamily="@font/font_cairo"
+                        android:text="رقم الهاتف *"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilPhone"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:hint="رقم الهاتف *"
-                        app:boxCornerRadiusBottomEnd="14dp"
-                        app:boxCornerRadiusBottomStart="14dp"
-                        app:boxCornerRadiusTopEnd="14dp"
-                        app:boxCornerRadiusTopStart="14dp"
-                        app:prefixText="+967 "
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:hintEnabled="false"
                         app:startIconDrawable="@drawable/ic_phone"
                         app:startIconTint="@color/brand_primary">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPhone"
                             android:layout_width="match_parent"
-                            android:layout_height="52dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:fontFamily="@font/font_cairo"
                             android:inputType="number"
+                            android:digits="0123456789"
                             android:maxLines="1"
                             android:maxLength="9"
-                            android:gravity="center_vertical"
+                            android:gravity="center_vertical|start"
+                            android:textAlignment="viewStart"
+                            android:paddingVertical="10dp"
                             android:textColor="@color/on_surface_dark"
                             android:textSize="13sp" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- كلمة المرور -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="4dp"
+                        android:fontFamily="@font/font_cairo"
+                        android:text="كلمة المرور *"
+                        android:textColor="@color/on_surface_dark"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilPassword"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:hint="كلمة المرور *"
-                        app:boxCornerRadiusBottomEnd="14dp"
-                        app:boxCornerRadiusBottomStart="14dp"
-                        app:boxCornerRadiusTopEnd="14dp"
-                        app:boxCornerRadiusTopStart="14dp"
-                        app:passwordToggleEnabled="true"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:hintEnabled="false"
+                        app:endIconMode="password_toggle"
+                        app:endIconTint="@color/on_surface_dark_tertiary"
                         app:startIconDrawable="@drawable/ic_lock"
                         app:startIconTint="@color/brand_primary">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPassword"
                             android:layout_width="match_parent"
-                            android:layout_height="52dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:fontFamily="@font/font_cairo"
                             android:inputType="textPassword"
-                            android:paddingStart="48dp"
+                            android:paddingVertical="10dp"
                             android:maxLines="1"
                             android:maxLength="32"
-                            android:gravity="center_vertical"
+                            android:gravity="center_vertical|start"
+                            android:textAlignment="viewStart"
+                            android:textDirection="ltr"
                             android:textColor="@color/on_surface_dark"
                             android:textSize="13sp" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -205,54 +246,96 @@
                         android:baselineAligned="false"
                         android:orientation="horizontal">
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilAge"
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
-                            android:layout_weight="1"
-                            android:hint="العمر *"
-                            app:boxCornerRadiusBottomEnd="14dp"
-                            app:boxCornerRadiusBottomStart="14dp"
-                            app:boxCornerRadiusTopEnd="14dp"
-                            app:boxCornerRadiusTopStart="14dp">
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="0.9"
+                            android:orientation="vertical">
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/etAge"
-                                android:layout_width="match_parent"
-                                android:layout_height="52dp"
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
                                 android:fontFamily="@font/font_cairo"
-                                android:inputType="number"
-                                android:maxLength="3"
+                                android:text="العمر *"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="13sp" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilGovernorate"
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/tilAge"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:boxCornerRadiusBottomEnd="12dp"
+                                app:boxCornerRadiusBottomStart="12dp"
+                                app:boxCornerRadiusTopEnd="12dp"
+                                app:boxCornerRadiusTopStart="12dp"
+                                app:hintEnabled="false">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etAge"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:fontFamily="@font/font_cairo"
+                                    android:gravity="center_vertical|start"
+                                    android:inputType="number"
+                                    android:digits="0123456789"
+                                    android:maxLength="3"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="10dp"
+                                    android:textColor="@color/on_surface_dark"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1.4"
-                            android:hint="المحافظة"
-                            app:boxCornerRadiusBottomEnd="14dp"
-                            app:boxCornerRadiusBottomStart="14dp"
-                            app:boxCornerRadiusTopEnd="14dp"
-                            app:boxCornerRadiusTopStart="14dp">
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1.5"
+                            android:orientation="vertical">
 
-                            <AutoCompleteTextView
-                                android:id="@+id/actvGovernorate"
-                                android:layout_width="match_parent"
-                                android:layout_height="52dp"
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
                                 android:fontFamily="@font/font_cairo"
-                                android:gravity="center_vertical"
-                                android:inputType="none"
-                                android:text="صنعاء"
+                                android:text="المحافظة"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="13sp" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/tilGovernorate"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:boxCornerRadiusBottomEnd="12dp"
+                                app:boxCornerRadiusBottomStart="12dp"
+                                app:boxCornerRadiusTopEnd="12dp"
+                                app:boxCornerRadiusTopStart="12dp"
+                                app:hintEnabled="false">
+
+                                <AutoCompleteTextView
+                                    android:id="@+id/actvGovernorate"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/font_cairo"
+                                    android:gravity="center_vertical|start"
+                                    android:inputType="none"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="10dp"
+                                    android:singleLine="true"
+                                    android:text="صنعاء"
+                                    android:textColor="@color/on_surface_dark"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
                     </LinearLayout>
 
                     <!-- فصيلة الدم والجنس -->
@@ -263,73 +346,145 @@
                         android:baselineAligned="false"
                         android:orientation="horizontal">
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilBlood"
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="8dp"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
-                            android:hint="فصيلة الدم"
-                            app:boxCornerRadiusBottomEnd="14dp"
-                            app:boxCornerRadiusBottomStart="14dp"
-                            app:boxCornerRadiusTopEnd="14dp"
-                            app:boxCornerRadiusTopStart="14dp">
+                            android:orientation="vertical">
 
-                            <AutoCompleteTextView
-                                android:id="@+id/actvBlood"
-                                android:layout_width="match_parent"
-                                android:layout_height="52dp"
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
                                 android:fontFamily="@font/font_cairo"
-                                android:gravity="center_vertical"
-                                android:inputType="none"
-                                android:text="O+"
+                                android:text="فصيلة الدم"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="13sp" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilGender"
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/tilBlood"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:boxCornerRadiusBottomEnd="12dp"
+                                app:boxCornerRadiusBottomStart="12dp"
+                                app:boxCornerRadiusTopEnd="12dp"
+                                app:boxCornerRadiusTopStart="12dp"
+                                app:hintEnabled="false">
+
+                                <AutoCompleteTextView
+                                    android:id="@+id/actvBlood"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/font_cairo"
+                                    android:gravity="center_vertical|start"
+                                    android:inputType="none"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="10dp"
+                                    android:singleLine="true"
+                                    android:text="O+"
+                                    android:textColor="@color/on_surface_dark"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:layout_weight="1"
-                            android:hint="الجنس"
-                            app:boxCornerRadiusBottomEnd="14dp"
-                            app:boxCornerRadiusBottomStart="14dp"
-                            app:boxCornerRadiusTopEnd="14dp"
-                            app:boxCornerRadiusTopStart="14dp">
+                            android:orientation="vertical">
 
-                            <AutoCompleteTextView
-                                android:id="@+id/actvGender"
-                                android:layout_width="match_parent"
-                                android:layout_height="52dp"
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
                                 android:fontFamily="@font/font_cairo"
-                                android:gravity="center_vertical"
-                                android:inputType="none"
-                                android:text="ذكر"
+                                android:text="الجنس"
                                 android:textColor="@color/on_surface_dark"
-                                android:textSize="13sp" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/tilGender"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:boxCornerRadiusBottomEnd="12dp"
+                                app:boxCornerRadiusBottomStart="12dp"
+                                app:boxCornerRadiusTopEnd="12dp"
+                                app:boxCornerRadiusTopStart="12dp"
+                                app:hintEnabled="false">
+
+                                <AutoCompleteTextView
+                                    android:id="@+id/actvGender"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/font_cairo"
+                                    android:gravity="center_vertical|start"
+                                    android:inputType="none"
+                                    android:paddingHorizontal="12dp"
+                                    android:paddingVertical="10dp"
+                                    android:singleLine="true"
+                                    android:text="ذكر"
+                                    android:textColor="@color/on_surface_dark"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
                     </LinearLayout>
 
-                    <!-- زر التسجيل -->
+                    <!-- الموافقة الصريحة على سياسة الخصوصية وشروط الخدمة -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.checkbox.MaterialCheckBox
+                            android:id="@+id/cbPrivacyConsent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="0dp"
+                            android:minHeight="40dp" />
+
+                        <TextView
+                            android:id="@+id/tvPrivacyConsentText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/font_cairo"
+                            android:lineSpacingExtra="2dp"
+                            android:text="أوافق على سياسة الخصوصية وشروط الخدمة"
+                            android:textColor="@color/on_surface_dark"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- زر التسجيل (معطل بالرمادي حتى الموافقة على الشروط) -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRegister"
                         android:layout_width="match_parent"
-                        android:layout_height="54dp"
-                        android:layout_marginTop="16dp"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:elevation="2dp"
+                        android:enabled="false"
                         android:fontFamily="@font/font_cairo"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:text="إنشاء حساب"
+                        android:textAllCaps="false"
                         android:textColor="#FFFFFF"
-                        android:textSize="15sp"
+                        android:textSize="13.5sp"
                         android:textStyle="bold"
-                        app:backgroundTint="@color/brand_primary"
-                        app:cornerRadius="16dp"
-                        app:elevation="6dp" />
+                        app:backgroundTint="#94A3B8"
+                        app:cornerRadius="@dimen/radius_md" />
 
                     <ProgressBar
                         android:id="@+id/progressBar"
@@ -339,29 +494,36 @@
                         android:layout_marginTop="10dp"
                         android:visibility="gone" />
 
-                    <TextView
-                        android:id="@+id/tvLoginRedirect"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:layout_marginTop="12dp"
-                        android:fontFamily="@font/font_cairo"
-                        android:padding="6dp"
-                        android:text="لديك حساب؟ تسجيل الدخول"
-                        android:textColor="@color/brand_primary_light"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/font_cairo"
+                            android:text="لديك حساب؟"
+                            android:textColor="#94A3B8"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvLoginRedirect"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:fontFamily="@font/font_cairo"
+                            android:padding="4dp"
+                            android:text="تسجيل الدخول"
+                            android:textColor="@color/brand_primary_light"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:gravity="center"
-                android:text="بياناتك الطبية مشفرة ومحمية وفق معايير AES-256"
-                android:textColor="#CCFBF1"
-                android:textSize="11sp" />
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

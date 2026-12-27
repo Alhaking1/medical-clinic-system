@@ -35,7 +35,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
-                android:text="🛡️ سياسة الخصوصية وحماية البيانات"
+                android:text="سياسة الخصوصية وحماية البيانات"
                 android:textColor="@color/on_surface_dark"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -75,7 +75,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="📋 مقدمة والتزام بالخصوصية"
+                        android:text="مقدمة والتزام بالخصوصية"
                         android:textColor="@color/brand_primary"
                         android:textSize="16sp"
                         android:textStyle="bold"
@@ -111,7 +111,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🔍 البيانات التي نقوم بجمعها"
+                        android:text="البيانات التي نقوم بجمعها"
                         android:textColor="@color/on_surface_dark"
                         android:textSize="15sp"
                         android:textStyle="bold"
@@ -147,7 +147,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🎯 أغراض استخدام البيانات"
+                        android:text="أغراض استخدام البيانات"
                         android:textColor="@color/on_surface_dark"
                         android:textSize="15sp"
                         android:textStyle="bold"
@@ -183,7 +183,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🗑️ سياسة حذف الحساب والبيانات (Google Play Requirement)"
+                        android:text="سياسة حذف الحساب والبيانات (Google Play Requirement)"
                         android:textColor="@color/brand_danger"
                         android:textSize="15sp"
                         android:textStyle="bold"
@@ -205,7 +205,7 @@
                 style="@style/Widget.MedicalClinicStaff.PrimaryButton"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/button_height"
-                android:text="🌐 فتح صفحة الخصوصية الرسمية على الويب"
+                android:text="فتح صفحة الخصوصية الرسمية على الويب"
                 android:layout_marginBottom="16dp" />
 
             <TextView

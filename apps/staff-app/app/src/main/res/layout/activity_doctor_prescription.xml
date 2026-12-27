@@ -17,7 +17,7 @@
             android:id="@+id/toolbarPrescription"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="كتابة روشتة طبية 📄💊"
+            app:title="كتابة روشتة طبية"
             app:titleTextColor="@color/on_surface_dark"
             app:navigationIcon="@drawable/ic_arrow_back" />
     </com.google.android.material.appbar.AppBarLayout>
@@ -177,7 +177,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="قائمة الأدوية الموصوفة 💊"
+                            android:text="قائمة الأدوية الموصوفة"
                             android:textSize="15sp"
                             android:textStyle="bold"
                             android:textColor="@color/on_surface_dark" />
@@ -227,7 +227,7 @@
                 style="@style/Widget.MedicalClinicStaff.PrimaryButton"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
-                android:text="حفظ الروشتة وإصدار PDF 📄"
+                android:text="حفظ الروشتة وإصدار PDF"
                 android:textSize="16sp"
                 android:textStyle="bold" />
             <!-- Print Options (Bluetooth Thermal & System Print) -->
@@ -244,7 +244,7 @@
                     android:layout_height="50dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    android:text="طباعة حرارية (بلوتوث) 🖨️"
+                    android:text="طباعة حرارية (بلوتوث)"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -255,7 +255,7 @@
                     android:layout_height="50dp"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
-                    android:text="معاينة وطباعة A4 📄"
+                    android:text="معاينة وطباعة A4"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>

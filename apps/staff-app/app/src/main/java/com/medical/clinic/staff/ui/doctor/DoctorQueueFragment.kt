@@ -63,7 +63,7 @@ class DoctorQueueFragment : Fragment() {
     private fun startPeriodicQueueUpdates() {
         queueJob?.cancel()
         queueJob = viewLifecycleOwner.lifecycleScope.launch {
-            while (kotlinx.coroutines.isActive) {
+            while (coroutineContext[kotlinx.coroutines.Job]?.isActive == true) {
                 kotlinx.coroutines.delay(8000)
                 loadQueue(silent = true)
             }

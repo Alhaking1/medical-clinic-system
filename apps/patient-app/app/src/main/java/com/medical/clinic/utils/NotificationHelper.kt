@@ -78,8 +78,13 @@ object NotificationHelper {
 
             val defaultSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
+            val largeBmp = try {
+                android.graphics.BitmapFactory.decodeResource(context.resources, com.medical.clinic.R.drawable.ic_tabeebak_emblem)
+            } catch (_: Exception) { null }
+
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(com.medical.clinic.R.drawable.ic_tabeebak_emblem)
+                .apply { if (largeBmp != null) setLargeIcon(largeBmp) }
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))

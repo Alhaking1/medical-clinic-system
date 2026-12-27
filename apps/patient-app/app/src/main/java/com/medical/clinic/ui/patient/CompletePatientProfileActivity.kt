@@ -80,6 +80,20 @@ class CompletePatientProfileActivity : AppCompatActivity() {
 
         setupPasswordToggle(etPassword, btnTogglePassword)
         setupPasswordToggle(etConfirmPassword, btnToggleConfirmPassword)
+        etPhone.filters = arrayOf(
+            android.text.InputFilter.LengthFilter(9),
+            android.text.InputFilter { source, _, _, _, _, _ ->
+                if (source.isNullOrEmpty()) null else source.filter { it in '0'..'9' }
+            }
+        )
+        val asciiPasswordFilter = arrayOf(
+            android.text.InputFilter.LengthFilter(32),
+            android.text.InputFilter { source, _, _, _, _, _ ->
+                if (source.isNullOrEmpty()) null else source.filter { it.code in 32..126 }
+            }
+        )
+        etPassword.filters = asciiPasswordFilter
+        etConfirmPassword.filters = asciiPasswordFilter
         progressBar = findViewById(R.id.progressBar)
 
         tvErrFullName = findViewById(R.id.tvErrFullName)
@@ -118,7 +132,12 @@ class CompletePatientProfileActivity : AppCompatActivity() {
     private fun populateExistingData() {
         val user = sessionManager.getUser() ?: return
         if (user.fullName.isNotBlank()) etFullName.setText(user.fullName)
-        if (!user.phone.isNullOrBlank()) etPhone.setText(user.phone)
+        val existingPhone = user.phone?.trim().orEmpty()
+        if (!user.mustCompleteProfile && Regex("^(70|71|73|77|78)\\d{7}$").matches(existingPhone)) {
+            etPhone.setText(existingPhone)
+        } else {
+            etPhone.setText("")
+        }
         if (user.age != null && user.age > 0) etAge.setText(user.age.toString())
         if (!user.governorate.isNullOrBlank()) actvGovernorate.setText(user.governorate, false)
         if (!user.bloodGroup.isNullOrBlank()) actvBlood.setText(user.bloodGroup, false)
@@ -134,7 +153,12 @@ class CompletePatientProfileActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        btnBack.setOnClickListener { finish() }
+        btnBack.setOnClickListener {
+            if (isTaskRoot) {
+                startActivity(Intent(this, com.medical.clinic.ui.main.MainActivity::class.java))
+            }
+            finish()
+        }
 
         btnConnectGoogle.setOnClickListener {
             val user = sessionManager.getUser()
@@ -198,8 +222,8 @@ class CompletePatientProfileActivity : AppCompatActivity() {
         val confirmPassword = etConfirmPassword.text?.toString()?.trim().orEmpty()
 
         val nameWords = fullName.split("\\s+".toRegex()).filter { it.isNotBlank() }
-        if (nameWords.size < 3) {
-            showFieldError(tvErrFullName, "الاسم ثلاثي على الأقل", etFullName)
+        if (nameWords.size < 4) {
+            showFieldError(tvErrFullName, "الاسم رباعي على الأقل (4 مقاطع)", etFullName)
             return
         }
 
@@ -225,18 +249,9 @@ class CompletePatientProfileActivity : AppCompatActivity() {
             return
         }
 
-        // حفظ محلي فوري (Offline-First) حتى لو لم يكن المريض متصلاً بالإنترنت
-        val currentUser = sessionManager.getUser()
-        if (currentUser != null) {
-            val updatedUser = currentUser.copy(
-                fullName = fullName,
-                phone = phone,
-                age = age,
-                governorate = governorate,
-                bloodGroup = bloodGroup,
-                email = email ?: currentUser.email
-            )
-            sessionManager.saveUser(updatedUser)
+        if (!com.medical.clinic.utils.NetworkUtils.isInternetAvailable(this)) {
+            Toast.makeText(this, com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE, Toast.LENGTH_LONG).show()
+            return
         }
 
         setLoading(true)
@@ -256,19 +271,43 @@ class CompletePatientProfileActivity : AppCompatActivity() {
                 setLoading(false)
 
                 result.onSuccess {
+                    val currentUser = sessionManager.getUser()
+                    if (currentUser != null) {
+                        sessionManager.saveUser(
+                            currentUser.copy(
+                                fullName = fullName,
+                                phone = phone,
+                                age = age,
+                                governorate = governorate,
+                                bloodGroup = bloodGroup,
+                                email = email ?: currentUser.email
+                            )
+                        )
+                    }
                     Toast.makeText(this@CompletePatientProfileActivity, "تم حفظ البيانات بنجاح", Toast.LENGTH_SHORT).show()
-                    setResult(RESULT_OK)
+                    startActivity(
+                        Intent(this@CompletePatientProfileActivity, com.medical.clinic.ui.main.MainActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        }
+                    )
                     finish()
-                }.onFailure {
-                    Toast.makeText(this@CompletePatientProfileActivity, "تم الحفظ محلياً وستتم المزامنة عند توفر الإنترنت", Toast.LENGTH_LONG).show()
-                    setResult(RESULT_OK)
-                    finish()
+                }.onFailure { err ->
+                    val raw = err.message.orEmpty()
+                    val msg = if (raw.contains("127.0.0.1") || raw.contains("connect", ignoreCase = true) || raw.contains("timeout", ignoreCase = true)) {
+                        com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE
+                    } else {
+                        raw.ifBlank { "تعذر حفظ البيانات، حاول مجدداً" }
+                    }
+                    Toast.makeText(this@CompletePatientProfileActivity, msg, Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 setLoading(false)
-                Toast.makeText(this@CompletePatientProfileActivity, "تم الحفظ محلياً وستتم المزامنة عند توفر الإنترنت", Toast.LENGTH_LONG).show()
-                setResult(RESULT_OK)
-                finish()
+                val msg = if (e is java.io.IOException) {
+                    com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE
+                } else {
+                    "تعذر حفظ البيانات، حاول مجدداً"
+                }
+                Toast.makeText(this@CompletePatientProfileActivity, msg, Toast.LENGTH_LONG).show()
             }
         }
     }

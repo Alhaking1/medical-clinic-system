@@ -192,7 +192,7 @@ object InputValidationUtils {
         editText.filters = arrayOf(DigitsOnlyFilter(maxLength))
     }
 
-    fun applyPasswordRules(editText: EditText, maxLength: Int = 8) {
+    fun applyPasswordRules(editText: EditText, maxLength: Int = 128) {
         editText.filters = arrayOf(PasswordFilter(maxLength))
     }
 

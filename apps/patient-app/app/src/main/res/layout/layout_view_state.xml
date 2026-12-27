@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/viewStateContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+
+    <!-- حالة التحميل -->
+    <LinearLayout
+        android:id="@+id/stateLoading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/space_xl"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:indeterminateTint="@color/brand_primary" />
+
+        <TextView
+            android:id="@+id/tvLoadingMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:fontFamily="@font/font_cairo"
+            android:text="جاري تحميل البيانات..."
+            android:textAlignment="center"
+            android:textColor="@color/on_surface_dark_tertiary"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+
+    <!-- الحالة الفارغة أو الخطأ -->
+    <LinearLayout
+        android:id="@+id/stateMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/space_xl"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/ivStateIcon"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:alpha="0.7"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_tabeebak_emblem" />
+
+        <TextView
+            android:id="@+id/tvStateTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:fontFamily="@font/font_cairo"
+            android:text="لا توجد بيانات حالياً"
+            android:textAlignment="center"
+            android:textColor="@color/on_surface_dark"
+            android:textSize="@dimen/text_title"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStateSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:fontFamily="@font/font_cairo"
+            android:text="ستظهر السجلات والمواعيد هنا فور توفرها"
+            android:textAlignment="center"
+            android:textColor="@color/on_surface_dark_tertiary"
+            android:textSize="@dimen/text_body" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStateAction"
+            style="@style/Widget.MedicalClinic.PrimaryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/button_height_secondary"
+            android:layout_marginTop="@dimen/space_lg"
+            android:minWidth="180dp"
+            android:text="إعادة المحاولة"
+            android:visibility="gone"
+            app:cornerRadius="@dimen/radius_md" />
+    </LinearLayout>
+</FrameLayout>

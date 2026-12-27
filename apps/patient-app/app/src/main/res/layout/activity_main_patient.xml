@@ -16,24 +16,25 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- شريط التنقل السفلي العائم مع إطار زجاجي أنيق -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <!-- شريط التنقل السفلي العائم بانحناء سائل تحت الأيقونة المحددة -->
+    <com.medical.clinic.ui.views.CurvedBottomNavigationView
         android:id="@+id/patientBottomNav"
         android:layout_width="0dp"
-        android:layout_height="62dp"
+        android:layout_height="74dp"
         android:layout_marginStart="14dp"
         android:layout_marginEnd="14dp"
         android:layout_marginBottom="10dp"
-        android:background="@drawable/bg_patient_bottom_nav"
-        android:clipToOutline="true"
-        app:elevation="10dp"
+        android:background="@android:color/transparent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        app:elevation="0dp"
         app:menu="@menu/bottom_nav_patient"
-        app:itemIconSize="20dp"
-        app:itemPaddingTop="8dp"
+        app:itemIconSize="21dp"
+        app:itemPaddingTop="14dp"
         app:itemPaddingBottom="8dp"
         app:itemIconTint="@color/bottom_nav_icon_selector"
         app:itemTextColor="@color/bottom_nav_item_selector"
-        app:itemActiveIndicatorStyle="@style/Widget.MedicalClinic.BottomNav.ActiveIndicator"
+        app:itemActiveIndicatorStyle="@null"
         app:itemTextAppearanceActive="@style/Widget.MedicalClinic.BottomNav.ActiveText"
         app:itemTextAppearanceInactive="@style/Widget.MedicalClinic.BottomNav.InactiveText"
         app:itemRippleColor="@color/brand_primary_soft"

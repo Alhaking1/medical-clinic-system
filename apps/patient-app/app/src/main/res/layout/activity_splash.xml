@@ -7,50 +7,77 @@
     android:background="@drawable/bg_splash_obsidian"
     android:layoutDirection="rtl">
 
-    <!-- هالة إضاءة زمردية علوية ناعمة -->
+    <!-- فقاعات الزوايا المتباعدة بتدرّج لوني فخم -->
     <View
-        android:layout_width="240dp"
-        android:layout_height="240dp"
-        android:background="@drawable/bg_circle_primary_soft"
-        android:alpha="0.22"
-        android:translationX="70dp"
-        android:translationY="-70dp"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:background="@drawable/bg_splash_orb_deep"
+        android:translationX="76dp"
+        android:translationY="-78dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- إطار الشعار المضيء -->
-    <FrameLayout
-        android:id="@+id/splashGlow"
-        android:layout_width="136dp"
-        android:layout_height="136dp"
-        android:background="@drawable/bg_splash_logo_halo"
+    <View
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:background="@drawable/bg_splash_orb_teal"
+        android:translationX="-46dp"
+        android:translationY="-48dp"
+        android:alpha="0.88"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/bg_splash_orb_crimson"
+        android:layout_marginStart="28dp"
+        android:layout_marginTop="92dp"
+        android:alpha="0.86"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:layout_width="168dp"
+        android:layout_height="168dp"
+        android:background="@drawable/bg_splash_orb_teal"
+        android:translationX="-82dp"
+        android:translationY="86dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:layout_width="102dp"
+        android:layout_height="102dp"
+        android:background="@drawable/bg_splash_orb_deep"
+        android:translationX="50dp"
+        android:translationY="54dp"
+        android:alpha="0.90"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <View
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_splash_orb_crimson"
+        android:layout_marginEnd="30dp"
+        android:layout_marginBottom="96dp"
+        android:alpha="0.86"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- شعار طبيبك المتحرّك -->
+    <com.medical.clinic.ui.views.TabeebakLogoRevealView
+        android:id="@+id/logoRevealView"
+        android:layout_width="204dp"
+        android:layout_height="204dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.36">
+        app:layout_constraintVertical_bias="0.43" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/logoContainer"
-            android:layout_width="104dp"
-            android:layout_height="104dp"
-            android:layout_gravity="center"
-            app:cardCornerRadius="26dp"
-            app:cardElevation="10dp"
-            app:cardBackgroundColor="@color/surface_dark_elevated"
-            app:strokeColor="@color/brand_stroke_alpha"
-            app:strokeWidth="1.2dp">
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="12dp"
-                android:src="@drawable/ic_tabeebak_logo"
-                android:contentDescription="شعار طبيبك" />
-        </com.google.android.material.card.MaterialCardView>
-    </FrameLayout>
-
-    <!-- اسم التطبيق -->
+    <!-- اسم المنصة -->
     <TextView
         android:id="@+id/appName"
         android:layout_width="wrap_content"
@@ -58,88 +85,30 @@
         android:text="@string/app_name"
         android:fontFamily="@font/font_cairo"
         android:textColor="@color/on_surface_dark"
-        android:textSize="30sp"
+        android:textSize="33sp"
         android:textStyle="bold"
         android:includeFontPadding="false"
-        android:layout_marginTop="20dp"
-        app:layout_constraintTop_toBottomOf="@id/splashGlow"
+        android:alpha="0"
+        android:layout_marginTop="14dp"
+        app:layout_constraintTop_toBottomOf="@id/logoRevealView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- شعار المنصة النصي -->
     <TextView
         android:id="@+id/appTagline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/activity_splash_text_1"
+        android:text="رعايتك الصحية بين يديك"
         android:fontFamily="@font/font_cairo"
-        android:textColor="@color/brand_primary_light"
-        android:textSize="13.5sp"
+        android:textColor="@color/splash_tagline_color"
+        android:textSize="15sp"
         android:textStyle="bold"
-        android:layout_marginTop="4dp"
+        android:letterSpacing="0.01"
+        android:alpha="0"
+        android:layout_marginTop="6dp"
         app:layout_constraintTop_toBottomOf="@id/appName"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
-
-    <TextView
-        android:id="@+id/appSubtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/activity_splash_text_2"
-        android:fontFamily="@font/font_cairo"
-        android:textColor="@color/on_surface_dark_tertiary"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.30"
-        android:layout_marginTop="2dp"
-        app:layout_constraintTop_toBottomOf="@id/appTagline"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <!-- شريط تحميل نحيف -->
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/progress"
-        android:layout_width="124dp"
-        android:layout_height="wrap_content"
-        android:indeterminate="true"
-        app:indicatorColor="@color/brand_primary_light"
-        app:trackColor="@color/surface_deep"
-        app:trackThickness="3.5dp"
-        app:trackCornerRadius="4dp"
-        android:layout_marginTop="32dp"
-        app:layout_constraintTop_toBottomOf="@id/appSubtitle"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <!-- شارة التشفير والأمان -->
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:background="@drawable/bg_splash_security_pill"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="6dp"
-        android:layout_marginBottom="28dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <ImageView
-            android:layout_width="14dp"
-            android:layout_height="14dp"
-            android:layout_marginEnd="6dp"
-            android:src="@drawable/ic_shield"
-            app:tint="@color/brand_primary_light"
-            android:contentDescription="تشفير آمن" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/activity_splash_text_3"
-            android:fontFamily="@font/font_cairo"
-            android:textColor="@color/brand_primary_light"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

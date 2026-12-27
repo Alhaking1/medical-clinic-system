@@ -39,7 +39,7 @@
             android:maxLines="1"
             android:text="تفاصيل المستشفى"
             android:textColor="#FFFFFF"
-            android:textSize="16.5sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -233,14 +233,14 @@
                             android:maxLines="1"
                             android:paddingHorizontal="8dp"
                             android:singleLine="true"
-                            android:text="@string/activity_hospital_details_text_6"
+                            android:text="مراسلة السكرتيرة"
                             android:textAllCaps="false"
                             android:textColor="#FFFFFF"
                             android:textSize="12sp"
                             android:textStyle="bold"
                             app:backgroundTint="@null"
                             app:cornerRadius="12dp"
-                            app:icon="@drawable/ic_phone"
+                            app:icon="@drawable/ic_chat"
                             app:iconGravity="textStart"
                             app:iconPadding="6dp"
                             app:iconSize="16dp"
@@ -259,7 +259,7 @@
                             android:maxLines="1"
                             android:paddingHorizontal="8dp"
                             android:singleLine="true"
-                            android:text="@string/activity_hospital_details_text_7"
+                            android:text="الموقع"
                             android:textAllCaps="false"
                             android:textColor="@color/brand_accent_price"
                             android:textSize="12sp"
@@ -299,7 +299,7 @@
                     android:fontFamily="@font/font_cairo"
                     android:text="@string/activity_hospital_details_text_8"
                     android:textColor="@color/on_surface_dark"
-                    android:textSize="14.5sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
 
                 <TextView

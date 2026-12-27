@@ -148,6 +148,7 @@
 
                         <EditText
                             android:id="@+id/etPhone"
+        android:digits="0123456789"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
@@ -535,17 +536,21 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSaveProfile"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_btn_primary_glow"
                     android:text="@string/activity_complete_patient_profile_text_17"
                     android:fontFamily="@font/font_cairo"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp"
                     android:textStyle="bold"
+                    android:textAllCaps="false"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    app:backgroundTint="@color/brand_primary"
-                    app:cornerRadius="14dp"
-                    android:elevation="2dp" />
+                    android:elevation="8dp"
+                    android:outlineSpotShadowColor="#14B8A6"
+                    android:outlineAmbientShadowColor="#14B8A6"
+                    app:backgroundTint="@null"
+                    app:cornerRadius="16dp" />
 
                 <ProgressBar
                     android:id="@+id/progressBar"

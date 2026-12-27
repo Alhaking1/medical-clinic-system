@@ -295,7 +295,7 @@ fun TabeebakLogoMark(
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val c = center
-            val r = size.minDimension * 0.44f
+            val r = this.size.minDimension * 0.44f
 
             // 1. هالة النبض الخارجية
             drawCircle(

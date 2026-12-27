@@ -285,26 +285,43 @@ class SecretaryPeriodsFragment : Fragment() {
 
     private fun showAddPeriodDialog(doctorId: Int) {
         val context = requireContext()
-        val calendar = java.util.Calendar.getInstance()
-        var selectedDate = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(calendar.time)
+        val calendar = java.util.Calendar.getInstance().apply {
+            add(java.util.Calendar.DAY_OF_MONTH, 1) // Start from tomorrow by default
+        }
+        val dateFmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH)
+        var selectedDate = dateFmt.format(calendar.time)
         var selectedStartTime = "09:00"
         var selectedEndTime = "13:00"
+        val cairo = androidx.core.content.res.ResourcesCompat.getFont(context, com.medical.clinic.staff.R.font.font_cairo)
+        val primaryColor = androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary)
+        val textColor = androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.on_surface_dark)
 
         val container = android.widget.LinearLayout(context).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(40, 20, 40, 10)
+            setPadding(dp(18), dp(10), dp(18), dp(8))
         }
 
-        // Date Picker Button
+        // Date Picker + Next Day Row
+        val dateRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+
         val btnDate = com.google.android.material.button.MaterialButton(context).apply {
-            text = "📅 تاريخ الفترة: $selectedDate"
+            layoutParams = LinearLayout.LayoutParams(0, dp(42), 1.3f).apply { marginEnd = dp(6) }
+            text = selectedDate
+            textSize = 12.5f
+            typeface = cairo
+            cornerRadius = dp(12)
+            setBackgroundColor(primaryColor)
+            setTextColor(android.graphics.Color.WHITE)
             setOnClickListener {
                 val dpd = android.app.DatePickerDialog(
                     context,
                     { _, y, m, d ->
-                        val cal = java.util.Calendar.getInstance().apply { set(y, m, d) }
-                        selectedDate = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(cal.time)
-                        text = "📅 تاريخ الفترة: $selectedDate"
+                        calendar.set(y, m, d)
+                        selectedDate = dateFmt.format(calendar.time)
+                        text = selectedDate
                     },
                     calendar.get(java.util.Calendar.YEAR),
                     calendar.get(java.util.Calendar.MONTH),
@@ -314,25 +331,49 @@ class SecretaryPeriodsFragment : Fragment() {
                 dpd.show()
             }
         }
-        container.addView(btnDate)
+        dateRow.addView(btnDate)
+
+        val btnNextDay = com.google.android.material.button.MaterialButton(context).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f)
+            text = "اليوم التالي"
+            textSize = 12f
+            typeface = cairo
+            cornerRadius = dp(12)
+            setBackgroundColor(androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary_soft))
+            setTextColor(androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary_light))
+            strokeColor = android.content.res.ColorStateList.valueOf(primaryColor)
+            strokeWidth = dp(1)
+            setOnClickListener {
+                calendar.add(java.util.Calendar.DAY_OF_MONTH, 1)
+                selectedDate = dateFmt.format(calendar.time)
+                btnDate.text = selectedDate
+            }
+        }
+        dateRow.addView(btnNextDay)
+        container.addView(dateRow)
 
         // Time buttons layout
         val timeLayout = android.widget.LinearLayout(context).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
-            setPadding(0, 12, 0, 12)
+            setPadding(0, dp(10), 0, dp(8))
         }
 
         val btnStartTime = com.google.android.material.button.MaterialButton(context).apply {
-            layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = 8
+            layoutParams = android.widget.LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+                marginEnd = dp(6)
             }
-            text = "⏰ البداية: $selectedStartTime"
+            text = "من $selectedStartTime"
+            textSize = 12.5f
+            typeface = cairo
+            cornerRadius = dp(12)
+            setBackgroundColor(primaryColor)
+            setTextColor(android.graphics.Color.WHITE)
             setOnClickListener {
                 android.app.TimePickerDialog(
                     context,
                     { _, h, m ->
                         selectedStartTime = String.format(java.util.Locale.ENGLISH, "%02d:%02d", h, m)
-                        text = "⏰ البداية: $selectedStartTime"
+                        text = "من $selectedStartTime"
                     },
                     9, 0, false
                 ).show()
@@ -341,14 +382,19 @@ class SecretaryPeriodsFragment : Fragment() {
         timeLayout.addView(btnStartTime)
 
         val btnEndTime = com.google.android.material.button.MaterialButton(context).apply {
-            layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            text = "⏰ النهاية: $selectedEndTime"
+            layoutParams = android.widget.LinearLayout.LayoutParams(0, dp(42), 1f)
+            text = "إلى $selectedEndTime"
+            textSize = 12.5f
+            typeface = cairo
+            cornerRadius = dp(12)
+            setBackgroundColor(primaryColor)
+            setTextColor(android.graphics.Color.WHITE)
             setOnClickListener {
                 android.app.TimePickerDialog(
                     context,
                     { _, h, m ->
                         selectedEndTime = String.format(java.util.Locale.ENGLISH, "%02d:%02d", h, m)
-                        text = "⏰ النهاية: $selectedEndTime"
+                        text = "إلى $selectedEndTime"
                     },
                     13, 0, false
                 ).show()
@@ -359,35 +405,45 @@ class SecretaryPeriodsFragment : Fragment() {
 
         // Max bookings
         val tvCapLabel = android.widget.TextView(context).apply {
-            text = "الحد الأقصى لعدد الحجوزات:"
-            setPadding(0, 8, 0, 4)
+            text = "السعة"
+            textSize = 12f
+            typeface = cairo
+            setTextColor(textColor)
+            setPadding(0, dp(4), 0, dp(2))
         }
         container.addView(tvCapLabel)
 
         val etCapacity = EditText(context).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             setText("15")
-            hint = "سعة الحجوزات (مثال: 15)"
+            textSize = 13f
+            typeface = cairo
+            setTextColor(textColor)
         }
         container.addView(etCapacity)
 
-        // Title / Notes
+        // Notes
         val tvNotesLabel = android.widget.TextView(context).apply {
-            text = "مسمى الفترة / ملاحظات:"
-            setPadding(0, 12, 0, 4)
+            text = "الملاحظات"
+            textSize = 12f
+            typeface = cairo
+            setTextColor(textColor)
+            setPadding(0, dp(8), 0, dp(2))
         }
         container.addView(tvNotesLabel)
 
         val etNotes = EditText(context).apply {
-            hint = "مثال: فترة صباحية / مسائية"
-            setText("فترة اعتيادية")
+            setText("فترة")
+            textSize = 13f
+            typeface = cairo
+            setTextColor(textColor)
         }
         container.addView(etNotes)
 
-        AlertDialog.Builder(context)
-            .setTitle("➕ إضافة فترة دوام للطبيب")
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("إضافة فترة")
             .setView(container)
-            .setPositiveButton("إضافة وتفعيل") { _, _ ->
+            .setPositiveButton("حفظ") { _, _ ->
                 val yemenTz = java.util.TimeZone.getTimeZone("GMT+3")
                 val nowCal = java.util.Calendar.getInstance(yemenTz)
                 val todayStr = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
@@ -396,17 +452,17 @@ class SecretaryPeriodsFragment : Fragment() {
                 val currentMinutes = nowCal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + nowCal.get(java.util.Calendar.MINUTE)
 
                 if (selectedDate < todayStr) {
-                    Toast.makeText(context, "⚠️ لا يمكن إضافة فترة لتاريخ سابق", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "لا يمكن إضافة فترة لتاريخ سابق", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 if (selectedStartTime >= selectedEndTime) {
-                    Toast.makeText(context, "⚠️ وقت البداية يجب أن يكون قبل وقت النهاية", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "وقت البداية يجب أن يكون قبل النهاية", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 val endParts = selectedEndTime.split(":")
                 val endMinutes = (endParts.getOrNull(0)?.toIntOrNull() ?: 0) * 60 + (endParts.getOrNull(1)?.toIntOrNull() ?: 0)
                 if (selectedDate == todayStr && endMinutes <= currentMinutes) {
-                    Toast.makeText(context, "⚠️ عذراً، انتهى وقت هذه الفترة اليوم. يرجى اختيار أوقات قادمة.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "انتهى وقت هذه الفترة اليوم", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 val maxCap = etCapacity.text.toString().toIntOrNull() ?: 15
@@ -421,8 +477,12 @@ class SecretaryPeriodsFragment : Fragment() {
                 )
                 createPeriod(doctorId, payload)
             }
+            .setNeutralButton("قالب أسبوعي") { _, _ ->
+                showWeeklyPeriodTemplateDialog(doctorId)
+            }
             .setNegativeButton("إلغاء", null)
-            .show()
+            .create()
+        dialog.show()
     }
 
     private fun createPeriod(doctorId: Int, payload: Map<String, Any>) {
@@ -455,13 +515,12 @@ class SecretaryPeriodsFragment : Fragment() {
 
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setPadding(dp(14), dp(10), dp(14), dp(10))
         }
-        content.addView(TextView(context).apply {
-            text = "حدد أيام الدوام، ثم أضف فترة أو أكثر لكل يوم. سيتم إنشاء الفترات للأيام المطابقة خلال 28 يوماً، بسعة 15 حجزاً لكل فترة."
-            textSize = 14f
-            setPadding(0, 0, 0, dp(12))
-        })
+        val cairo = androidx.core.content.res.ResourcesCompat.getFont(context, com.medical.clinic.staff.R.font.font_cairo)
+        val cardBg = androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.surface_dark_elevated)
+        val strokeClr = androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_stroke_alpha)
+        val textClr = androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.on_surface_dark)
 
         val scrollView = ScrollView(context).apply {
             addView(content)
@@ -469,98 +528,153 @@ class SecretaryPeriodsFragment : Fragment() {
 
         days.forEach { day ->
             val dayCard = com.google.android.material.card.MaterialCardView(context).apply {
-                radius = dp(12).toFloat()
-                cardElevation = dp(2).toFloat()
-                setCardBackgroundColor(android.graphics.Color.WHITE)
+                radius = dp(14).toFloat()
+                cardElevation = dp(3).toFloat()
+                strokeWidth = dp(1)
+                strokeColor = strokeClr
+                setCardBackgroundColor(cardBg)
                 val params = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    bottomMargin = dp(10)
+                    bottomMargin = dp(8)
                 }
                 layoutParams = params
             }
             val dayContent = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(12), dp(8), dp(12), dp(12))
+                setPadding(dp(12), dp(6), dp(12), dp(10))
             }
             val daySwitch = com.google.android.material.materialswitch.MaterialSwitch(context).apply {
                 text = day.label
-                textSize = 15f
+                textSize = 13.5f
+                typeface = cairo
+                setTextColor(textClr)
                 isChecked = day.enabled
             }
             val slotsContainer = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
             }
 
+            fun timeToMins(t: String): Int {
+                val p = t.split(":")
+                return (p.getOrNull(0)?.toIntOrNull() ?: 0) * 60 + (p.getOrNull(1)?.toIntOrNull() ?: 0)
+            }
+            fun minsToTime(total: Int): String {
+                val clamped = total.coerceIn(0, 23 * 60 + 59)
+                return String.format(java.util.Locale.US, "%02d:%02d", clamped / 60, clamped % 60)
+            }
+
             fun renderSlots() {
                 slotsContainer.removeAllViews()
+                val primaryClr = androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary)
+                val softBg = androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary_soft)
+                val lightTint = androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary_light)
+
                 day.slots.forEachIndexed { index, slot ->
                     val slotRow = LinearLayout(context).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = android.view.Gravity.CENTER_VERTICAL
                         setPadding(0, dp(4), 0, dp(4))
                     }
-                    val periodButton = com.google.android.material.button.MaterialButton(context).apply {
-                        text = "الفترة ${index + 1}: ${slot.startTime} - ${slot.endTime}"
+
+                    val btnStart = com.google.android.material.button.MaterialButton(context).apply {
+                        text = "من ${slot.startTime}"
                         textSize = 12f
-                        layoutParams = LinearLayout.LayoutParams(
-                            0,
-                            dp(44),
-                            1f
-                        ).apply {
-                            marginEnd = dp(4)
-                        }
+                        typeface = cairo
+                        cornerRadius = dp(10)
+                        setBackgroundColor(softBg)
+                        setTextColor(lightTint)
+                        strokeColor = android.content.res.ColorStateList.valueOf(primaryClr)
+                        strokeWidth = dp(1)
+                        insetTop = 0
+                        insetBottom = 0
+                        layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(4) }
                         setOnClickListener {
-                            val startParts = slot.startTime.split(":")
+                            val sp = slot.startTime.split(":")
                             android.app.TimePickerDialog(
                                 context,
-                                { _, startHour, startMinute ->
-                                    val selectedStart = String.format(
-                                        java.util.Locale.US,
-                                        "%02d:%02d",
-                                        startHour,
-                                        startMinute
-                                    )
-                                    val endParts = slot.endTime.split(":")
-                                    android.app.TimePickerDialog(
-                                        context,
-                                        { _, endHour, endMinute ->
-                                            slot.startTime = selectedStart
-                                            slot.endTime = String.format(
-                                                java.util.Locale.US,
-                                                "%02d:%02d",
-                                                endHour,
-                                                endMinute
-                                            )
-                                            renderSlots()
-                                        },
-                                        endParts.getOrNull(0)?.toIntOrNull() ?: 13,
-                                        endParts.getOrNull(1)?.toIntOrNull() ?: 0,
-                                        true
-                                    ).apply {
-                                        setTitle("اختر وقت نهاية الفترة")
-                                    }.show()
+                                { _, h, m ->
+                                    val newStart = h * 60 + m
+                                    if (index > 0) {
+                                        val prevEnd = timeToMins(day.slots[index - 1].endTime)
+                                        if (newStart < prevEnd + 30) {
+                                            Toast.makeText(
+                                                context,
+                                                "يجب أن تبدأ الفترة بعد نهاية السابقة بـ 30 دقيقة على الأقل",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                            return@TimePickerDialog
+                                        }
+                                    }
+                                    slot.startTime = minsToTime(newStart)
+                                    if (timeToMins(slot.endTime) <= newStart) {
+                                        slot.endTime = minsToTime(newStart + 180)
+                                    }
+                                    renderSlots()
                                 },
-                                startParts.getOrNull(0)?.toIntOrNull() ?: 9,
-                                startParts.getOrNull(1)?.toIntOrNull() ?: 0,
-                                true
-                            ).apply {
-                                setTitle("اختر وقت بداية الفترة")
-                            }.show()
+                                sp.getOrNull(0)?.toIntOrNull() ?: 9,
+                                sp.getOrNull(1)?.toIntOrNull() ?: 0,
+                                false
+                            ).show()
                         }
                     }
-                    slotRow.addView(periodButton)
+
+                    val btnEnd = com.google.android.material.button.MaterialButton(context).apply {
+                        text = "إلى ${slot.endTime}"
+                        textSize = 12f
+                        typeface = cairo
+                        cornerRadius = dp(10)
+                        setBackgroundColor(softBg)
+                        setTextColor(lightTint)
+                        strokeColor = android.content.res.ColorStateList.valueOf(primaryClr)
+                        strokeWidth = dp(1)
+                        insetTop = 0
+                        insetBottom = 0
+                        layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(4) }
+                        setOnClickListener {
+                            val ep = slot.endTime.split(":")
+                            android.app.TimePickerDialog(
+                                context,
+                                { _, h, m ->
+                                    val newEnd = h * 60 + m
+                                    val curStart = timeToMins(slot.startTime)
+                                    if (newEnd <= curStart) {
+                                        Toast.makeText(context, "وقت النهاية يجب أن يكون بعد البداية", Toast.LENGTH_SHORT).show()
+                                        return@TimePickerDialog
+                                    }
+                                    slot.endTime = minsToTime(newEnd)
+                                    if (index + 1 < day.slots.size) {
+                                        val nextStart = timeToMins(day.slots[index + 1].startTime)
+                                        if (nextStart < newEnd + 30) {
+                                            day.slots[index + 1].startTime = minsToTime(newEnd + 30)
+                                        }
+                                    }
+                                    renderSlots()
+                                },
+                                ep.getOrNull(0)?.toIntOrNull() ?: 13,
+                                ep.getOrNull(1)?.toIntOrNull() ?: 0,
+                                false
+                            ).show()
+                        }
+                    }
+
+                    slotRow.addView(btnStart)
+                    slotRow.addView(btnEnd)
+
                     if (day.slots.size > 1) {
                         val removeButton = com.google.android.material.button.MaterialButton(context).apply {
-                            text = "حذف"
-                            textSize = 11f
-                            layoutParams = LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.WRAP_CONTENT,
-                                dp(44)
-                            ).apply {
-                                marginStart = dp(4)
-                            }
+                            text = "×"
+                            textSize = 15f
+                            typeface = cairo
+                            cornerRadius = dp(10)
+                            setBackgroundColor(android.graphics.Color.parseColor("#33EF4444"))
+                            setTextColor(android.graphics.Color.parseColor("#EF4444"))
+                            insetTop = 0
+                            insetBottom = 0
+                            minimumWidth = 0
+                            minWidth = 0
+                            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
                             setOnClickListener {
                                 day.slots.removeAt(index)
                                 renderSlots()
@@ -574,10 +688,23 @@ class SecretaryPeriodsFragment : Fragment() {
             }
 
             val addSlotButton = com.google.android.material.button.MaterialButton(context).apply {
-                text = "إضافة فترة لهذا اليوم"
+                text = "+ فترة أخرى"
                 textSize = 12f
+                typeface = cairo
+                cornerRadius = dp(10)
+                insetTop = 0
+                insetBottom = 0
+                setBackgroundColor(androidx.core.content.ContextCompat.getColor(context, com.medical.clinic.staff.R.color.brand_primary))
+                setTextColor(android.graphics.Color.WHITE)
                 setOnClickListener {
-                    day.slots.add(WeeklyPeriodSlot())
+                    val lastEnd = timeToMins(day.slots.lastOrNull()?.endTime ?: "13:00")
+                    val nextStart = lastEnd + 30
+                    if (nextStart >= 23 * 60 + 30) {
+                        Toast.makeText(context, "لا يوجد وقت كافٍ لفترة إضافية في هذا اليوم", Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    val nextEnd = (nextStart + 180).coerceAtMost(23 * 60 + 59)
+                    day.slots.add(WeeklyPeriodSlot(minsToTime(nextStart), minsToTime(nextEnd)))
                     renderSlots()
                 }
             }

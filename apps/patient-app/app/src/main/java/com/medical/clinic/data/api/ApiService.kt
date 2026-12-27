@@ -292,6 +292,9 @@ interface ApiService {
     @GET("chat/conversations")
     suspend fun getConversations(): ApiResponse<List<ChatConversation>>
 
+    @GET("chat/retention")
+    suspend fun getChatRetention(): ChatRetentionResponse
+
     @POST("chat/conversations")
     suspend fun createConversation(
         @Body body: CreateConversationRequest
@@ -373,11 +376,6 @@ interface ApiService {
     @POST("auth/google-login")
     suspend fun googleLoginPatient(
         @Body body: Map<String, String>
-    ): LoginResponse
-
-    @POST("auth/google-direct-login")
-    suspend fun googleDirectLogin(
-        @Body body: Map<String, @JvmSuppressWildcards Any>
     ): LoginResponse
 
     @POST("auth/register/patient")
@@ -474,6 +472,7 @@ data class RecoveryRequestResponse(
     val requires_admin_review: Boolean? = null,
     val action: String? = null,
     val user_role: String? = null,
+    val reset_token: String? = null,
     val message: String? = null
 )
 // ═══════════════════════════════════════════
@@ -645,7 +644,8 @@ data class RecoveryStatusResponse(
 
 data class ResetPasswordRequest(
     val phone: String,
-    val new_password: String
+    val new_password: String,
+    val reset_token: String = ""
 )
 
 
@@ -678,6 +678,7 @@ data class ChatConversation(
 data class CreateConversationRequest(
     @SerializedName("doctor_id") val doctor_id: Int? = null,
     @SerializedName("secretary_id") val secretary_id: Int? = null,
+    @SerializedName("clinic_id") val clinic_id: Int? = null,
     @SerializedName("target_type") val target_type: String = "doctor"
 )
 
@@ -709,4 +710,11 @@ data class ChatValidateResponse(
     @SerializedName("reason") val reason: String? = null,
     @SerializedName("detectedWords") val detectedWords: List<String> = emptyList(),
     @SerializedName("alertMessage") val alertMessage: String? = null
+)
+
+@Keep
+data class ChatRetentionResponse(
+    @SerializedName("success") val success: Boolean = false,
+    @SerializedName("retention_hours") val retention_hours: Int = 48,
+    @SerializedName("retention_days") val retention_days: Int = 2
 )

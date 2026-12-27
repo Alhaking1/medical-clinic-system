@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layoutDirection="rtl"
+    app:cardBackgroundColor="@color/surface_dark_elevated"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="14dp"
+    app:strokeColor="@color/brand_primary"
+    app:strokeWidth="1.2dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="18dp">
+
+        <!-- Glowing Update Icon Badge -->
+        <FrameLayout
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_circle_primary_soft">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:contentDescription="تحديث التطبيق"
+                android:src="@drawable/ic_update_arrow"
+                app:tint="@color/brand_primary" />
+        </FrameLayout>
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/tvUpdateTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/font_cairo"
+            android:text="قم بتحديث التطبيق"
+            android:textAlignment="center"
+            android:textColor="@color/on_surface_dark"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Version Pill -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:cardBackgroundColor="@color/surface_deep"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/brand_primary"
+            app:strokeWidth="0.8dp">
+
+            <TextView
+                android:id="@+id/tvUpdateVersion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/font_cairo"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="3dp"
+                android:text="إصدار جديد متاح"
+                android:textColor="@color/brand_primary_light"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Short Clean Message -->
+        <TextView
+            android:id="@+id/tvUpdateMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="14dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/font_cairo"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:text="يتوفر تحديث جديد بتحسينات وأداء أسرع لتجربة أفضل."
+            android:textAlignment="center"
+            android:textColor="@color/on_surface_dark_secondary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <!-- In-App Download Progress (shown when downloading APK) -->
+        <LinearLayout
+            android:id="@+id/llUpdateProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/progressUpdateDownload"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="@color/brand_primary"
+                android:progressBackgroundTint="@color/surface_deep" />
+
+            <TextView
+                android:id="@+id/tvUpdateProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/font_cairo"
+                android:text="جاري التحميل... 0%"
+                android:textAlignment="center"
+                android:textColor="@color/brand_primary_light"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Action Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUpdateNow"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1.15"
+                android:fontFamily="@font/font_cairo"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="تحديث"
+                android:textColor="#FFFFFF"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/brand_primary"
+                app:cornerRadius="14dp"
+                app:elevation="6dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUpdateLater"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="0.85"
+                android:fontFamily="@font/font_cairo"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="لاحقاً"
+                android:textColor="@color/on_surface_dark"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/surface_deep"
+                app:cornerRadius="14dp"
+                app:elevation="2dp"
+                app:strokeColor="@color/border_field"
+                app:strokeWidth="1.2dp" />
+        </LinearLayout>
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

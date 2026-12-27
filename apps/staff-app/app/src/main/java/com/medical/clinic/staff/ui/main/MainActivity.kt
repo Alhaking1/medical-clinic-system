@@ -39,6 +39,10 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var notificationPoller: com.medical.clinic.staff.utils.NotificationPoller
 
+    private val tabFragments = mutableMapOf<Int, Fragment>()
+    private var activeTabFragment: Fragment? = null
+    private var isThemeAnimating: Boolean = false
+
     private val notificationPermissionLauncher =
         registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { isGranted ->
             if (isGranted) {
@@ -62,9 +66,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        com.medical.clinic.staff.utils.ThemeRevealTransition.playIfPending(this)
 
         checkNotificationPermission()
         com.medical.clinic.staff.utils.NotificationAlarmReceiver.scheduleNext(this)
+        com.medical.clinic.staff.utils.AppUpdateChecker.checkForUpdates(this)
 
         setupRoleNavigation()
         setupGuestBanner()
@@ -80,25 +86,11 @@ class MainActivity : AppCompatActivity() {
         }
         updateThemeToggleIcon()
         binding.btnHeaderThemeToggle.setOnClickListener {
-            binding.tvHeaderThemeIcon.animate()
-                ?.rotationBy(360f)
-                ?.scaleX(1.3f)
-                ?.scaleY(1.3f)
-                ?.setDuration(300)
-                ?.withEndAction {
-                    binding.tvHeaderThemeIcon.scaleX = 1.0f
-                    binding.tvHeaderThemeIcon.scaleY = 1.0f
-                }
-                ?.start()
-
-            val newMode = com.medical.clinic.staff.utils.ThemeManager.toggleTheme(this)
-            updateThemeToggleIcon()
-            val msg = if (newMode == com.medical.clinic.staff.utils.ThemeManager.ThemeMode.DARK) {
-                "تم تفعيل الوضع الليلي 🌙"
-            } else {
-                "تم تفعيل الوضع الفاتح ☀️"
-            }
-            android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
+            if (isThemeAnimating) return@setOnClickListener
+            isThemeAnimating = true
+            com.medical.clinic.staff.utils.ThemeRevealTransition.prepare(this, binding.btnHeaderThemeToggle)
+            com.medical.clinic.staff.utils.ThemeManager.toggleTheme(this)
+            recreate()
         }
     }
 
@@ -279,13 +271,9 @@ class MainActivity : AppCompatActivity() {
                     android.widget.Toast.makeText(this@MainActivity, res.body()?.message ?: "تم التبديل بنجاح", android.widget.Toast.LENGTH_SHORT).show()
 
                     // إعادة تحميل الشاشة الحالية فوراً لعرض مواعيد وبيانات العيادة الجديدة
+                    clearCachedTabs()
                     val currentId = binding.bottomNav.selectedItemId
-                    when (currentId) {
-                        R.id.nav_doctor_dashboard -> loadFragment(DoctorDashboardFragment())
-                        R.id.nav_doctor_queue -> loadFragment(DoctorQueueFragment())
-                        R.id.nav_doctor_profile -> loadFragment(DoctorProfileFragment())
-                        else -> loadFragment(DoctorDashboardFragment())
-                    }
+                    switchTab(currentId)
                 } else {
                     android.widget.Toast.makeText(this@MainActivity, res.body()?.message ?: "فشل تبديل العيادة", android.widget.Toast.LENGTH_LONG).show()
                 }
@@ -312,7 +300,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.tvHeaderUserName.text = formattedName
-        binding.tvHeaderClinicName.text = user?.clinicFullName ?: user?.clinicName ?: if (isGuest) "وضع التجربة السريعة" else "العيادة التخصصية"
+        binding.tvHeaderClinicName.text = user?.clinicFullName ?: user?.clinicName ?: "العيادة"
         val avatarUrl = user?.bestAvatar
         if (!avatarUrl.isNullOrBlank()) {
             val fullUrl = if (avatarUrl.startsWith("http")) avatarUrl else com.medical.clinic.staff.BuildConfig.BASE_URL.removeSuffix("/api/v1/").removeSuffix("/") + if (avatarUrl.startsWith("/")) avatarUrl else "/$avatarUrl"
@@ -326,7 +314,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             binding.ivHeaderAvatar.visibility = android.view.View.GONE
             binding.tvHeaderAvatarEmoji.visibility = android.view.View.VISIBLE
-            binding.tvHeaderAvatarEmoji.text = if (isDoctor) "👨‍⚕️" else "👩‍💼"
+            binding.tvHeaderAvatarEmoji.text = if (isDoctor) "ط" else "س"
         }
 
         if (isDoctor) {
@@ -368,74 +356,70 @@ class MainActivity : AppCompatActivity() {
         val isDoctor = sessionManager.isDoctor()
 
         if (isDoctor) {
-            binding.tvHeaderRoleBadge.text = "👨‍⚕️ طبيب"
-            binding.tvHeaderAvatarEmoji.text = "👨‍⚕️"
+            binding.tvHeaderRoleBadge.visibility = View.GONE
+            binding.tvHeaderAvatarEmoji.text = "ط"
             binding.bottomNav.menu.clear()
             binding.bottomNav.inflateMenu(R.menu.menu_bottom_doctor)
-
-            loadFragment(DoctorDashboardFragment())
-
-            binding.bottomNav.setOnItemSelectedListener { item ->
-                animateBottomNavItem(item.itemId)
-                when (item.itemId) {
-                    R.id.nav_doctor_dashboard -> {
-                        loadFragment(DoctorDashboardFragment())
-                        true
-                    }
-                    R.id.nav_doctor_queue -> {
-                        loadFragment(DoctorQueueFragment())
-                        true
-                    }
-                    R.id.nav_doctor_profile -> {
-                        loadFragment(DoctorProfileFragment())
-                        true
-                    }
-                    else -> false
-                }
-            }
+            binding.bottomNav.resetCurveToSelected()
+            switchTab(R.id.nav_doctor_dashboard)
         } else {
-            binding.tvHeaderRoleBadge.text = "👩‍💼 سكرتيرة"
-            binding.tvHeaderAvatarEmoji.text = "👩‍💼"
+            binding.tvHeaderRoleBadge.visibility = View.GONE
+            binding.tvHeaderAvatarEmoji.text = "س"
             binding.bottomNav.menu.clear()
             binding.bottomNav.inflateMenu(R.menu.menu_bottom_secretary)
+            binding.bottomNav.resetCurveToSelected()
+            switchTab(R.id.nav_sec_dashboard)
+        }
 
-            loadFragment(SecretaryDashboardFragment())
-
-            binding.bottomNav.setOnItemSelectedListener { item ->
-                animateBottomNavItem(item.itemId)
-                when (item.itemId) {
-                    R.id.nav_sec_dashboard -> {
-                        loadFragment(SecretaryDashboardFragment())
-                        true
-                    }
-                    R.id.nav_sec_periods -> {
-                        loadFragment(SecretaryPeriodsFragment())
-                        true
-                    }
-                    R.id.nav_sec_offers -> {
-                        loadFragment(SecretaryOffersFragment())
-                        true
-                    }
-                    R.id.nav_sec_profile -> {
-                        loadFragment(SecretaryProfileFragment())
-                        true
-                    }
-                    else -> false
-                }
-            }
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            animateBottomNavItem(item.itemId)
+            switchTab(item.itemId)
         }
     }
 
-    private fun loadFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .setCustomAnimations(R.anim.tab_enter, R.anim.tab_exit)
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+    private fun switchTab(itemId: Int): Boolean {
+        val tag = "staff_tab_$itemId"
+        val fm = supportFragmentManager
+        val existing = tabFragments[itemId] ?: fm.findFragmentByTag(tag)
+        val target = existing ?: when (itemId) {
+            R.id.nav_doctor_dashboard -> DoctorDashboardFragment()
+            R.id.nav_doctor_queue -> DoctorQueueFragment()
+            R.id.nav_doctor_profile -> DoctorProfileFragment()
+            R.id.nav_sec_dashboard -> SecretaryDashboardFragment()
+            R.id.nav_sec_periods -> SecretaryPeriodsFragment()
+            R.id.nav_sec_offers -> SecretaryOffersFragment()
+            R.id.nav_sec_profile -> SecretaryProfileFragment()
+            else -> return false
+        }
+        tabFragments[itemId] = target
+
+        val tx = fm.beginTransaction()
+        val current = activeTabFragment
+        if (current != null && current !== target && current.isAdded) {
+            tx.hide(current)
+        }
+        if (target.isAdded) {
+            tx.show(target)
+        } else {
+            tx.add(R.id.fragmentContainer, target, tag)
+        }
+        tx.commitAllowingStateLoss()
+        activeTabFragment = target
+        return true
+    }
+
+    private fun clearCachedTabs() {
+        val fm = supportFragmentManager
+        val tx = fm.beginTransaction()
+        tabFragments.values.forEach { if (it.isAdded) tx.remove(it) }
+        tx.commitNowAllowingStateLoss()
+        tabFragments.clear()
+        activeTabFragment = null
     }
 
     private fun updateThemeToggleIcon() {
         val isNight = com.medical.clinic.staff.utils.ThemeManager.isNightActive(this)
-        binding.tvHeaderThemeIcon.text = if (isNight) "☀️" else "🌙"
+        binding.tvHeaderThemeIcon.text = if (isNight) "☀" else "☾"
     }
 
     private fun animateBottomNavItem(itemId: Int) {
@@ -573,7 +557,7 @@ class MainActivity : AppCompatActivity() {
         val builder = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
         builder.setTitle("📲 تأكيد الحضور الذكي (NFC)")
         builder.setMessage("تم تسجيل وصول المريض صاحب الحجز (#" + bookingCode + ") بنجاح إلى صالة الانتظار.")
-        builder.setIcon(R.drawable.ic_tabeebak_logo)
+        builder.setIcon(R.drawable.ic_tabeebak_emblem)
         builder.setPositiveButton("موافق") { dialog, _ -> dialog.dismiss() }
         builder.show()
     }

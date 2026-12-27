@@ -54,7 +54,8 @@ data class RecoveryStatusResponse(
 data class ResetPasswordRequest(
     @SerializedName("phone") val phone: String,
     @SerializedName("new_password") val newPassword: String,
-    @SerializedName("role") val role: String? = null
+    @SerializedName("role") val role: String? = null,
+    @SerializedName("reset_token") val resetToken: String = ""
 )
 
 data class ChangePasswordRequest(

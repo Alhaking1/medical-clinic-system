@@ -138,8 +138,8 @@
     <string name="update_capacity">تعديل السعة</string>
 
     <!-- Secretary Offers Management -->
-    <string name="secretary_offers_title">إدارة عروض وخصومات العيادة</string>
-    <string name="add_new_offer">إضافة عرض جديد</string>
+    <string name="secretary_offers_title">العروض</string>
+    <string name="add_new_offer">إضافة عرض</string>
     <string name="offer_title">عنوان العرض</string>
     <string name="offer_description">تفاصيل العرض</string>
     <string name="offer_discount">نسبة الخصم %</string>

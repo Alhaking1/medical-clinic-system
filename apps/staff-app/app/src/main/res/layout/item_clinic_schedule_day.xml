@@ -79,7 +79,7 @@
             android:id="@+id/tvDayClosedNotice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="عطلة أسبوعية (مغلق طوال اليوم) 🔴"
+            android:text="عطلة أسبوعية (مغلق طوال اليوم)"
             android:textColor="#E11D48"
             android:textSize="12sp"
             android:textAlignment="center"

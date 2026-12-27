@@ -169,8 +169,8 @@ class CompleteSecretaryProfileActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        binding.cardBtnBack.setOnClickListener { finish() }
-        binding.btnBack.setOnClickListener { finish() }
+        binding.cardBtnBack.setOnClickListener { navigateBackToBrowse() }
+        binding.btnBack.setOnClickListener { navigateBackToBrowse() }
 
         // Clinic Selector Dialog
         val openClinicPicker = {
@@ -330,5 +330,15 @@ class CompleteSecretaryProfileActivity : AppCompatActivity() {
                 else -> {}
             }
         }
+    }
+
+    private fun navigateBackToBrowse() {
+        if (isTaskRoot) {
+            val intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            startActivity(intent)
+        }
+        finish()
     }
 }

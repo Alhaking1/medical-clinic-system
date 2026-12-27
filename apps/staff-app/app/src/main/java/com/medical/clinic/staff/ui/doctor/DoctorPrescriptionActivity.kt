@@ -409,16 +409,17 @@ class DoctorPrescriptionActivity : AppCompatActivity() {
         val jobName = "روشتة_${data.bookingCode.ifEmpty { data.appointmentId.toString() }}"
         val webView = WebView(this)
 
+        val esc = { v: String? -> android.text.TextUtils.htmlEncode(v ?: "") }
         val itemsHtml = StringBuilder()
         data.items.forEachIndexed { idx, itm ->
             itemsHtml.append("""
                 <tr>
                     <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: center;">${idx + 1}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold;">${itm.medicationName}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">${itm.dosage}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">${itm.frequency}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">${itm.duration}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">${itm.instructions ?: "—"}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold;">${esc(itm.medicationName)}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">${esc(itm.dosage)}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">${esc(itm.frequency)}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">${esc(itm.duration)}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #ddd;">${esc(itm.instructions ?: "—")}</td>
                 </tr>
             """.trimIndent())
         }
@@ -440,18 +441,18 @@ class DoctorPrescriptionActivity : AppCompatActivity() {
             </head>
             <body>
                 <div class="header">
-                    <h1>🏥 ${data.clinicName}</h1>
-                    <p style="margin: 4px 0; font-size: 14px;">د. ${data.doctorName} • ${data.doctorSpecialty}</p>
+                    <h1>🏥 ${esc(data.clinicName)}</h1>
+                    <p style="margin: 4px 0; font-size: 14px;">د. ${esc(data.doctorName)} • ${esc(data.doctorSpecialty)}</p>
                 </div>
                 <div class="info-box">
                     <table style="width: 100%;">
                         <tr>
-                            <td><strong>المريض:</strong> ${data.patientName}</td>
-                            <td><strong>كود الحجز:</strong> #${data.bookingCode.ifEmpty { data.appointmentId.toString() }}</td>
+                            <td><strong>المريض:</strong> ${esc(data.patientName)}</td>
+                            <td><strong>كود الحجز:</strong> #${esc(data.bookingCode.ifEmpty { data.appointmentId.toString() })}</td>
                         </tr>
                         <tr>
-                            <td><strong>التاريخ:</strong> ${data.dateStr}</td>
-                            <td><strong>التشخيص:</strong> ${data.diagnosis}</td>
+                            <td><strong>التاريخ:</strong> ${esc(data.dateStr)}</td>
+                            <td><strong>التشخيص:</strong> ${esc(data.diagnosis)}</td>
                         </tr>
                     </table>
                 </div>
@@ -473,7 +474,7 @@ class DoctorPrescriptionActivity : AppCompatActivity() {
                     </tbody>
                 </table>
 
-                ${if (!data.notes.isNullOrBlank()) "<div style='margin-top: 16px; padding: 10px; background: #FFFDE7; border-radius: 6px;'><strong>ملاحظات الطبيب:</strong> " + data.notes + "</div>" else ""}
+                ${if (!data.notes.isNullOrBlank()) "<div style='margin-top: 16px; padding: 10px; background: #FFFDE7; border-radius: 6px;'><strong>ملاحظات الطبيب:</strong> " + esc(data.notes) + "</div>" else ""}
 
                 <div class="footer" style="float: left; width: 220px; text-align: center;">
                     <div style="border-top: 1px solid #78909C; padding-top: 8px; margin-top: 40px;">

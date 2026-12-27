@@ -35,6 +35,10 @@ class MainActivity : AppCompatActivity() {
     lateinit var sessionManager: SessionManager
 
     private lateinit var bottomNav: BottomNavigationView
+    private var currentPatientTabId: Int = R.id.nav_patient_home
+    private val patientFragments = mutableMapOf<Int, Fragment>()
+    private var activePatientFragment: Fragment? = null
+    private var isThemeAnimating: Boolean = false
 
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
@@ -60,6 +64,7 @@ class MainActivity : AppCompatActivity() {
 
         checkNotificationPermission()
         NotificationAlarmReceiver.scheduleNext(this)
+        com.medical.clinic.utils.AppUpdateChecker.checkForUpdates(this)
 
         val user = sessionManager.getUser()
 
@@ -77,6 +82,7 @@ class MainActivity : AppCompatActivity() {
             else -> {
                 // Patient or Guest (تطبيق طبيبك للمريض)
                 setContentView(R.layout.activity_main_patient)
+                com.medical.clinic.utils.ThemeRevealTransition.playIfPending(this)
                 bottomNav = findViewById(R.id.patientBottomNav)
                 setupPatientUI()
                 setupDraggableAiBubble()
@@ -88,23 +94,51 @@ class MainActivity : AppCompatActivity() {
     // Patient UI (طبيبك)
     // ═══════════════════════════════════════════
     private fun setupPatientUI() {
-        loadFragment(PatientHomeFragment(), R.id.patientFragmentContainer)
+        switchPatientTab(currentPatientTabId)
         bottomNav.setOnItemReselectedListener { item ->
             animateBottomNavItem(item.itemId)
         }
 
         bottomNav.setOnItemSelectedListener { item ->
             animateBottomNavItem(item.itemId)
-            val fragment: Fragment = when (item.itemId) {
-                R.id.nav_patient_home -> PatientHomeFragment()
-                R.id.nav_patient_appointments -> PatientAppointmentsFragment()
-                R.id.nav_patient_records -> PatientRecordsFragment()
-                R.id.nav_patient_profile -> PatientProfileFragment()
-                else -> PatientHomeFragment()
-            }
-            loadFragment(fragment, R.id.patientFragmentContainer)
+            switchPatientTab(item.itemId)
             true
         }
+    }
+
+    private fun switchPatientTab(itemId: Int) {
+        val targetId = when (itemId) {
+            R.id.nav_patient_home,
+            R.id.nav_patient_appointments,
+            R.id.nav_patient_records,
+            R.id.nav_patient_profile -> itemId
+            else -> R.id.nav_patient_home
+        }
+        currentPatientTabId = targetId
+        val tag = "patient_tab_$targetId"
+        val fm = supportFragmentManager
+        val existing = patientFragments[targetId] ?: fm.findFragmentByTag(tag)
+        val target = existing ?: when (targetId) {
+            R.id.nav_patient_home -> PatientHomeFragment()
+            R.id.nav_patient_appointments -> PatientAppointmentsFragment()
+            R.id.nav_patient_records -> PatientRecordsFragment()
+            R.id.nav_patient_profile -> PatientProfileFragment()
+            else -> PatientHomeFragment()
+        }
+        patientFragments[targetId] = target
+
+        val tx = fm.beginTransaction()
+        val current = activePatientFragment
+        if (current != null && current !== target && current.isAdded) {
+            tx.hide(current)
+        }
+        if (target.isAdded) {
+            tx.show(target)
+        } else {
+            tx.add(R.id.patientFragmentContainer, target, tag)
+        }
+        tx.commitAllowingStateLoss()
+        activePatientFragment = target
     }
 
     // ═══════════════════════════════════════════
@@ -190,6 +224,7 @@ class MainActivity : AppCompatActivity() {
     private fun animateBottomNavItem(itemId: Int) {
         try {
             bottomNav.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            if (bottomNav is com.medical.clinic.ui.views.CurvedBottomNavigationView) return
             val itemView = bottomNav.findViewById<android.view.View>(itemId) ?: return
 
             // العثور على حاوية الأيقونة والأيقونة بداخل عنصر التبويب
@@ -346,6 +381,126 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 else -> false
+            }
+        }
+    }
+
+    fun toggleThemeWithCircularReveal(anchor: android.view.View?) {
+        if (isThemeAnimating) return
+        val decor = window?.decorView ?: run {
+            com.medical.clinic.utils.ThemeManager.toggleTheme(this)
+            return
+        }
+        val w = decor.width
+        val h = decor.height
+        if (w <= 0 || h <= 0) {
+            com.medical.clinic.utils.ThemeManager.toggleTheme(this)
+            return
+        }
+
+        isThemeAnimating = true
+
+        // 1. التقاط الشاشة الحالية كخلفية ثابتة لمنع أي وميض أسود تماماً
+        val oldBitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        decor.draw(android.graphics.Canvas(oldBitmap))
+
+        val cx: Int
+        val cy: Int
+        if (anchor != null) {
+            val loc = IntArray(2)
+            anchor.getLocationInWindow(loc)
+            cx = (loc[0] + anchor.width / 2).coerceIn(0, w)
+            cy = (loc[1] + anchor.height / 2).coerceIn(0, h)
+        } else {
+            cx = w / 2
+            cy = 0
+        }
+
+        val content = findViewById<android.view.View>(android.R.id.content)
+        val previousBg = decor.background
+        decor.background = android.graphics.drawable.BitmapDrawable(resources, oldBitmap)
+        content.visibility = android.view.View.INVISIBLE
+
+        // 2. تبديل الوضع وتحديث uiMode وTheme بشكل حتمي 100% لمنع اختلاط أو بهتان الألوان
+        val newMode = com.medical.clinic.utils.ThemeManager.toggleTheme(this)
+        val isNight = newMode == com.medical.clinic.utils.ThemeManager.ThemeMode.DARK
+
+        val newConfig = android.content.res.Configuration(resources.configuration).apply {
+            uiMode = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                if (isNight) android.content.res.Configuration.UI_MODE_NIGHT_YES
+                else android.content.res.Configuration.UI_MODE_NIGHT_NO
+        }
+        @Suppress("DEPRECATION")
+        resources.updateConfiguration(newConfig, resources.displayMetrics)
+        setTheme(R.style.Theme_MedicalClinic)
+
+        // إزالة الـ Fragments المخزّنة مؤقتاً لتُبنى نظيفة بألوان الوضع الجديد
+        val fm = supportFragmentManager
+        if (patientFragments.isNotEmpty()) {
+            val removeTx = fm.beginTransaction()
+            patientFragments.values.forEach { if (it.isAdded) removeTx.remove(it) }
+            removeTx.commitNowAllowingStateLoss()
+        }
+        patientFragments.clear()
+        activePatientFragment = null
+
+        // تحديث ألوان شريط الحالة والتنقل
+        val surfaceColor = androidx.core.content.ContextCompat.getColor(this, R.color.surface_dark)
+        window.statusBarColor = surfaceColor
+        window.navigationBarColor = surfaceColor
+        androidx.core.view.WindowInsetsControllerCompat(window, decor).apply {
+            isAppearanceLightStatusBars = !isNight
+            isAppearanceLightNavigationBars = !isNight
+        }
+
+        // 3. إعادة بناء الواجهة بالوضع الجديد خلف اللقطة القديمة
+        setContentView(R.layout.activity_main_patient)
+        bottomNav = findViewById(R.id.patientBottomNav)
+        setupPatientUI()
+        bottomNav.selectedItemId = currentPatientTabId
+        setupDraggableAiBubble()
+
+        // 4. كشف الوضع الجديد بدائرة تنطلق وتكبر من تحت أيقونة التبديل
+        val newContent = findViewById<android.view.View>(android.R.id.content)
+        newContent.visibility = android.view.View.INVISIBLE
+        newContent.post {
+            val cw = newContent.width.coerceAtLeast(1)
+            val ch = newContent.height.coerceAtLeast(1)
+            val finalRadius = kotlin.math.hypot(
+                kotlin.math.max(cx, cw - cx).toDouble(),
+                kotlin.math.max(cy, ch - cy).toDouble()
+            ).toFloat()
+
+            newContent.visibility = android.view.View.VISIBLE
+            try {
+                android.view.ViewAnimationUtils.createCircularReveal(
+                    newContent,
+                    cx,
+                    cy,
+                    0f,
+                    finalRadius
+                ).apply {
+                    duration = 540L
+                    interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                    addListener(object : android.animation.AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: android.animation.Animator) {
+                            decor.background = previousBg
+                            if (!oldBitmap.isRecycled) oldBitmap.recycle()
+                            isThemeAnimating = false
+                        }
+
+                        override fun onAnimationCancel(animation: android.animation.Animator) {
+                            decor.background = previousBg
+                            if (!oldBitmap.isRecycled) oldBitmap.recycle()
+                            isThemeAnimating = false
+                        }
+                    })
+                    start()
+                }
+            } catch (_: Exception) {
+                decor.background = previousBg
+                if (!oldBitmap.isRecycled) oldBitmap.recycle()
+                isThemeAnimating = false
             }
         }
     }

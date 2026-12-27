@@ -4,53 +4,58 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient_screen">
+    android:background="@color/surface_dark">
 
-    <!-- Filter Chips Horizontal Scroll -->
+    <!-- Filter Chips (Compact Pills) -->
     <HorizontalScrollView
         android:id="@+id/scrollChips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scrollbars="none"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="8dp"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="6dp"
         app:layout_constraintTop_toTopOf="parent">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="6dp"
             app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipAll"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/Widget.MedicalClinicStaff.FilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="الكل"
+                android:textSize="11.5sp"
                 android:checked="true" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipWaiting"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/Widget.MedicalClinicStaff.FilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="قيد الانتظار" />
+                android:text="انتظار"
+                android:textSize="11.5sp" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipInProgress"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/Widget.MedicalClinicStaff.FilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="داخل الكشف" />
+                android:text="داخل الكشف"
+                android:textSize="11.5sp" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipDone"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/Widget.MedicalClinicStaff.FilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="تم الكشف" />
+                android:text="مكتمل"
+                android:textSize="11.5sp" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
@@ -71,9 +76,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingVertical="8dp" />
+                android:paddingVertical="6dp" />
 
-            <!-- Empty State -->
+            <!-- Empty State (Single Clean Bold Line) -->
             <LinearLayout
                 android:id="@+id/layoutEmptyQueue"
                 android:layout_width="match_parent"
@@ -81,48 +86,50 @@
                 android:layout_gravity="center"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:padding="32dp"
+                android:padding="20dp"
                 android:visibility="gone">
 
                 <FrameLayout
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
-                    android:background="@drawable/bg_circle_primary"
-                    android:backgroundTint="#140D9488"
-                    android:layout_marginBottom="16dp">
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_circle_primary_soft"
+                    android:layout_marginBottom="10dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:text="🩺"
-                        android:textSize="32sp" />
+                        android:src="@drawable/ic_users_group"
+                        app:tint="@color/brand_primary_light"
+                        android:contentDescription="@null" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/empty_queue"
+                    android:fontFamily="@font/font_cairo"
+                    android:text="لا يوجد مرضى بالانتظار"
                     android:textColor="@color/on_surface_dark"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="لا توجد مواعيد نشطة في هذا التصنيف حالياً"
-                    android:textColor="@color/on_surface_dark_tertiary"
-                    android:textSize="13sp"
-                    android:layout_marginTop="6dp" />
+                    android:textSize="13.5sp"
+                    android:textStyle="bold"
+                    android:singleLine="true" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRefreshEmptyQueue"
-                    style="@style/Widget.MedicalClinicStaff.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="16dp"
-                    android:text="تحديث القائمة الآن 🔄"
-                    android:textSize="13sp"
+                    android:layout_height="38dp"
+                    android:minWidth="0dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="20dp"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="@font/font_cairo"
+                    android:text="تحديث"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/brand_primary"
+                    app:elevation="5dp"
                     app:cornerRadius="12dp" />
             </LinearLayout>
 

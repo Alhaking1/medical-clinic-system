@@ -69,11 +69,11 @@ fun AuraTheme(
     )
 
     val shapes = Shapes(
-        extraSmall = RoundedCornerShape(8.dp),
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(16.dp),
-        large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(32.dp)
+        extraSmall = RoundedCornerShape(AuraRadius.Sm),
+        small = RoundedCornerShape(AuraRadius.Sm),
+        medium = RoundedCornerShape(AuraRadius.Md),
+        large = RoundedCornerShape(AuraRadius.Lg),
+        extraLarge = RoundedCornerShape(AuraRadius.Lg)
     )
 
     CompositionLocalProvider(LocalAuraPalette provides palette) {

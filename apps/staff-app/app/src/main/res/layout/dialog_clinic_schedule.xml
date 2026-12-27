@@ -83,7 +83,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="دوام 24 ساعة متواصل ⏱️"
+                        android:text="دوام 24 ساعة متواصل ⏱"
                         android:textColor="@color/brand_primary_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -134,7 +134,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:checked="true"
-                    android:text="قالب يومي موحد 📅"
+                    android:text="قالب يومي موحد"
                     android:textSize="13sp" />
 
                 <RadioButton
@@ -142,7 +142,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="قالب أسبوعي مخصص 🗓️"
+                    android:text="قالب أسبوعي مخصص"
                     android:textSize="13sp" />
             </RadioGroup>
 
@@ -239,7 +239,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="تحديد ساعات دوام كل يوم من أيام الأسبوع 🗓️:"
+                    android:text="تحديد ساعات دوام كل يوم من أيام الأسبوع :"
                     android:textColor="@color/on_surface_dark"
                     android:textSize="13sp"
                     android:textStyle="bold"
@@ -264,7 +264,7 @@
                     android:id="@+id/tvWeeklyDetailsNote"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="✅ يتم تطبيق القالب أسبوعياً طوال العام وتحديث حالة الفتح والإغلاق للمرضى تلقائياً."
+                    android:text="يتم تطبيق القالب أسبوعياً طوال العام وتحديث حالة الفتح والإغلاق للمرضى تلقائياً."
                     android:textColor="@color/brand_primary"
                     android:textSize="11sp"
                     android:layout_marginTop="6dp" />
@@ -300,7 +300,7 @@
                 android:id="@+id/btnSaveSchedule"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="حفظ وتطبيق القالب 💾"
+                android:text="حفظ وتطبيق القالب"
                 android:textColor="@color/white"
                 app:cornerRadius="14dp"
                 android:backgroundTint="@color/brand_primary" />

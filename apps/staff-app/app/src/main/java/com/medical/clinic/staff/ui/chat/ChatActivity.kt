@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.medical.clinic.staff.R
 import com.medical.clinic.staff.data.api.ApiService
+import com.medical.clinic.staff.data.local.ChatStorageManager
 import com.medical.clinic.staff.data.local.SessionManager
 import com.medical.clinic.staff.data.models.SendMessageRequest
 import com.medical.clinic.staff.ui.utils.ChatFilterUtils
@@ -67,7 +68,18 @@ class ChatActivity : AppCompatActivity() {
         initViews()
         setupRecyclerView()
         setupListeners()
+        loadLocalCache()
         loadMessages(initial = true)
+    }
+
+    private fun loadLocalCache() {
+        if (conversationId <= 0) return
+        val cached = ChatStorageManager.getMessages(this, conversationId)
+        if (cached.isNotEmpty()) {
+            adapter.setMessages(cached)
+            tvEmptyState.visibility = View.GONE
+            rvMessages.scrollToPosition(cached.size - 1)
+        }
     }
 
     private fun extractIntentData() {
@@ -77,6 +89,16 @@ class ChatActivity : AppCompatActivity() {
 
     private fun initViews() {
         btnBack = findViewById(R.id.btnBack)
+        val btnVideoCall = findViewById<ImageButton>(R.id.btnVideoCall)
+        if (sessionManager.isDoctor()) {
+            btnVideoCall?.visibility = View.VISIBLE
+            btnVideoCall?.setOnClickListener {
+                val room = if (conversationId > 0) "conv-$conversationId" else "general"
+                VideoConsultationActivity.start(this, room, patientName)
+            }
+        } else {
+            btnVideoCall?.visibility = View.GONE
+        }
         tvAvatarInitials = findViewById(R.id.tvAvatarInitials)
         tvChatTitle = findViewById(R.id.tvChatTitle)
         tvChatSubtitle = findViewById(R.id.tvChatSubtitle)
@@ -151,14 +173,16 @@ class ChatActivity : AppCompatActivity() {
 
                 if (response.isSuccessful && response.body()?.success == true) {
                     val list = response.body()?.data ?: emptyList()
+                    ChatStorageManager.saveMessages(this@ChatActivity, conversationId, list)
+                    val filtered = ChatStorageManager.getMessages(this@ChatActivity, conversationId)
                     showRetentionNotice()
-                    adapter.setMessages(list)
+                    adapter.setMessages(filtered)
                     if (adapter.itemCount == 0) {
                         tvEmptyState.visibility = View.VISIBLE
                     } else {
                         tvEmptyState.visibility = View.GONE
                         if (initial) {
-                            rvMessages.scrollToPosition(list.size - 1)
+                            rvMessages.scrollToPosition(filtered.size - 1)
                         }
                     }
                 }
@@ -179,8 +203,10 @@ class ChatActivity : AppCompatActivity() {
                     val response = apiService.getMessages(conversationId)
                     if (response.isSuccessful && response.body()?.success == true) {
                         val list = response.body()?.data ?: emptyList()
+                        ChatStorageManager.saveMessages(this@ChatActivity, conversationId, list)
+                        val filtered = ChatStorageManager.getMessages(this@ChatActivity, conversationId)
                         showRetentionNotice()
-                        adapter.setMessages(list)
+                        adapter.setMessages(filtered)
                         tvEmptyState.visibility = if (adapter.itemCount == 0) View.VISIBLE else View.GONE
                     }
                 } catch (ignored: Exception) {}
@@ -189,8 +215,9 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private fun showRetentionNotice() {
-        tvRetentionNotice.text =
-            "🔒 محادثة طبية مشفرة ومحمية بالكامل (AES-256-GCM) • تُخفى الرسائل بعد 48 ساعة"
+        val hours = ChatStorageManager.getRetentionHours(this)
+        val txt = ChatStorageManager.getRetentionDisplayText(hours)
+        tvRetentionNotice.text = "🔒 محادثة طبية مشفرة ومحمية بالكامل • $txt"
     }
 
     private fun handleSendMessage() {
@@ -223,7 +250,9 @@ class ChatActivity : AppCompatActivity() {
                 val res = apiService.sendMessage(conversationId, SendMessageRequest(text))
                 if (res.isSuccessful && res.body()?.success == true && res.body()?.data != null) {
                     etMessage.setText("")
-                    adapter.addMessage(res.body()!!.data!!)
+                    val sentMsg = res.body()!!.data!!
+                    ChatStorageManager.addMessage(this@ChatActivity, conversationId, sentMsg)
+                    adapter.addMessage(sentMsg)
                     tvEmptyState.visibility = View.GONE
                     rvMessages.smoothScrollToPosition(adapter.itemCount - 1)
                 } else {

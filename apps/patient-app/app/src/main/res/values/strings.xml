@@ -74,7 +74,7 @@
 
     <!-- Home greeting — shared by layout preview and runtime -->
     <string name="home_greeting_fallback">أهلاً وسهلاً بك</string>
-    <string name="home_greeting_named">أهلاً بك يا %1$s</string>
+    <string name="home_greeting_named">أهلاً بك %1$s</string>
     <string name="confirm_booking">تأكيد الحجز</string>
 
     <string name="activity_change_password_text_1" formatted="false">🔒</string>
@@ -207,9 +207,9 @@
     <string name="activity_login_text_10" formatted="false">بياناتك الطبية مشفرة ومحمية وفق معايير AES-256</string>
     <string name="activity_login_text_11" formatted="false">المتابعة باستخدام Google</string>
     <string name="activity_offers_text_1" formatted="false">🎁</string>
-    <string name="activity_offers_text_2" formatted="false">لا توجد عروض أو باقات حالياً</string>
-    <string name="activity_offers_text_3" formatted="false">تابعنا دائماً للاستفادة من أحدث العروض والخصومات الطبية الحصرية من نخبة المراكز والعيادات.</string>
-    <string name="activity_offers_text_4" formatted="false">تحديث العروض</string>
+    <string name="activity_offers_text_2" formatted="false">لا توجد عروض حالياً</string>
+    <string name="activity_offers_text_3" formatted="false">تابعنا لأحدث الخصومات</string>
+    <string name="activity_offers_text_4" formatted="false">تحديث</string>
     <string name="activity_otp_text_1" formatted="false">📲</string>
     <string name="activity_otp_text_2" formatted="false">أدخل الرمز المكون من 6 أرقام</string>
     <string name="activity_otp_text_3" formatted="false">️ منظومة التحقق المشفرة والآمنة 100%</string>

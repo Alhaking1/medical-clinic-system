@@ -105,7 +105,7 @@ fun AuraPrescriptionNotepadScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "تحرير روشتة طبية 📄",
+                            text = "تحرير روشتة طبية",
                             fontFamily = Cairo,
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
@@ -234,7 +234,7 @@ fun AuraPrescriptionNotepadScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "الأدوية الموصوفة (${medicationsList.size}) 💊",
+                            text = "الأدوية الموصوفة (${medicationsList.size})",
                             fontFamily = Cairo,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -374,7 +374,7 @@ fun AuraPrescriptionNotepadScreen(
                     .height(52.dp)
             ) {
                 Text(
-                    "حفظ الروشتة وإصدار PDF المعتمد 📄",
+                    "حفظ الروشتة وإصدار PDF المعتمد",
                     fontFamily = Cairo,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,

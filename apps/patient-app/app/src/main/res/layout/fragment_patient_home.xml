@@ -218,7 +218,7 @@
             </FrameLayout>
 
             <!-- 2. شريط البحث العائم (Floating Card Overlapping Header) -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginStart="20dp"
@@ -226,6 +226,8 @@
                 android:layout_marginTop="-24dp"
                 app:cardCornerRadius="100dp"
                 app:cardElevation="6dp"
+                app:strokeWidth="1.5dp"
+                app:strokeColor="@color/brand_stroke_alpha"
                 app:cardBackgroundColor="@color/surface_dark_elevated">
 
                 <LinearLayout
@@ -257,7 +259,7 @@
                         android:paddingEnd="12dp"
                         android:singleLine="true" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- 4. بنر العروض الحصرية المدمج والأنيق (Compact Offers Banner) -->
             <androidx.cardview.widget.CardView

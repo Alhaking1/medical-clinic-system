@@ -45,7 +45,6 @@ class ChatActivity : AppCompatActivity() {
     private lateinit var tvAvatarInitials: TextView
     private lateinit var tvChatTitle: TextView
     private lateinit var tvChatSubtitle: TextView
-    private lateinit var tvRetentionNotice: TextView
     private lateinit var layoutFilterWarning: LinearLayout
     private lateinit var tvFilterWarning: TextView
     private lateinit var rvMessages: RecyclerView
@@ -58,6 +57,7 @@ class ChatActivity : AppCompatActivity() {
     private var conversationId: Int = 0
     private var doctorId: Int = 0
     private var secretaryId: Int = 0
+    private var clinicId: Int = 0
     private var targetType: String = "doctor"
     private var staffName: String = "الطبيب"
     private var clinicName: String = "العيادة"
@@ -81,6 +81,7 @@ class ChatActivity : AppCompatActivity() {
         conversationId = intent.getIntExtra(EXTRA_CONVERSATION_ID, 0)
         doctorId = intent.getIntExtra(EXTRA_DOCTOR_ID, 0)
         secretaryId = intent.getIntExtra(EXTRA_SECRETARY_ID, 0)
+        clinicId = intent.getIntExtra(EXTRA_CLINIC_ID, 0)
         targetType = intent.getStringExtra(EXTRA_TARGET_TYPE) ?: "doctor"
         staffName = intent.getStringExtra(EXTRA_NAME) ?: "الطبيب"
         clinicName = intent.getStringExtra(EXTRA_CLINIC_NAME) ?: "العيادة"
@@ -88,10 +89,13 @@ class ChatActivity : AppCompatActivity() {
 
     private fun initViews() {
         btnBack = findViewById(R.id.btnBack)
+        findViewById<ImageButton>(R.id.btnVideoCall)?.setOnClickListener {
+            val room = if (conversationId > 0) "conv-$conversationId" else "doc-$doctorId"
+            VideoConsultationActivity.start(this, room, staffName)
+        }
         tvAvatarInitials = findViewById(R.id.tvAvatarInitials)
         tvChatTitle = findViewById(R.id.tvChatTitle)
         tvChatSubtitle = findViewById(R.id.tvChatSubtitle)
-        tvRetentionNotice = findViewById(R.id.tvRetentionNotice)
         layoutFilterWarning = findViewById(R.id.layoutFilterWarning)
         tvFilterWarning = findViewById(R.id.tvFilterWarning)
         rvMessages = findViewById(R.id.rvMessages)
@@ -104,8 +108,6 @@ class ChatActivity : AppCompatActivity() {
         tvChatSubtitle.text = clinicName
         val initial = if (staffName.isNotBlank()) staffName.trim().first().toString() else "ط"
         tvAvatarInitials.text = initial
-
-        tvRetentionNotice.text = ChatStorageManager.getRetentionDisplayText()
     }
 
     private fun setupRecyclerView() {
@@ -124,7 +126,6 @@ class ChatActivity : AppCompatActivity() {
             tvEmptyState.visibility = View.GONE
             rvMessages.scrollToPosition(cached.size - 1)
         }
-        tvRetentionNotice.text = ChatStorageManager.getRetentionDisplayText()
     }
 
     private fun setupListeners() {
@@ -189,6 +190,7 @@ class ChatActivity : AppCompatActivity() {
                     val req = CreateConversationRequest(
                         doctor_id = if (doctorId > 0) doctorId else null,
                         secretary_id = if (secretaryId > 0) secretaryId else null,
+                        clinic_id = if (clinicId > 0) clinicId else null,
                         target_type = targetType
                     )
                     val res = apiClient.apiService.createConversation(req)
@@ -210,7 +212,12 @@ class ChatActivity : AppCompatActivity() {
                 // في حال وجود رسائل مخزنة محلياً لا نظهر خطأ مزعج
                 val cached = ChatStorageManager.getMessages(this@ChatActivity, conversationId)
                 if (cached.isEmpty()) {
-                    Toast.makeText(this@ChatActivity, "خطأ في الاتصال: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                    val msg = if (e is java.io.IOException || !com.medical.clinic.utils.NetworkUtils.isInternetAvailable(this@ChatActivity)) {
+                        com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE
+                    } else {
+                        "تعذر تحميل المحادثة، حاول مجدداً"
+                    }
+                    Toast.makeText(this@ChatActivity, msg, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -223,7 +230,7 @@ class ChatActivity : AppCompatActivity() {
             val res = apiClient.apiService.getMessages(conversationId)
             pbLoading.visibility = View.GONE
             if (res.success && res.data != null) {
-                val list = ChatStorageManager.filterRecentMessages(res.data)
+                val list = ChatStorageManager.filterRecentMessages(this@ChatActivity, res.data)
                 ChatStorageManager.saveMessages(this@ChatActivity, conversationId, list)
 
                 adapter.setMessages(list)
@@ -300,7 +307,12 @@ class ChatActivity : AppCompatActivity() {
                     Toast.makeText(this@ChatActivity, "⚠️ $msg", Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@ChatActivity, "⚠️ تعذر إرسال الرسالة: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                val msg = if (e is java.io.IOException || !com.medical.clinic.utils.NetworkUtils.isInternetAvailable(this@ChatActivity)) {
+                    com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE
+                } else {
+                    "تعذر إرسال الرسالة، حاول مجدداً"
+                }
+                Toast.makeText(this@ChatActivity, msg, Toast.LENGTH_LONG).show()
             } finally {
                 isSending = false
                 btnSend.isEnabled = true
@@ -333,6 +345,7 @@ class ChatActivity : AppCompatActivity() {
         const val EXTRA_CONVERSATION_ID = "extra_conversation_id"
         const val EXTRA_DOCTOR_ID = "extra_doctor_id"
         const val EXTRA_SECRETARY_ID = "extra_secretary_id"
+        const val EXTRA_CLINIC_ID = "extra_clinic_id"
         const val EXTRA_TARGET_TYPE = "extra_target_type"
         const val EXTRA_NAME = "extra_name"
         const val EXTRA_CLINIC_NAME = "extra_clinic_name"
@@ -341,6 +354,7 @@ class ChatActivity : AppCompatActivity() {
             context: android.content.Context,
             doctorId: Int = 0,
             secretaryId: Int = 0,
+            clinicId: Int = 0,
             targetType: String = "doctor",
             name: String = "",
             clinicName: String = "",
@@ -349,6 +363,7 @@ class ChatActivity : AppCompatActivity() {
             val intent = Intent(context, ChatActivity::class.java).apply {
                 putExtra(EXTRA_DOCTOR_ID, doctorId)
                 putExtra(EXTRA_SECRETARY_ID, secretaryId)
+                putExtra(EXTRA_CLINIC_ID, clinicId)
                 putExtra(EXTRA_TARGET_TYPE, targetType)
                 putExtra(EXTRA_NAME, name)
                 putExtra(EXTRA_CLINIC_NAME, clinicName)

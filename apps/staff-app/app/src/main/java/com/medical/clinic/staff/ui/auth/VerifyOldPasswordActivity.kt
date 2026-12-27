@@ -34,7 +34,7 @@ class VerifyOldPasswordActivity : AppCompatActivity() {
         phone = intent.getStringExtra(Constants.EXTRA_PHONE) ?: ""
         role = intent.getStringExtra(Constants.EXTRA_ROLE)
 
-        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etOldPassword, 8)
+        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etOldPassword, 128)
 
         setupListeners()
     }
@@ -48,8 +48,8 @@ class VerifyOldPasswordActivity : AppCompatActivity() {
                 binding.tilOldPassword.error = getString(R.string.field_required)
                 return@setOnClickListener
             }
-            if (oldPass.length > 8) {
-                binding.tilOldPassword.error = "كلمة المرور يجب ألا تزيد عن 8 أحرف أو أرقام"
+            if (oldPass.length > 128) {
+                binding.tilOldPassword.error = "كلمة المرور يجب ألا تزيد عن 128 حرفاً"
                 return@setOnClickListener
             }
             binding.tilOldPassword.error = null
@@ -64,7 +64,7 @@ class VerifyOldPasswordActivity : AppCompatActivity() {
         binding.pbVerify.visibility = View.VISIBLE
 
         lifecycleScope.launch {
-            val res = authRepository.submitRecovery(
+            val res = authRepository.submitRecoveryWithDetails(
                 RecoveryRequestPayload(
                     phone = phone,
                     method = "old_password",
@@ -81,6 +81,7 @@ class VerifyOldPasswordActivity : AppCompatActivity() {
                     val intent = Intent(this@VerifyOldPasswordActivity, ResetPasswordActivity::class.java).apply {
                         putExtra(Constants.EXTRA_PHONE, phone)
                         putExtra(Constants.EXTRA_ROLE, role)
+                        putExtra("reset_token", res.data?.resetToken ?: "")
                     }
                     startActivity(intent)
                     finish()

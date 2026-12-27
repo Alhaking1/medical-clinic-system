@@ -4,38 +4,38 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="4dp"
-    app:strokeWidth="1.5dp"
-    app:strokeColor="@color/divider"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="5dp"
+    app:strokeWidth="1.2dp"
+    app:strokeColor="@color/border_field"
     app:cardBackgroundColor="@color/surface_dark_elevated"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="8dp">
+    android:layout_marginHorizontal="14dp"
+    android:layout_marginVertical="5dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="12dp">
 
-        <!-- Top info row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <!-- Queue Number Badge -->
             <TextView
                 android:id="@+id/tvQueueNumber"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_circle_staff_teal"
-                android:textColor="@color/white"
-                android:textSize="17sp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_circle_primary"
+                android:backgroundTint="@color/brand_primary"
+                android:elevation="3dp"
+                android:fontFamily="@font/font_cairo"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 android:gravity="center"
-                android:elevation="2dp"
                 android:text="#1" />
 
             <LinearLayout
@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="14dp">
+                android:layout_marginStart="10dp">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -55,23 +55,23 @@
                         android:id="@+id/tvPatientName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="@font/font_cairo"
                         android:text="اسم المريض"
                         android:textColor="@color/on_surface_dark"
-                        android:textSize="16sp"
+                        android:textSize="13.5sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvStaffGoldenBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="👑 ذهبي"
+                        android:fontFamily="@font/font_cairo"
+                        android:text="ذهبي"
                         android:textColor="@color/banner_warning_text"
                         android:background="@color/banner_warning_bg"
-                        android:paddingStart="6dp"
-                        android:paddingEnd="6dp"
-                        android:paddingTop="2dp"
-                        android:paddingBottom="2dp"
-                        android:textSize="11sp"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="1dp"
+                        android:textSize="10sp"
                         android:textStyle="bold"
                         android:layout_marginStart="6dp"
                         android:visibility="gone" />
@@ -81,34 +81,33 @@
                     android:id="@+id/tvPatientPhone"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_cairo"
                     android:text="770000000"
                     android:textColor="@color/on_surface_dark_tertiary"
-                    android:textSize="12sp"
-                    android:layout_marginTop="2dp" />
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Status Badge -->
             <TextView
                 android:id="@+id/tvQueueStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
+                android:paddingVertical="3dp"
                 android:background="@drawable/bg_status_pending"
+                android:fontFamily="@font/font_cairo"
                 android:textColor="@color/status_waiting"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
-                android:text="قيد الانتظار" />
+                android:text="انتظار" />
         </LinearLayout>
 
-        <!-- Divider line -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/divider"
-            android:layout_marginVertical="12dp" />
+            android:layout_marginVertical="8dp" />
 
-        <!-- Booking details & Action buttons -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -120,50 +119,88 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:fontFamily="@font/font_cairo"
                 android:text="كود: #"
                 android:textColor="@color/on_surface_dark_disabled"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
-            <!-- Action: Write Prescription -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnWritePrescription"
-                style="@style/Widget.MedicalClinicStaff.OutlinedButton"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:textSize="12sp"
-                android:text="كتابة روشتة 📄"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="12dp"
+                android:fontFamily="@font/font_cairo"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:textColor="@color/brand_primary_light"
+                android:text="روشتة"
+                app:backgroundTint="@color/brand_primary_soft"
+                app:strokeColor="@color/brand_stroke_alpha"
+                app:strokeWidth="1.2dp"
+                app:cornerRadius="10dp"
+                app:elevation="3dp"
                 android:layout_marginEnd="6dp"
                 android:visibility="gone" />
 
-            <!-- Action: Start Consultation -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStartConsultation"
-                style="@style/Widget.MedicalClinicStaff.PrimaryButton"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:textSize="13sp"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="14dp"
+                android:fontFamily="@font/font_cairo"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
                 android:text="@string/start_consultation"
+                app:backgroundTint="@color/brand_primary"
+                app:cornerRadius="10dp"
+                app:elevation="5dp"
                 android:visibility="gone" />
 
-            <!-- Action: Finish Consultation -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFinishConsultation"
-                style="@style/Widget.MedicalClinicStaff.PrimaryButton"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:textSize="13sp"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="14dp"
+                android:fontFamily="@font/font_cairo"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
                 android:text="@string/finish_consultation"
+                app:backgroundTint="@color/brand_primary_dark"
+                app:cornerRadius="10dp"
+                app:elevation="5dp"
                 android:visibility="gone" />
 
-            <!-- Action: Cancel / Absent -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelVisit"
-                style="@style/Widget.MedicalClinicStaff.OutlinedButton"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:textSize="13sp"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="12dp"
+                android:fontFamily="@font/font_cairo"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:textColor="@color/brand_danger"
                 android:text="@string/mark_absent"
-                android:layout_marginStart="8dp"
+                app:backgroundTint="@color/danger_soft"
+                app:strokeColor="@color/brand_danger"
+                app:strokeWidth="1dp"
+                app:cornerRadius="10dp"
+                app:elevation="3dp"
+                android:layout_marginStart="6dp"
                 android:visibility="gone" />
         </LinearLayout>
 

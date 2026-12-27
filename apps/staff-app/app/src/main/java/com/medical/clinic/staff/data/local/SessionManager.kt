@@ -2,6 +2,8 @@ package com.medical.clinic.staff.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 import com.google.gson.Gson
 import com.medical.clinic.staff.data.models.User
 import com.medical.clinic.staff.data.utils.Constants
@@ -14,8 +16,36 @@ class SessionManager @Inject constructor(
     @ApplicationContext context: Context,
     private val gson: Gson
 ) {
-    private val prefs: SharedPreferences =
+    private val prefs: SharedPreferences = createEncryptedPrefs(context)
+
+    private fun createEncryptedPrefs(context: Context): SharedPreferences {
+        // Clear any legacy unencrypted session file on upgrade
         context.getSharedPreferences("medical_staff_session", Context.MODE_PRIVATE)
+            .edit().clear().apply()
+
+        val masterKey = MasterKey.Builder(context)
+            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+            .build()
+
+        return try {
+            EncryptedSharedPreferences.create(
+                context,
+                "medical_staff_secure_prefs",
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            )
+        } catch (_: Exception) {
+            context.deleteSharedPreferences("medical_staff_secure_prefs")
+            EncryptedSharedPreferences.create(
+                context,
+                "medical_staff_secure_prefs",
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            )
+        }
+    }
 
     fun saveToken(token: String) {
         prefs.edit().putString(Constants.PREF_TOKEN, token).apply()
@@ -43,12 +73,15 @@ class SessionManager @Inject constructor(
         val json = gson.toJson(user)
         val editor = prefs.edit().putString(Constants.PREF_USER, json)
         val role = user.role ?: user.type
-        if (role == Constants.ROLE_DOCTOR) {
-            editor.putString("cached_doctor_user", json)
-            getToken()?.let { editor.putString("cached_doctor_token", it) }
-        } else if (role == Constants.ROLE_SECRETARY) {
-            editor.putString("cached_secretary_user", json)
-            getToken()?.let { editor.putString("cached_secretary_token", it) }
+        val isGuest = user.status == "guest" || getToken().isNullOrBlank()
+        if (!isGuest) {
+            if (role == Constants.ROLE_DOCTOR) {
+                editor.putString("cached_doctor_user", json)
+                getToken()?.let { editor.putString("cached_doctor_token", it) }
+            } else if (role == Constants.ROLE_SECRETARY) {
+                editor.putString("cached_secretary_user", json)
+                getToken()?.let { editor.putString("cached_secretary_token", it) }
+            }
         }
         editor.apply()
         user.role?.let { saveRole(it) }
@@ -81,20 +114,14 @@ class SessionManager @Inject constructor(
     fun restoreCachedSession(role: String): Boolean {
         val cachedUser = getCachedUser(role) ?: return false
         val cachedToken = getCachedToken(role)
-        if (cachedUser.status != "guest" && cachedToken.isNullOrBlank()) {
+        if (cachedUser.status == "guest" || cachedToken.isNullOrBlank()) {
             return false
         }
         val editor = prefs.edit()
         editor.putString(Constants.PREF_USER, gson.toJson(cachedUser))
-        if (!cachedToken.isNullOrBlank()) {
-            editor.putString(Constants.PREF_TOKEN, cachedToken)
-        }
+        editor.putString(Constants.PREF_TOKEN, cachedToken)
         editor.putString(Constants.PREF_ROLE, role)
-        if (cachedUser.status == "guest") {
-            editor.putBoolean("is_guest_mode", true)
-        } else {
-            editor.putBoolean("is_guest_mode", false)
-        }
+        editor.putBoolean("is_guest_mode", false)
         editor.apply()
         return true
     }

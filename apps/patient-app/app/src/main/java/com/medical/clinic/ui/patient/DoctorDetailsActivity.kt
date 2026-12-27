@@ -59,6 +59,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
     private var selectedPaymentMethod: String = "cash"
     private var selectedConsultationType: String = "clinic"
     private var doctorPeriods: List<PeriodItem> = emptyList()
+    private var isBookingInProgress: Boolean = false
 
     private var selectedBookingCalendar: Calendar = Calendar.getInstance(TimeZone.getTimeZone("GMT+3"))
 
@@ -227,6 +228,18 @@ class DoctorDetailsActivity : AppCompatActivity() {
                 }
                 return@setOnClickListener
             }
+            if (user.status != "approved") {
+                LuxuryDialogs.showLuxuryAlert(
+                    context = this,
+                    icon = "⏳",
+                    iconBgColor = ContextCompat.getColor(this, R.color.banner_warning_bg),
+                    title = "الحساب قيد المراجعة",
+                    message = "يرجى انتظار اعتماد ملفك الشخصي قبل الحجز.",
+                    positiveText = "حسناً",
+                    negativeText = "إغلاق"
+                ) {}
+                return@setOnClickListener
+            }
 
             if (selectedPeriodId <= 0 || doctorPeriods.isEmpty()) {
                 LuxuryDialogs.showLuxuryAlert(
@@ -298,9 +311,6 @@ class DoctorDetailsActivity : AppCompatActivity() {
             cardOnlineType?.setCardBackgroundColor(if (isOnline) activeSoftBg else idleSurface)
             tvOnlineCheck?.setTextColor(if (isOnline) activeTextColor else secondaryText)
         }
-        cardClinic?.setOnClickListener { applyConsultationType(false) }
-        cardOnlineType?.setOnClickListener { applyConsultationType(true) }
-
         val cardCash = findViewById<MaterialCardView>(R.id.cardPayCash)
         val cardWallet = findViewById<MaterialCardView>(R.id.cardPayWallet)
         val cardPayOnline = findViewById<MaterialCardView>(R.id.cardPayOnline)
@@ -335,6 +345,24 @@ class DoctorDetailsActivity : AppCompatActivity() {
 
             updatePriceDisplay()
         }
+
+        // For remote/online consultation: hide "Pay at Hospital/Clinic" and allow only wallet/balance
+        fun updatePaymentVisibility(isOnline: Boolean) {
+            cardCash?.visibility = if (isOnline) View.GONE else View.VISIBLE
+            if (isOnline && selectedPaymentMethod == "cash") {
+                applyPayment("wallet")
+            }
+        }
+
+        cardClinic?.setOnClickListener {
+            applyConsultationType(false)
+            updatePaymentVisibility(false)
+        }
+        cardOnlineType?.setOnClickListener {
+            applyConsultationType(true)
+            updatePaymentVisibility(true)
+        }
+
         cardCash?.setOnClickListener { applyPayment("cash") }
         rbCash?.setOnClickListener { applyPayment("cash") }
         cardWallet?.setOnClickListener { applyPayment("wallet") }
@@ -343,6 +371,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
         rbOnlinePay?.setOnClickListener { applyPayment("online") }
 
         applyConsultationType(false)
+        updatePaymentVisibility(false)
         applyPayment("cash")
     }
 
@@ -525,6 +554,12 @@ class DoctorDetailsActivity : AppCompatActivity() {
     }
 
     private fun processBooking(paymentMethod: String, txId: String, familyMemberId: Int? = null) {
+        if (isBookingInProgress) return
+        isBookingInProgress = true
+        val btnConfirm = findViewById<Button>(R.id.btnConfirmBooking)
+        btnConfirm?.isEnabled = false
+        btnConfirm?.alpha = 0.6f
+
         val docId = doctor?.id ?: 1
 
         lifecycleScope.launch {
@@ -546,29 +581,34 @@ class DoctorDetailsActivity : AppCompatActivity() {
                 val response = apiClient.apiService.bookAppointment(bookingPayload)
                 var serverCode: String? = null
                 var serverQueue: Int? = null
-                var serverGolden: Int? = null
+
+                if (isFinishing || isDestroyed) return@launch
 
                 if (response.success && response.data != null) {
                     try {
                         val map = response.data as? Map<*, *>
                         serverCode = map?.get("booking_code")?.toString()
                         serverQueue = (map?.get("queue_number") as? Number)?.toInt()
-                        serverGolden = (map?.get("is_golden") as? Number)?.toInt()
                     } catch (_: Exception) {}
-                    showSuccessBookingDialog(paymentMethod, serverCode, serverQueue)
+                    try {
+                        showSuccessBookingDialog(paymentMethod, serverCode, serverQueue)
+                    } catch (_: Exception) {}
                 } else {
-                    LuxuryDialogs.showLuxuryAlert(
-                        context = this@DoctorDetailsActivity,
-                        icon = "⚠️",
-                        iconBgColor = ContextCompat.getColor(this@DoctorDetailsActivity, R.color.banner_warning_bg),
-                        title = "تنبيه الحجز",
-                        message = response.message ?: "تعذر إتمام الحجز، حاول لاحقاً.",
-                        positiveText = "حسناً",
-                        negativeText = null
-                    ) {}
+                    try {
+                        LuxuryDialogs.showLuxuryAlert(
+                            context = this@DoctorDetailsActivity,
+                            icon = "⚠️",
+                            iconBgColor = ContextCompat.getColor(this@DoctorDetailsActivity, R.color.banner_warning_bg),
+                            title = "تنبيه الحجز",
+                            message = response.message ?: "تعذر إتمام الحجز، حاول لاحقاً.",
+                            positiveText = "حسناً",
+                            negativeText = null
+                        ) {}
+                    } catch (_: Exception) {}
                 }
 
             } catch (e: Exception) {
+                if (isFinishing || isDestroyed) return@launch
                 var errorMsg = "تعذر الاتصال، يرجى المحاولة لاحقاً."
                 if (e is retrofit2.HttpException) {
                     try {
@@ -579,15 +619,23 @@ class DoctorDetailsActivity : AppCompatActivity() {
                         }
                     } catch (_: Exception) {}
                 }
-                LuxuryDialogs.showLuxuryAlert(
-                    context = this@DoctorDetailsActivity,
-                    icon = "⚠️",
-                    iconBgColor = ContextCompat.getColor(this@DoctorDetailsActivity, R.color.danger_soft),
-                    title = "تعذر إتمام الحجز",
-                    message = errorMsg,
-                    positiveText = "حسناً",
-                    negativeText = null
-                ) {}
+                try {
+                    LuxuryDialogs.showLuxuryAlert(
+                        context = this@DoctorDetailsActivity,
+                        icon = "⚠️",
+                        iconBgColor = ContextCompat.getColor(this@DoctorDetailsActivity, R.color.danger_soft),
+                        title = "تعذر إتمام الحجز",
+                        message = errorMsg,
+                        positiveText = "حسناً",
+                        negativeText = null
+                    ) {}
+                } catch (_: Exception) {}
+            } finally {
+                isBookingInProgress = false
+                if (!isFinishing && !isDestroyed) {
+                    btnConfirm?.isEnabled = true
+                    btnConfirm?.alpha = 1.0f
+                }
             }
         }
     }
@@ -628,7 +676,7 @@ class DoctorDetailsActivity : AppCompatActivity() {
             return
         }
         val user = sessionManager.getUser()
-        val userName = user?.fullName ?: "نفسي"
+        val firstName = user?.fullName?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty().ifBlank { "أنا" }
 
         lifecycleScope.launch(Dispatchers.IO) {
             var familyList: List<FamilyMember> = emptyList()
@@ -644,8 +692,8 @@ class DoctorDetailsActivity : AppCompatActivity() {
             items.add(
                 LuxuryDialogs.SelectionItem(
                     icon = "👤",
-                    title = "حجز لنفسي ($userName)",
-                    badge = "الحساب الأساسي"
+                    title = "لنفسي ($firstName)",
+                    badge = ""
                 ) {
                     processBooking(paymentMethod, txId, null)
                 }

@@ -36,8 +36,9 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
 
-        <item name="android:fontFamily">sans-serif</item>
-            <item name="android:windowAnimationStyle">@style/Animation.MedicalClinic.Activity</item>
+        <item name="fontFamily">@font/font_cairo</item>
+        <item name="android:fontFamily">@font/font_cairo</item>
+        <item name="android:windowAnimationStyle">@style/Animation.MedicalClinic.Activity</item>
     </style>
 
     <!-- Splash Theme -->
@@ -47,30 +48,32 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
 
-    <!-- 3D Luxury Button Styles -->
+    <!-- Unified Button Hierarchy (Single Primary CTA per screen) -->
     <style name="Widget.MedicalClinicStaff.PrimaryButton" parent="Widget.Material3.Button">
-        <item name="android:minHeight">56dp</item>
-        <item name="cornerRadius">18dp</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:minHeight">@dimen/button_height_primary</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
         <item name="backgroundTint">@color/brand_primary</item>
-        <item name="android:elevation">6dp</item>
+        <item name="android:textColor">@color/white</item>
     </style>
 
-    <style name="Widget.MedicalClinicStaff.SecondaryButton" parent="Widget.Material3.Button.TonalButton">
-        <item name="android:minHeight">56dp</item>
-        <item name="cornerRadius">18dp</item>
-        <item name="android:textSize">16sp</item>
+    <style name="Widget.MedicalClinicStaff.SecondaryButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/button_height_secondary</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="android:textSize">@dimen/text_body</item>
         <item name="android:textColor">@color/brand_primary</item>
-        <item name="backgroundTint">@color/brand_primary_soft</item>
+        <item name="strokeColor">@color/divider</item>
+        <item name="strokeWidth">1dp</item>
     </style>
 
     <style name="Widget.MedicalClinicStaff.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:minHeight">56dp</item>
-        <item name="cornerRadius">18dp</item>
-        <item name="android:textSize">16sp</item>
-        <item name="strokeColor">@color/divider</item>
+        <item name="android:minHeight">@dimen/button_height_secondary</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="strokeColor">@color/brand_primary</item>
         <item name="strokeWidth">1.5dp</item>
+        <item name="android:textColor">@color/brand_primary</item>
     </style>
 
 </resources>

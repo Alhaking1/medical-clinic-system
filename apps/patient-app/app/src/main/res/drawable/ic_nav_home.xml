@@ -4,7 +4,7 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FFFFFF"
+        android:fillColor="@color/on_surface_dark_secondary"
         android:fillType="evenOdd"
         android:pathData="M10.74,3.42C11.46,2.81 12.54,2.81 13.26,3.42L20.1,9.24C20.67,9.72 21,10.43 21,11.18V18.5C21,19.88 19.88,21 18.5,21H5.5C4.12,21 3,19.88 3,18.5V11.18C3,10.43 3.33,9.72 3.9,9.24L10.74,3.42ZM10,19V14.5C10,13.67 10.67,13 11.5,13H12.5C13.33,13 14,13.67 14,14.5V19H10Z" />
 </vector>

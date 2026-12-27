@@ -22,6 +22,9 @@ class MedicalStaffApplication : Application() {
         super.onCreate()
         Log.d(TAG, "🚀 MedicalStaffApplication started")
 
+        // تفعيل Firebase Crashlytics تلقائياً عند وجود google-services.json
+        com.medical.clinic.staff.utils.CrashReporter.init(this)
+
         com.medical.clinic.staff.utils.ThemeManager.applyTheme(this)
 
         NotificationHelper.createNotificationChannel(this)

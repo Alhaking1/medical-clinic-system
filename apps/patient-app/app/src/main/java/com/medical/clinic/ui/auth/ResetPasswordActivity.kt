@@ -46,6 +46,7 @@ class ResetPasswordActivity : AppCompatActivity() {
 
     private var phone: String? = null
     private var detectedRole: String = "doctor"
+    private var resetToken: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +68,7 @@ class ResetPasswordActivity : AppCompatActivity() {
         // استقبل phone و detected_role من Intent
         phone = intent.getStringExtra("phone") ?: sessionManager.getRecoveryPhone()
         detectedRole = intent.getStringExtra("detected_role") ?: "doctor"
+        resetToken = intent.getStringExtra("reset_token") ?: ""
 
         if (phone.isNullOrBlank()) {
             Toast.makeText(this, "لا يوجد رقم محفوظ", Toast.LENGTH_LONG).show()
@@ -140,7 +142,31 @@ class ResetPasswordActivity : AppCompatActivity() {
         tilPassword.error = null
         tilConfirmPassword.error = null
 
-        viewModel.resetPasswordWithRecovery(phone!!, password)
+        if (resetToken.isNotBlank()) {
+            viewModel.resetPasswordWithRecovery(phone!!, password, resetToken)
+            return
+        }
+
+        val input = android.widget.EditText(this).apply {
+            hint = "رمز الاستعادة المؤقت الصادر من الإدارة"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+            setPadding(48, 32, 48, 32)
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("تأكيد رمز الاستعادة")
+            .setMessage("أدخل رمز الاستعادة المؤقت الذي تم اعتماده لحسابك:")
+            .setView(input)
+            .setPositiveButton("تأكيد") { _, _ ->
+                val entered = input.text?.toString()?.trim() ?: ""
+                if (entered.isBlank()) {
+                    Toast.makeText(this, "رمز الاستعادة مطلوب", Toast.LENGTH_SHORT).show()
+                } else {
+                    resetToken = entered
+                    viewModel.resetPasswordWithRecovery(phone!!, password, resetToken)
+                }
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
     }
 
     private fun observeResetPasswordState() {

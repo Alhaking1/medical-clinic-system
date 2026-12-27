@@ -26,6 +26,9 @@ class MedicalClinicApplication : Application() {
         super.onCreate()
         Log.d(TAG, "🚀 Application started")
 
+        // تفعيل Firebase Crashlytics تلقائياً عند وجود google-services.json
+        com.medical.clinic.utils.CrashReporter.init(this)
+
         // تطبيق الوضع المفضل للمستخدم (ليلي / نهاري / نظام)
         com.medical.clinic.utils.ThemeManager.applyTheme(this)
 

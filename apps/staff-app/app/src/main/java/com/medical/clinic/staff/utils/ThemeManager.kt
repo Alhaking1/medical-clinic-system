@@ -20,8 +20,8 @@ object ThemeManager {
 
     fun getThemeMode(context: Context): ThemeMode {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val modeStr = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.value)
-        return ThemeMode.values().find { it.value == modeStr } ?: ThemeMode.SYSTEM
+        val modeStr = prefs.getString(KEY_THEME_MODE, ThemeMode.DARK.value)
+        return ThemeMode.values().find { it.value == modeStr } ?: ThemeMode.DARK
     }
 
     fun setThemeMode(context: Context, mode: ThemeMode) {

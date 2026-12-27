@@ -32,9 +32,9 @@ class ChangePasswordActivity : AppCompatActivity() {
         binding = ActivityChangePasswordBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etCurrentPassword, 8)
-        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etNewPassword, 8)
-        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etConfirmPassword, 8)
+        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etCurrentPassword, 128)
+        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etNewPassword, 128)
+        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etConfirmPassword, 128)
 
         setupListeners()
     }
@@ -51,8 +51,8 @@ class ChangePasswordActivity : AppCompatActivity() {
             }
             binding.tilCurrentPassword.error = null
 
-            if (newPass.length < 6 || newPass.length > 8) {
-                binding.tilNewPassword.error = "كلمة المرور يجب أن تكون بين 6 و 8 خانات"
+            if (newPass.length < 6 || newPass.length > 128) {
+                binding.tilNewPassword.error = "كلمة المرور يجب أن تكون بين 6 و 128 حرفاً"
                 return@setOnClickListener
             }
             binding.tilNewPassword.error = null

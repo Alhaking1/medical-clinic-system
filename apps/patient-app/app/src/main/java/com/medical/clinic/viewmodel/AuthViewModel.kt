@@ -98,10 +98,10 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun resetPasswordWithRecovery(phone: String, newPassword: String) {
+    fun resetPasswordWithRecovery(phone: String, newPassword: String, resetToken: String = "") {
         viewModelScope.launch {
             _resetPasswordState.value = ResetPasswordState.Loading
-            authRepository.resetPasswordWithRecovery(phone, newPassword)
+            authRepository.resetPasswordWithRecovery(phone, newPassword, resetToken)
                 .onSuccess { message ->
                     _resetPasswordState.value = ResetPasswordState.Success(message)
                 }

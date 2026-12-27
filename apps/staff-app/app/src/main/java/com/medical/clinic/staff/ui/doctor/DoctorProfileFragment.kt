@@ -146,53 +146,44 @@ class DoctorProfileFragment : Fragment() {
         b.tvProfileSpecialty.text = user?.specialty?.takeIf { it.isNotBlank() } ?: "⚠️ لم يتم تحديد التخصص بعد"
         b.tvProfileClinic.text = user?.clinicFullName ?: user?.clinicName ?: "العيادة: غير محددة"
         b.tvProfilePhone.text = "الهاتف: ${user?.phone?.takeIf { it.isNotBlank() } ?: "غير مسجل"}"
-        b.tvProfileEmail.text = "البريد: ${user?.email?.takeIf { it.isNotBlank() } ?: "غير محدد"}"
+        b.tvProfileEmail.text = "الإيميل: ${user?.email?.takeIf { it.isNotBlank() } ?: "غير محدد"}"
         b.tvProfileFee.text = "رسوم الكشف: ${user?.consultationFee?.toInt() ?: 0} ر.ي"
 
+        val isApproved = user?.status == com.medical.clinic.staff.data.utils.Constants.STATUS_APPROVED && !mustComplete
+        val docCleanName = b.tvProfileDoctorName.text.toString().removeSuffix(" ✓")
+        b.tvProfileDoctorName.text = if (isApproved) "$docCleanName ✓" else docCleanName
+
         when {
-            user?.status == com.medical.clinic.staff.data.utils.Constants.STATUS_APPROVED -> {
-                b.cardAccountStatusDoctor.strokeColor = android.graphics.Color.parseColor("#10B981")
-                b.cardAccountStatusDoctor.setCardBackgroundColor(android.graphics.Color.parseColor("#F0FDF4"))
-                b.tvStatusIconDoctor.text = "✅"
-                b.tvStatusTitleDoctor.text = "حالة الحساب: معتمد ومفعل"
-                b.tvStatusTitleDoctor.setTextColor(android.graphics.Color.parseColor("#065F46"))
-                b.tvStatusSubtitleDoctor.text = "تم اعتماد حسابك بنجاح من إدارة المنظومة. كافة الصلاحيات مفعلة."
+            isApproved -> {
+                // Hide status card completely once verified & approved
+                b.cardAccountStatusDoctor.visibility = View.GONE
+            }
+            mustComplete || isGuest -> {
+                b.cardAccountStatusDoctor.visibility = View.VISIBLE
+                b.cardAccountStatusDoctor.strokeColor = android.graphics.Color.parseColor("#F59E0B")
+                b.cardAccountStatusDoctor.setCardBackgroundColor(android.graphics.Color.parseColor("#1AF59E0B"))
+                b.tvStatusIconDoctor.text = "!"
+                b.tvStatusTitleDoctor.text = "أكمل ملفك"
+                b.tvStatusTitleDoctor.setTextColor(android.graphics.Color.parseColor("#F59E0B"))
+                b.tvStatusSubtitleDoctor.text = "أكمل بياناتك لرفعها للمراجعة"
                 b.btnCompleteProfileDoctor.visibility = View.VISIBLE
-                b.btnCompleteProfileDoctor.text = "تعديل واستكمال الملف الطبي 📝"
+                b.btnCompleteProfileDoctor.text = "إكمال الملف"
                 b.btnRefreshStatusDoctor.visibility = View.GONE
             }
             user?.status == com.medical.clinic.staff.data.utils.Constants.STATUS_PENDING -> {
-                b.cardAccountStatusDoctor.strokeColor = android.graphics.Color.parseColor("#F59E0B")
-                b.cardAccountStatusDoctor.setCardBackgroundColor(android.graphics.Color.parseColor("#FFFBEB"))
+                b.cardAccountStatusDoctor.visibility = View.VISIBLE
+                b.cardAccountStatusDoctor.strokeColor = android.graphics.Color.parseColor("#0D9488")
+                b.cardAccountStatusDoctor.setCardBackgroundColor(android.graphics.Color.parseColor("#1A0D9488"))
                 b.tvStatusIconDoctor.text = "⏳"
-                b.tvStatusTitleDoctor.text = "حالة الحساب: قيد المراجعة والاعتماد"
-                b.tvStatusTitleDoctor.setTextColor(android.graphics.Color.parseColor("#92400E"))
-                b.tvStatusSubtitleDoctor.text = "بياناتك محفوظة وقيد المراجعة من الإدارة. يمكنك تصفح التطبيق بحرية."
-                b.btnCompleteProfileDoctor.visibility = View.VISIBLE
-                b.btnCompleteProfileDoctor.text = "تعديل بيانات الملف الطبي 📝"
+                b.tvStatusTitleDoctor.text = "قيد المراجعة"
+                b.tvStatusTitleDoctor.setTextColor(android.graphics.Color.parseColor("#2DD4BF"))
+                b.tvStatusSubtitleDoctor.text = "بانتظار اعتماد الإدارة"
+                b.btnCompleteProfileDoctor.visibility = View.GONE
                 b.btnRefreshStatusDoctor.visibility = View.VISIBLE
-            }
-            mustComplete || isGuest -> {
-                b.cardAccountStatusDoctor.strokeColor = android.graphics.Color.parseColor("#EF4444")
-                b.cardAccountStatusDoctor.setCardBackgroundColor(android.graphics.Color.parseColor("#FEF2F2"))
-                b.tvStatusIconDoctor.text = "⚠️"
-                b.tvStatusTitleDoctor.text = "حالة الحساب: يحتاج استكمال الملف"
-                b.tvStatusTitleDoctor.setTextColor(android.graphics.Color.parseColor("#991B1B"))
-                b.tvStatusSubtitleDoctor.text = "يرجى استكمال واعتماد ملفك المهني لتتمكن من تفعيل المواعيد والكشوفات."
-                b.btnCompleteProfileDoctor.visibility = View.VISIBLE
-                b.btnCompleteProfileDoctor.text = "📝 إكمال الملف الطبي الآن"
-                b.btnRefreshStatusDoctor.visibility = View.GONE
+                b.btnRefreshStatusDoctor.text = "تحديث الحالة"
             }
             else -> {
-                b.cardAccountStatusDoctor.strokeColor = android.graphics.Color.parseColor("#10B981")
-                b.cardAccountStatusDoctor.setCardBackgroundColor(android.graphics.Color.parseColor("#F0FDF4"))
-                b.tvStatusIconDoctor.text = "✅"
-                b.tvStatusTitleDoctor.text = "حالة الحساب: مفعل"
-                b.tvStatusTitleDoctor.setTextColor(android.graphics.Color.parseColor("#065F46"))
-                b.tvStatusSubtitleDoctor.text = "أهلاً بك دكتور في المنظومة."
-                b.btnCompleteProfileDoctor.visibility = View.VISIBLE
-                b.btnCompleteProfileDoctor.text = "تعديل واستكمال الملف الطبي 📝"
-                b.btnRefreshStatusDoctor.visibility = View.GONE
+                b.cardAccountStatusDoctor.visibility = View.GONE
             }
         }
 
@@ -251,19 +242,21 @@ class DoctorProfileFragment : Fragment() {
         }
 
         binding.btnLogoutDoctor.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle("تسجيل الخروج")
-                .setMessage("هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟")
-                .setPositiveButton("تسجيل الخروج") { _, _ ->
-                    sessionManager.clearSession()
-                    val intent = Intent(requireContext(), RoleSelectionActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    }
-                    startActivity(intent)
-                    requireActivity().finish()
+            com.medical.clinic.staff.ui.utils.ProfileGuard.showCompactDialog(
+                context = requireContext(),
+                title = "تسجيل الخروج",
+                message = "هل تريد الخروج من حسابك؟",
+                positiveText = "خروج",
+                negativeText = "إلغاء",
+                isDanger = true
+            ) {
+                sessionManager.clearSession()
+                val intent = Intent(requireContext(), RoleSelectionActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }
-                .setNegativeButton("إلغاء", null)
-                .show()
+                startActivity(intent)
+                requireActivity().finish()
+            }
         }
 
         binding.layoutAdvancedOptionsHeader.setOnClickListener {
@@ -277,14 +270,16 @@ class DoctorProfileFragment : Fragment() {
         }
 
         binding.btnDeleteAccountDoctor.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle("🗑️ حذف الحساب والبيانات نهائياً")
-                .setMessage("⚠️ تحذير مهم (متطلبات Google Play):\nسيتم حذف حسابك وجميع سجلاتك الطبيّة وبيانات العيادة المرتبطة بك نهائياً من النظام، ولن تتمكن من استعادتها.\n\nهل تؤكد رغبتك في حذف الحساب؟")
-                .setPositiveButton("نعم، حذف الحساب") { _, _ ->
-                    performDeleteAccount()
-                }
-                .setNegativeButton("إلغاء", null)
-                .show()
+            com.medical.clinic.staff.ui.utils.ProfileGuard.showCompactDialog(
+                context = requireContext(),
+                title = "حذف الحساب",
+                message = "سيتم حذف حسابك وبياناتك نهائياً",
+                positiveText = "حذف",
+                negativeText = "إلغاء",
+                isDanger = true
+            ) {
+                performDeleteAccount()
+            }
         }
     }
 

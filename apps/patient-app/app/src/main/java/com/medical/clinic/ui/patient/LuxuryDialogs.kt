@@ -110,7 +110,8 @@ object LuxuryDialogs {
         dialog.setContentView(view)
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            val targetWidth = (context.resources.displayMetrics.widthPixels * 0.84f).toInt()
+            setLayout(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
 
         view.findViewById<View>(R.id.flAlertIconWrap).backgroundTintList = ColorStateList.valueOf(iconBgColor)
@@ -150,7 +151,8 @@ object LuxuryDialogs {
         dialog.setContentView(root)
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            val targetWidth = (context.resources.displayMetrics.widthPixels * 0.84f).toInt()
+            setLayout(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
 
         root.findViewById<TextView>(R.id.tvDialogIcon).text = icon
@@ -193,7 +195,8 @@ object LuxuryDialogs {
         dialog.setContentView(root)
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            val targetWidth = (context.resources.displayMetrics.widthPixels * 0.84f).toInt()
+            setLayout(targetWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
 
         root.findViewById<TextView>(R.id.tvDialogIcon).text = icon

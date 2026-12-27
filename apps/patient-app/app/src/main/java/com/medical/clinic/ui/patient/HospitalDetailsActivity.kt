@@ -99,24 +99,17 @@ class HospitalDetailsActivity : AppCompatActivity() {
             tvHours.visibility = View.GONE
         }
 
-        btnCall.text = if (!hospital?.phone.isNullOrBlank()) "اتصال مباشر" else "خدمة العملاء"
+        btnCall.text = "مراسلة السكرتيرة"
 
         btnCall.setOnClickListener {
-            val phone = hospital?.phone
-            if (!phone.isNullOrBlank()) {
-                val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
-                try {
-                    startActivity(dialIntent)
-                    return@setOnClickListener
-                } catch (_: Exception) {}
-            }
             val hospName = hospital?.name ?: "المستشفى"
-            val waUri = Uri.parse("https://wa.me/967781238648?text=" + Uri.encode("مرحباً خدمة عملاء طبيبك، أحتاج استفسار بخصوص الحجز في $hospName"))
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, waUri))
-            } catch (e: Exception) {
-                android.widget.Toast.makeText(this, "خدمة العملاء: 781238648", android.widget.Toast.LENGTH_LONG).show()
-            }
+            com.medical.clinic.ui.chat.ChatActivity.start(
+                context = this,
+                clinicId = hospital?.id ?: 0,
+                targetType = "secretary",
+                name = "سكرتيرة $hospName",
+                clinicName = hospName
+            )
         }
 
         btnMap.setOnClickListener {
@@ -179,10 +172,9 @@ class HospitalDetailsActivity : AppCompatActivity() {
         doctorsAdapter.updateData(docs)
         tvDoctorsCount?.apply {
             text = when (docs.size) {
-                0 -> "لا يوجد أطباء"
-                1 -> "طبيب واحد"
-                2 -> "طبيبان"
-                in 3..10 -> "${docs.size} أطباء"
+                0 -> "0 أطباء"
+                1 -> "1 طبيب"
+                in 2..10 -> "${docs.size} أطباء"
                 else -> "${docs.size} طبيب"
             }
             visibility = View.VISIBLE

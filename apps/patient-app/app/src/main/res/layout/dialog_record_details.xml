@@ -45,7 +45,7 @@
                 <ImageView
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:src="@drawable/ic_tabeebak_logo"
+                    android:src="@drawable/ic_tabeebak_emblem"
                     android:contentDescription="Logo" />
 
                 <LinearLayout

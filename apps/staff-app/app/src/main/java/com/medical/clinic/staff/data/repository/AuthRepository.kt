@@ -39,6 +39,8 @@ class AuthRepository @Inject constructor(
                         ?: response.body()?.message ?: "فشل تسجيل الدخول"
                     Resource.Error(err)
                 }
+            } catch (e: java.io.IOException) {
+                Resource.Error(com.medical.clinic.staff.utils.NetworkUtils.NO_INTERNET_MESSAGE)
             } catch (e: Exception) {
                 Resource.Error(e.localizedMessage ?: "حدث خطأ في الاتصال بالخادم")
             }
@@ -67,6 +69,8 @@ class AuthRepository @Inject constructor(
                         ?: response.body()?.message ?: "فشل تسجيل الدخول بواسطة Google"
                     Resource.Error(err)
                 }
+            } catch (e: java.io.IOException) {
+                Resource.Error(com.medical.clinic.staff.utils.NetworkUtils.NO_INTERNET_MESSAGE)
             } catch (e: Exception) {
                 Resource.Error(e.localizedMessage ?: "حدث خطأ في الاتصال بالخادم")
             }
@@ -135,11 +139,18 @@ class AuthRepository @Inject constructor(
         }
 
     suspend fun submitRecovery(req: RecoveryRequestPayload): Resource<String> =
+        when (val res = submitRecoveryWithDetails(req)) {
+            is Resource.Success -> Resource.Success(res.data?.message ?: "تم إرسال الطلب بنجاح")
+            is Resource.Error -> Resource.Error(res.message ?: "فشل إرسال الطلب")
+            is Resource.Loading -> Resource.Loading()
+        }
+
+    suspend fun submitRecoveryWithDetails(req: RecoveryRequestPayload): Resource<com.medical.clinic.staff.data.models.BaseResponse> =
         withContext(Dispatchers.IO) {
             try {
                 val response = api.submitRecoveryRequest(req)
                 if (response.isSuccessful && response.body()?.success == true) {
-                    Resource.Success(response.body()?.message ?: "تم إرسال الطلب بنجاح")
+                    Resource.Success(response.body()!!)
                 } else {
                     val err = parseErrorMessage(response.errorBody()?.string())
                         ?: response.body()?.message ?: "فشل إرسال الطلب"
@@ -164,10 +175,10 @@ class AuthRepository @Inject constructor(
             }
         }
 
-    suspend fun resetPassword(phone: String, newPass: String, role: String?): Resource<String> =
+    suspend fun resetPassword(phone: String, newPass: String, role: String?, resetToken: String = ""): Resource<String> =
         withContext(Dispatchers.IO) {
             try {
-                val response = api.resetPassword(ResetPasswordRequest(phone, newPass, role))
+                val response = api.resetPassword(ResetPasswordRequest(phone, newPass, role, resetToken.trim()))
                 if (response.isSuccessful && response.body()?.success == true) {
                     Resource.Success(response.body()?.message ?: "تم تغيير كلمة المرور بنجاح")
                 } else {

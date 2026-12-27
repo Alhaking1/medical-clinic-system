@@ -21,6 +21,10 @@ pluginManagement {
                     useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
                 "com.google.dagger.hilt.android" ->
                     useModule("com.google.dagger:hilt-android-gradle-plugin:${requested.version}")
+                "com.google.gms.google-services" ->
+                    useModule("com.google.gms:google-services:${requested.version}")
+                "com.google.firebase.crashlytics" ->
+                    useModule("com.google.firebase:firebase-crashlytics-gradle:${requested.version}")
             }
         }
     }

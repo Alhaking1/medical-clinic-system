@@ -82,13 +82,13 @@ class VerifyOldPasswordActivity : AppCompatActivity() {
         // عرض اسم المستخدم
         tvDisplayName.text = displayName ?: ""
 
-        // إذا الحساب Google فقط (بدون pw)
+        // إذا الحساب Google فقط (بدون كلمة مرور محلية)
         if (!hasPassword && hasGoogle) {
-            tvSubtitle.text = "حسابك مسجل بـ Google — لا تحتاج كلمة مرور"
+            tvSubtitle.text = "حسابك مرتبط بـ Google — سيتم إرسال طلبك للمراجعة الأمنية أو يمكنك الدخول بـ Google"
             tvGoogleNote.visibility = View.VISIBLE
             tilPassword.visibility = View.GONE
             etFullName.visibility = View.GONE
-            btnVerify.text = "🔓 متابعة لتعيين كلمة مرور جديدة"
+            btnVerify.text = "إرسال طلب استعادة للمراجعة"
         } else {
             // حساب عادي — يحتاج pw
             tvGoogleNote.visibility = View.GONE
@@ -168,6 +168,7 @@ class VerifyOldPasswordActivity : AppCompatActivity() {
                 Intent(this, ResetPasswordActivity::class.java)
                     .putExtra("phone", login)
                     .putExtra("detected_role", response.user_role ?: userRole)
+                    .putExtra("reset_token", response.reset_token ?: "")
                     .putExtra("auto_approved", true)
             )
             finish()

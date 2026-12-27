@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.medical.clinic.staff.aura.theme.AuraSpacing
+import com.medical.clinic.staff.aura.theme.AuraTextSizes
 import com.medical.clinic.staff.aura.theme.Cairo
 import com.medical.clinic.staff.aura.theme.LocalAuraPalette
 import kotlin.math.PI
@@ -67,7 +71,7 @@ fun AuraEmptyState(
             val r = size.minDimension * 0.36f
             drawCircle(
                 Brush.radialGradient(
-                    listOf(accent.copy(alpha = 0.20f), palette.violet.copy(alpha = 0.08f), Color.Transparent),
+                    listOf(accent.copy(alpha = 0.20f), palette.gold.copy(alpha = 0.08f), Color.Transparent),
                     radius = r * 1.9f
                 ),
                 radius = r * 1.9f
@@ -80,7 +84,7 @@ fun AuraEmptyState(
                     style = Stroke(width = 1.dp.toPx())
                 )
                 drawCircle(
-                    color = palette.violet.copy(alpha = 0.55f),
+                    color = palette.gold.copy(alpha = 0.55f),
                     radius = 3.dp.toPx(),
                     center = Offset(c.x + r * 1.35f, c.y)
                 )
@@ -100,7 +104,7 @@ fun AuraEmptyState(
                     listOf(
                         accent.copy(alpha = 0.9f),
                         palette.tealDeep.copy(alpha = 0.8f),
-                        palette.violet.copy(alpha = 0.75f)
+                        palette.gold.copy(alpha = 0.75f)
                     ),
                     start = Offset(capsuleCenter.x - capW / 2, capsuleCenter.y - capH / 2),
                     end = Offset(capsuleCenter.x + capW / 2, capsuleCenter.y + capH / 2)
@@ -124,27 +128,27 @@ fun AuraEmptyState(
                 drawCircle(Color.White.copy(alpha = 0.4f), radius = (1.4f + i % 2) * density, center = Offset(x, y))
             }
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(AuraSpacing.Sm))
         Text(
             title,
             color = palette.textPrimary,
             fontFamily = Cairo,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            fontSize = AuraTextSizes.Title,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(AuraSpacing.Xs))
         Text(
             message,
             color = palette.textSecondary,
             fontFamily = Cairo,
-            fontSize = 11.sp,
+            fontSize = AuraTextSizes.Body,
             textAlign = TextAlign.Center,
-            lineHeight = 19.sp,
+            lineHeight = 20.sp,
             modifier = Modifier.fillMaxWidth(0.86f)
         )
         if (actionText != null && onAction != null) {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(AuraSpacing.Md))
             AuraGhostButton(
                 text = actionText,
                 onClick = onAction,
@@ -153,6 +157,79 @@ fun AuraEmptyState(
                 modifier = Modifier.width(200.dp)
             )
         }
+    }
+}
+
+@Composable
+fun AuraLoadingState(
+    message: String = "جاري تحميل البيانات...",
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalAuraPalette.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = AuraSpacing.Xl, horizontal = AuraSpacing.Lg),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        CircularProgressIndicator(
+            color = palette.teal,
+            trackColor = palette.teal.copy(alpha = 0.16f),
+            strokeWidth = 3.dp,
+            modifier = Modifier.size(36.dp)
+        )
+        Spacer(Modifier.height(AuraSpacing.Md))
+        Text(
+            text = message,
+            color = palette.textSecondary,
+            fontFamily = Cairo,
+            fontSize = AuraTextSizes.Body,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+fun AuraErrorState(
+    title: String = "تعذّر تحميل البيانات",
+    message: String = "تحقق من اتصالك بالإنترنت وحاول مجدداً",
+    onRetry: () -> Unit,
+    retryText: String = "إعادة المحاولة",
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalAuraPalette.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = AuraSpacing.Xl, horizontal = AuraSpacing.Lg),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = title,
+            color = palette.danger,
+            fontFamily = Cairo,
+            fontWeight = FontWeight.Bold,
+            fontSize = AuraTextSizes.Title,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(AuraSpacing.Xs))
+        Text(
+            text = message,
+            color = palette.textSecondary,
+            fontFamily = Cairo,
+            fontSize = AuraTextSizes.Body,
+            textAlign = TextAlign.Center,
+            lineHeight = 20.sp,
+            modifier = Modifier.fillMaxWidth(0.86f)
+        )
+        Spacer(Modifier.height(AuraSpacing.Md))
+        AuraGhostButton(
+            text = retryText,
+            onClick = onRetry,
+            icon = AuraGlyph.Spark,
+            color = palette.teal,
+            modifier = Modifier.width(200.dp)
+        )
     }
 }
 

@@ -137,41 +137,9 @@ class AssistantMessagesAdapter(
 
                 // Bind Actions
                 layoutActions.removeAllViews()
-                if (!msg.actions.isNullOrEmpty()) {
-                    layoutActions.visibility = View.VISIBLE
-                    val context = itemView.context
-                    val cairoTypeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.font_cairo)
-                    val density = context.resources.displayMetrics.density
-                    val primaryInk = androidx.core.content.ContextCompat.getColor(context, R.color.brand_primary)
-                    for (act in msg.actions) {
-                        val tvAction = TextView(context).apply {
-                            text = "${act.label}  ‹"
-                            textSize = 13f
-                            typeface = cairoTypeface
-                            setTextColor(primaryInk)
-                            setTypeface(typeface, android.graphics.Typeface.BOLD)
-                            setBackgroundResource(R.drawable.bg_assistant_action_pill)
-                            isClickable = true
-                            isFocusable = true
-                            isSingleLine = true
-                            ellipsize = android.text.TextUtils.TruncateAt.END
-                            gravity = android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START
-                            setPadding((14 * density).toInt(), (10 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
-                            val params = LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.MATCH_PARENT,
-                                LinearLayout.LayoutParams.WRAP_CONTENT
-                            ).apply {
-                                val vGap = (4 * density).toInt()
-                                setMargins(0, vGap, 0, vGap)
-                            }
-                            layoutParams = params
-                            setOnClickListener { onActionClick(act) }
-                        }
-                        layoutActions.addView(tvAction)
-                    }
-                } else {
-                    layoutActions.visibility = View.GONE
-                }
+                // إخفاء الأزرار العشوائية داخل فقاعة الرسالة لإبقاء المحادثة نظيفة
+                layoutActions.removeAllViews()
+                layoutActions.visibility = View.GONE
             }
         }
     }

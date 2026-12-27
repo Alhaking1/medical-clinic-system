@@ -5,6 +5,12 @@ plugins {
     id("kotlin-kapt")
 }
 
+// Activate Google Services & Firebase Crashlytics automatically when google-services.json is present
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 val releaseStoreFile = providers.gradleProperty("RELEASE_STORE_FILE")
     .orElse(providers.environmentVariable("RELEASE_STORE_FILE"))
     .orNull
@@ -27,13 +33,13 @@ android {
         applicationId = "com.medical.clinic"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 250
+        versionName = "2.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 
-        // 🆕 BuildConfig — BASE_URL (الخادم المحلي عبر الشبكة)
-        buildConfigField("String", "BASE_URL", "\"http://192.168.0.45:8080/api/v1/\"")
+        // Production HTTPS BASE_URL (Vercel + Supabase)
+        buildConfigField("String", "BASE_URL", "\"https://tabeebak-admin-phi.vercel.app/api/v1/\"")
 
         // تقليص حزم اللغات غير المستخدمة في الموارد والمكتبات إلى العربية والإنجليزية فقط
         resourceConfigurations += listOf("ar", "en")
@@ -54,10 +60,14 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
+            manifestPlaceholders["usesCleartext"] = "true"
+            buildConfigField("String", "BASE_URL", "\"https://tabeebak-admin-phi.vercel.app/api/v1/\"")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            manifestPlaceholders["usesCleartext"] = "false"
+            buildConfigField("String", "BASE_URL", "\"https://tabeebak-admin-phi.vercel.app/api/v1/\"")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -167,6 +177,13 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.compose.ui:ui-util")
     debugImplementation("androidx.compose.ui:ui-tooling")
+
+    // ═══════════════════════════════════════════
+    // Firebase Crashlytics & Analytics
+    // ═══════════════════════════════════════════
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-crashlytics-ktx")
+    implementation("com.google.firebase:firebase-analytics-ktx")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

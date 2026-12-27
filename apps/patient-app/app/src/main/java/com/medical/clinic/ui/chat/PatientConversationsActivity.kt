@@ -59,7 +59,8 @@ class PatientConversationsActivity : AppCompatActivity() {
         pbLoading = findViewById(R.id.pbLoading)
         layoutEmpty = findViewById(R.id.layoutEmpty)
 
-        tvRetentionBadge.text = ChatStorageManager.getRetentionDisplayText()
+        val savedHours = ChatStorageManager.getRetentionHours(this)
+        tvRetentionBadge.text = ChatStorageManager.getRetentionDisplayText(savedHours)
     }
 
     private fun setupRecyclerView() {
@@ -105,6 +106,14 @@ class PatientConversationsActivity : AppCompatActivity() {
                     pbLoading.visibility = View.VISIBLE
                 }
 
+                try {
+                    val retentionRes = apiClient.apiService.getChatRetention()
+                    if (retentionRes.success) {
+                        ChatStorageManager.setRetentionHours(this@PatientConversationsActivity, retentionRes.retention_hours)
+                        tvRetentionBadge.text = ChatStorageManager.getRetentionDisplayText(retentionRes.retention_hours)
+                    }
+                } catch (_: Exception) { }
+
                 val response = apiClient.apiService.getConversations()
                 pbLoading.visibility = View.GONE
                 swipeRefresh.isRefreshing = false
@@ -112,7 +121,7 @@ class PatientConversationsActivity : AppCompatActivity() {
                 if (response.success) {
                     val list = response.data
                         .orEmpty()
-                        .filter { ChatStorageManager.isConversationVisible(it.last_message_at) }
+                        .filter { ChatStorageManager.isConversationVisible(this@PatientConversationsActivity, it.last_message_at) }
                     adapter.setConversations(list)
                     if (list.isEmpty()) {
                         layoutEmpty.visibility = View.VISIBLE

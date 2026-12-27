@@ -74,6 +74,20 @@
                     tools:text="عيادة النور التخصصية" />
             </LinearLayout>
 
+            <!-- Video Consultation Button (Hidden for patients — only doctors initiate calls) -->
+            <ImageButton
+                android:id="@+id/btnVideoCall"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_circle_primary_soft"
+                android:contentDescription="استشارة مرئية"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_video_call"
+                android:visibility="gone"
+                app:tint="@color/brand_primary_light" />
+
             <!-- Status Dot -->
             <View
                 android:layout_width="10dp"
@@ -82,67 +96,6 @@
                 android:backgroundTint="#10B981" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
-
-    <!-- Notice Banner -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/banner_warning_bg"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/activity_chat_text_2"
-            android:textSize="14sp"
-            android:layout_marginEnd="8dp" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textColor="@color/banner_warning_text"
-            android:textSize="12sp"
-            android:lineSpacingExtra="2dp"
-            android:text="@string/activity_chat_text_3" />
-    </LinearLayout>
-
-
-    <!-- Chat Retention Notice Banner -->
-    <LinearLayout
-        android:id="@+id/layoutRetentionNotice"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/brand_secondary_soft"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/activity_chat_text_4"
-            android:textSize="12sp"
-            android:layout_marginEnd="6dp" />
-
-        <TextView
-            android:id="@+id/tvRetentionNotice"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="@font/font_cairo"
-            android:textColor="@color/brand_success"
-            android:textSize="12sp"
-            android:text="@string/activity_chat_text_5" />
-    </LinearLayout>
 
     <!-- Inline Filter Warning (Shown dynamically if input violates filter) -->
     <LinearLayout

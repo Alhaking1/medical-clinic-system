@@ -152,27 +152,14 @@ class PatientHomeFragment : Fragment() {
     }
 
     private fun setupListeners(view: View) {
-        // زر تبديل الوضع الليلي والنهاري الفوري مع حركة تدوير سلسة
-        btnHeaderThemeToggle?.setOnClickListener {
-            ivHeaderThemeIcon?.animate()
-                ?.rotationBy(360f)
-                ?.scaleX(1.25f)
-                ?.scaleY(1.25f)
-                ?.setDuration(300)
-                ?.withEndAction {
-                    ivHeaderThemeIcon?.scaleX = 1.0f
-                    ivHeaderThemeIcon?.scaleY = 1.0f
-                }
-                ?.start()
-
-            val newMode = com.medical.clinic.utils.ThemeManager.toggleTheme(requireContext())
-            updateThemeToggleIcon()
-            val msg = if (newMode == com.medical.clinic.utils.ThemeManager.ThemeMode.DARK) {
-                "تم تفعيل الوضع الليلي"
+        // زر تبديل الوضع الليلي والنهاري بانطلاق دائري من تحت الأيقونة بدون وميض
+        btnHeaderThemeToggle?.setOnClickListener { anchor ->
+            val mainAct = activity as? com.medical.clinic.ui.main.MainActivity
+            if (mainAct != null) {
+                mainAct.toggleThemeWithCircularReveal(anchor)
             } else {
-                "تم تفعيل الوضع الفاتح"
+                com.medical.clinic.utils.ThemeManager.toggleTheme(requireContext())
             }
-            android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_SHORT).show()
         }
 
         // زر الإشعارات والتنبيهات
@@ -388,7 +375,7 @@ class PatientHomeFragment : Fragment() {
     private fun loadUserData() {
         val user = sessionManager.getUser()
         val fullName = user?.fullName?.trim()?.takeIf { it.isNotBlank() }
-        val firstName = fullName?.split(" ")?.firstOrNull()?.takeIf { it.isNotBlank() }
+        val firstName = fullName?.split("\\s+".toRegex())?.firstOrNull()?.takeIf { it.isNotBlank() }
         val greetingText = if (!firstName.isNullOrBlank()) {
             getString(R.string.home_greeting_named, firstName)
         } else {
@@ -413,11 +400,11 @@ class PatientHomeFragment : Fragment() {
                     .load(fullUrl)
                     .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade(300))
                     .circleCrop()
-                    .placeholder(R.drawable.ic_tabeebak_logo)
-                    .error(R.drawable.ic_tabeebak_logo)
+                    .placeholder(R.drawable.ic_tabeebak_emblem)
+                    .error(R.drawable.ic_tabeebak_emblem)
                     .into(ivAvatar)
             } else {
-                ivAvatar.setImageResource(R.drawable.ic_tabeebak_logo)
+                ivAvatar.setImageResource(R.drawable.ic_tabeebak_emblem)
             }
         }
 

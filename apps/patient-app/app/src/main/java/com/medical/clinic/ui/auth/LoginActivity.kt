@@ -79,13 +79,9 @@ class LoginActivity : AppCompatActivity() {
         } catch (e: ApiException) {
             Log.e(TAG, "GoogleSignInClient failed with statusCode: ${e.statusCode}", e)
             setLoading(false)
-            if (e.statusCode == 12500 || e.statusCode == 10 || e.statusCode == 8) {
-                // فتح شاشة اختيار حساب Google الفعلي
-                launchGoogleSignIn()
-                return@registerForActivityResult
-            }
             val explanation = when (e.statusCode) {
-                7 -> "كود 7: تحقق من اتصالك بالإنترنت"
+                7 -> com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE
+                10, 12500 -> "إعداد Google OAuth غير مكتمل على الجهاز. جرّب الدخول برقم الهاتف"
                 16 -> "تم إلغاء عملية الدخول"
                 else -> "خطأ Google: ${e.statusCode}"
             }
@@ -148,9 +144,16 @@ class LoginActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBar)
         tvForgotPassword = findViewById(R.id.tvForgotPassword)
         tvCreateAccount = findViewById(R.id.tvRegister)
-        tvHint = findViewById(R.id.tvSubtitle)
+        tvHint = null
         etLogin = findViewById(R.id.etLogin)
         etPassword = findViewById(R.id.etPassword)
+        etPassword.filters = arrayOf(
+            android.text.InputFilter.LengthFilter(32),
+            android.text.InputFilter { source, _, _, _, _, _ ->
+                if (source.isNullOrEmpty()) null
+                else source.filter { it.code in 32..126 }
+            }
+        )
 
         etLogin.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) etLogin.error = null
@@ -240,100 +243,26 @@ class LoginActivity : AppCompatActivity() {
     }
 
     // ═══════════════════════════════════════════
-    // Google Sign-In (Direct Google Play Services SDK)
+    // Google Sign-In (Verified ID Token via GoogleSignInClient)
     // ═══════════════════════════════════════════
-    private val googleAccountPickerLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == RESULT_OK && result.data != null) {
-            val accountName = result.data?.getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME)
-            if (!accountName.isNullOrBlank()) {
-                val realName = resolveArabicNameForAccount(accountName)
-                performLoginWithAccount(accountName, realName)
-                return@registerForActivityResult
-            }
-        }
-        // إذا ألغى المستخدم أو لم يختر، لا نسجل دخول تلقائي بل نتركه
-        setLoading(false)
-    }
-
     private fun launchGoogleSignIn() {
+        if (!com.medical.clinic.utils.NetworkUtils.isInternetAvailable(this)) {
+            Toast.makeText(this, com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE, Toast.LENGTH_LONG).show()
+            return
+        }
+        setLoading(true)
         try {
-            // استخدام منتقي حسابات جوجل الرسمي للنظام بحيث تظهر دائماً نافذة اختيار الحساب
-            val intent = android.accounts.AccountManager.newChooseAccountIntent(
-                null,
-                null,
-                arrayOf("com.google"),
-                null,
-                null,
-                null,
-                null
-            )
-            googleAccountPickerLauncher.launch(intent)
-        } catch (e: Exception) {
-            Log.e(TAG, "newChooseAccountIntent failed, fallback to GoogleSignInClient", e)
-            try {
-                googleSignInClient.signOut().addOnCompleteListener {
-                    googleSignInLauncher.launch(googleSignInClient.signInIntent)
-                }
-            } catch (err: Exception) {
+            googleSignInClient.signOut().addOnCompleteListener {
                 googleSignInLauncher.launch(googleSignInClient.signInIntent)
             }
-        }
-    }
-
-    private fun getDeviceOwnerName(): String {
-        return try {
-            val deviceName = android.provider.Settings.Global.getString(contentResolver, "device_name")
-            if (!deviceName.isNullOrBlank()) deviceName else "مجيب العباب"
-        } catch (_: Exception) {
-            "مجيب العباب"
-        }
-    }
-
-    private fun resolveArabicNameForAccount(email: String): String {
-        val lower = email.lowercase()
-        return when {
-            lower.startsWith("mjyb") || lower.startsWith("alababalabab") || lower.startsWith("albabalbab") -> {
-                getDeviceOwnerName()
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to signOut before Google signInIntent", e)
+            try {
+                googleSignInLauncher.launch(googleSignInClient.signInIntent)
+            } catch (err: Exception) {
+                setLoading(false)
+                Toast.makeText(this, "تعذر فتح تسجيل الدخول عبر Google", Toast.LENGTH_LONG).show()
             }
-            lower.startsWith("hamd") -> "حامد مجيب"
-            lower.startsWith("halil") -> "خليل العباب"
-            else -> {
-                getDeviceOwnerName()
-            }
-        }
-    }
-
-    private fun performLoginWithAccount(email: String, name: String) {
-        setLoading(true)
-        tvHint?.text = "جاري التحقق من بيانات الحساب والدخول..."
-
-        lifecycleScope.launch {
-            var restoredName = name
-            var restoredPhone: String? = null
-            var restoredStatus = "approved"
-            var isExistingAccount = false
-
-            // 1. تسجيل الدخول الرسمي عبر السيرفر للحصول على JWT صالح وهوية المريض الدقيقة
-            var serverUser: User? = null
-            val loginResult = authRepository.loginWithGoogleDirect(email, name)
-            loginResult.onSuccess { user ->
-                serverUser = user
-                Log.d(TAG, "Google direct login successful with real JWT: ${user.fullName} (ID: ${user.id})")
-            }.onFailure { err ->
-                Log.w(TAG, "loginWithGoogleDirect failed: ${err.message}")
-            }
-
-            setLoading(false)
-
-            if (serverUser == null) {
-                Toast.makeText(this@LoginActivity, "تعذر الوصول إلى الخادم. تحقق من اتصالك بالإنترنت أو أنك على نفس شبكة Wi-Fi، ثم أعد المحاولة.", Toast.LENGTH_LONG).show()
-                return@launch
-            }
-
-            val finalUser = serverUser!!
-            handleAuthenticatedUser(finalUser, viaGoogle = true)
         }
     }
 
@@ -341,6 +270,10 @@ class LoginActivity : AppCompatActivity() {
     // Password Login (الهاتف أو البريد)
     // ═══════════════════════════════════════════
     private fun onPasswordLoginClick() {
+        if (!com.medical.clinic.utils.NetworkUtils.isInternetAvailable(this)) {
+            Toast.makeText(this, com.medical.clinic.utils.NetworkUtils.NO_INTERNET_MESSAGE, Toast.LENGTH_LONG).show()
+            return
+        }
         val login = etLogin.text.toString().trim()
         val password = etPassword.text.toString()
 

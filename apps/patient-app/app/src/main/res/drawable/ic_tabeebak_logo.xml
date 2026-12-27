@@ -5,74 +5,97 @@
     android:viewportWidth="512"
     android:viewportHeight="512">
 
-    <!-- 1. خلفية السكويركل الطبية الفاخرة ذات الانعكاس النقي (Squircle Badge) -->
+    <!-- Clean White/Tinted Squircle Tile matching App Icon -->
     <path
-        android:fillColor="#F0FDFA"
+        android:fillColor="#F8FAFC"
         android:strokeColor="#CCFBF1"
         android:strokeWidth="6"
-        android:pathData="M140,32 L372,32 A108,108 0 0,1 480,140 L480,372 A108,108 0 0,1 372,480 L140,480 A108,108 0 0,1 32,372 L32,140 A108,108 0 0,1 140,32 Z" />
+        android:pathData="M148,36 L364,36 A112,112 0 0,1 476,148 L476,364 A112,112 0 0,1 364,476 L148,476 A112,112 0 0,1 36,364 L36,148 A112,112 0 0,1 148,36 Z" />
 
-    <!-- 2. حلقة الهالة المضيئة المحيطة بالشعار -->
+    <!-- Protective Medical Shield (Matches Launcher Icon) -->
     <path
-        android:strokeWidth="3"
-        android:strokeColor="#99F6E4"
-        android:pathData="M256,60 A196,196 0 1,1 255.9,60 Z" />
-
-    <!-- 3. درع الرعاية والوقاية (Protective Medical Shield Outline) -->
-    <path
-        android:strokeWidth="18"
-        android:strokeColor="#0D9488"
+        android:strokeWidth="22"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M256,96 C342,96 392,128 392,188 C392,308 296,396 256,432 C216,396 120,308 120,188 C120,128 170,96 256,96 Z" />
+        android:fillColor="@android:color/transparent"
+        android:pathData="M256,102 C332,102 380,130 380,192 C380,296 300,378 256,412 C212,378 132,296 132,192 C132,130 180,102 256,102 Z">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="132"
+                android:startY="102"
+                android:endX="380"
+                android:endY="412">
+                <item android:color="#0F766E" android:offset="0.0" />
+                <item android:color="#14B8A6" android:offset="0.55" />
+                <item android:color="#2DD4BF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- 4. مسار سماعة الطبيب الفاخرة (Stethoscope Body Forming Heart Arc) -->
+    <!-- Stethoscope Ear Tips & U-Tube (Left Side of Icon) -->
     <path
-        android:strokeWidth="16"
         android:strokeColor="#0F766E"
+        android:strokeWidth="18"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M200,165 C176,190 176,240 216,280 L256,320" />
-
-    <!-- رأس وأذن سماعة الطبيب (Stethoscope Earpieces & Chestpiece) -->
+        android:fillColor="@android:color/transparent"
+        android:pathData="M180,148 C154,148 148,196 170,224 C188,248 228,248 242,216 C254,190 244,148 218,148" />
+    <path
+        android:fillColor="#0F766E"
+        android:pathData="M180,148 m-11,0 a11,11 0 1,1 22,0 a11,11 0 1,1 -22,0" />
     <path
         android:fillColor="#0D9488"
-        android:pathData="M195,165m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0" />
-    <path
-        android:fillColor="#F59E0B"
-        android:pathData="M195,165m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+        android:pathData="M218,148 m-11,0 a11,11 0 1,1 22,0 a11,11 0 1,1 -22,0" />
 
-    <!-- جرس السماعة السفلي (Chestpiece Diaphragm) -->
+    <!-- Stethoscope Stem connecting into Pulse -->
     <path
-        android:strokeWidth="8"
-        android:strokeColor="#0284C7"
-        android:fillColor="#E0F2FE"
-        android:pathData="M256,330m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0" />
-
-    <!-- 5. قلب الرعاية المتناسق (Medical Care Heart Curve) -->
-    <path
-        android:strokeWidth="16"
-        android:strokeColor="#10B981"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M256,236 C240,208 200,204 186,230 C168,262 208,302 256,346 C304,302 344,262 326,230 C312,204 272,208 256,236 Z" />
-
-    <!-- 6. خط النبض الحيوي فائق الدقة (Vital Dynamic Pulse Line) -->
-    <path
-        android:strokeWidth="15"
         android:strokeColor="#0D9488"
+        android:strokeWidth="18"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M152,276 L204,276 L224,242 L248,318 L272,216 L294,302 L312,276 L360,276" />
+        android:fillColor="@android:color/transparent"
+        android:pathData="M200,242 C200,286 218,308 258,308" />
 
-    <!-- نقطة النبض الذهبية المضيئة (Golden Vital Spark / Pulse Indicator) -->
+    <!-- Center Care Heart -->
     <path
-        android:fillColor="#F59E0B"
-        android:pathData="M272,216m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+        android:strokeWidth="18"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M276,216 C262,190 228,188 220,214 C210,246 244,274 276,298 C308,274 342,246 332,214 C324,188 290,190 276,216 Z">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="220"
+                android:startY="190"
+                android:endX="332"
+                android:endY="298">
+                <item android:color="#0D9488" android:offset="0.0" />
+                <item android:color="#10B981" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- 7. نجمة الاعتماد والتميز الطبي (Medical Excellence Star in Top Right) -->
+    <!-- Vital ECG Pulse Line exiting right -->
     <path
-        android:fillColor="#F59E0B"
-        android:pathData="M374,106 L380,126 L400,132 L380,138 L374,158 L368,138 L348,132 L368,126 Z" />
+        android:strokeWidth="18"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M256,308 L292,308 L308,274 L328,342 L348,288 L362,308 L404,308">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="256"
+                android:startY="308"
+                android:endX="404"
+                android:endY="308">
+                <item android:color="#0F766E" android:offset="0.0" />
+                <item android:color="#14B8A6" android:offset="0.6" />
+                <item android:color="#2DD4BF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
 </vector>

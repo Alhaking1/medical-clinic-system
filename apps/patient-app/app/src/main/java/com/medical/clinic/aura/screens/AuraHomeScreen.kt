@@ -582,12 +582,12 @@ private fun SpecialtyBubbles(
     val palette = LocalAuraPalette.current
     val bubbles = remember {
         listOf(
-            SpecialtyBubbleData("الكل", Color(0xFFF3F4F6), SereneEmerald, AuraGlyph.Doctor),
-            SpecialtyBubbleData("القلب", Color(0xFFE0F2FE), Color(0xFF0284C7), AuraGlyph.Heart),
-            SpecialtyBubbleData("الجلدية", Color(0xFFFCE7F3), Color(0xFFDB2777), AuraGlyph.Shield),
-            SpecialtyBubbleData("الأطفال", Color(0xFFFEF3C7), Color(0xFFD97706), AuraGlyph.Spark),
-            SpecialtyBubbleData("العظام", Color(0xFFF3E8FF), Color(0xFF7C3AED), AuraGlyph.Plus),
-            SpecialtyBubbleData("الباطنية", Color(0xFFECFDF5), Color(0xFF059669), AuraGlyph.Pill)
+            SpecialtyBubbleData("الكل", Color(0xFFF1F5F9), SereneEmerald, AuraGlyph.Doctor),
+            SpecialtyBubbleData("القلب", PastelGeneral, SereneEmerald, AuraGlyph.Heart),
+            SpecialtyBubbleData("الجلدية", PastelGeneral, SereneEmerald, AuraGlyph.Shield),
+            SpecialtyBubbleData("الأطفال", SoftApricot, SoftApricotBorder, AuraGlyph.Spark),
+            SpecialtyBubbleData("العظام", PastelGeneral, SereneEmerald, AuraGlyph.Plus),
+            SpecialtyBubbleData("الباطنية", SereneEmeraldLight, SereneEmerald, AuraGlyph.Pill)
         )
     }
 

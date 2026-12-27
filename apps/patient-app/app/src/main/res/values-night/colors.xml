@@ -52,9 +52,9 @@
     <color name="pastel_cyan_bg">#081D34</color>
     <color name="pastel_cyan_icon">#38BDF8</color>
     <color name="pastel_cyan_border">#4D38BDF8</color>
-    <color name="pastel_purple_bg">#1B0E35</color>
-    <color name="pastel_purple_icon">#C084FC</color>
-    <color name="pastel_purple_border">#4DC084FC</color>
+    <color name="pastel_purple_bg">#082328</color>
+    <color name="pastel_purple_icon">#14B8A6</color>
+    <color name="pastel_purple_border">#4D14B8A6</color>
 
     <!-- ═══════════════════════════════════════════ -->
     <!-- Surfaces — أسطح أوبسيديان وكحلي ملكي عميقة -->
@@ -118,4 +118,5 @@
     <color name="banner_soft_gold_border">#73FBBF24</color>
     <color name="banner_soft_gold_text">#FDE68A</color>
     <color name="booking_bar_secondary_text">#CBD5E1</color>
+    <color name="splash_tagline_color">#5EEAD4</color>
 </resources>

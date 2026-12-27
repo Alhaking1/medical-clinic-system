@@ -17,6 +17,7 @@ import com.medical.clinic.ui.main.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -31,21 +32,26 @@ class SplashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
 
-        findViewById<android.view.View>(R.id.logoContainer)?.apply {
-            alpha = 0f
-            scaleX = 0.85f
-            scaleY = 0.85f
-            animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(450).start()
-        }
+        // Splash sound removed per user request
+
+        findViewById<com.medical.clinic.ui.views.TabeebakLogoRevealView>(R.id.logoRevealView)
+            ?.startReveal(4600L)
+
         findViewById<android.view.View>(R.id.appName)?.apply {
             alpha = 0f
+            translationY = 26f
+            animate().alpha(1f).translationY(0f).setDuration(650L).setStartDelay(2850L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
+        }
+        findViewById<android.view.View>(R.id.appTagline)?.apply {
+            alpha = 0f
             translationY = 18f
-            animate().alpha(1f).translationY(0f).setDuration(450).setStartDelay(120).start()
+            animate().alpha(1f).translationY(0f).setDuration(600L).setStartDelay(3250L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f)).start()
         }
 
         lifecycleScope.launch {
-            // انتظار خفيف (1.2 ثانية) لعرض هوية وشعار «طبيبك»
-            delay(1200)
+            delay(4650)
 
             // 1. إذا كان المستخدم مسجلاً مسبقاً → جلب البيانات والانتقال للرئيسية
             if (sessionManager.isLoggedIn()) {
@@ -68,11 +74,15 @@ class SplashActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+    }
+
     private fun refreshAndNavigate() {
         lifecycleScope.launch {
             try {
-                val result = authRepository.getMe()
-                if (result.isSuccess) {
+                val result = withTimeoutOrNull(2000L) { authRepository.getMe() }
+                if (result?.isSuccess == true) {
                     Log.d(TAG, "✅ تم تحديث بيانات المستخدم من الخادم")
                 }
             } catch (e: Exception) {
@@ -92,9 +102,6 @@ class SplashActivity : AppCompatActivity() {
             sessionManager.mustChangePassword() ->
                 Intent(this, ChangePasswordActivity::class.java)
 
-            user?.status == "approved" ->
-                Intent(this, MainActivity::class.java)
-
             user?.mustCompleteProfile == true -> {
                 if (user.isDoctor) {
                     Intent(this, CompleteDoctorProfileActivity::class.java)
@@ -102,6 +109,9 @@ class SplashActivity : AppCompatActivity() {
                     Intent(this, CompleteSecretaryProfileActivity::class.java)
                 }
             }
+
+            user?.status == "approved" ->
+                Intent(this, MainActivity::class.java)
 
             user?.status == "pending" ->
                 Intent(this, MainActivity::class.java)
@@ -124,8 +134,8 @@ class SplashActivity : AppCompatActivity() {
     private fun checkRecoveryAndNavigate(phone: String) {
         lifecycleScope.launch {
             try {
-                val result = authRepository.checkRecoveryStatus(phone)
-                if (result.isSuccess) {
+                val result = withTimeoutOrNull(2000L) { authRepository.checkRecoveryStatus(phone) }
+                if (result?.isSuccess == true) {
                     val data = result.getOrNull()
                     if (data != null && data.has_request) {
                         Log.d(TAG, "✅ يوجد طلب استعادة — التوجيه إلى RecoveryStatusActivity")

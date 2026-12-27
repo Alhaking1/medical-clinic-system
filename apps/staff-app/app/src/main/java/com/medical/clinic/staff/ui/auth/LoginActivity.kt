@@ -86,6 +86,14 @@ class LoginActivity : AppCompatActivity() {
             finish()
         }
 
+        binding.etPassword.filters = arrayOf(
+            android.text.InputFilter.LengthFilter(32),
+            android.text.InputFilter { source, _, _, _, _, _ ->
+                if (source.isNullOrEmpty()) null
+                else source.filter { it.code in 32..126 }
+            }
+        )
+
         binding.btnGoogleLogin.setOnClickListener {
             launchGoogleSignIn()
         }
@@ -101,7 +109,7 @@ class LoginActivity : AppCompatActivity() {
             startActivity(Intent(this, com.medical.clinic.staff.ui.legal.PrivacyPolicyActivity::class.java))
         }
 
-        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etPassword, 8)
+        com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etPassword, 128)
 
         binding.btnLogin.setOnClickListener {
             val identifier = com.medical.clinic.staff.ui.utils.InputValidationUtils.sanitize(binding.etLogin.text?.toString())
@@ -117,8 +125,8 @@ class LoginActivity : AppCompatActivity() {
                 binding.tilPassword.error = getString(R.string.field_required)
                 return@setOnClickListener
             }
-            if (password.length > 8) {
-                binding.tilPassword.error = "كلمة المرور يجب ألا تزيد عن 8 أحرف أو أرقام"
+            if (password.length > 128) {
+                binding.tilPassword.error = "كلمة المرور يجب ألا تزيد عن 128 حرفاً"
                 return@setOnClickListener
             }
             binding.tilPassword.error = null
@@ -129,6 +137,10 @@ class LoginActivity : AppCompatActivity() {
 
     private fun launchGoogleSignIn() {
         if (googleSignInInProgress) return
+        if (!com.medical.clinic.staff.utils.NetworkUtils.isInternetAvailable(this)) {
+            Toast.makeText(this, com.medical.clinic.staff.utils.NetworkUtils.NO_INTERNET_MESSAGE, Toast.LENGTH_LONG).show()
+            return
+        }
         googleSignInInProgress = true
         binding.btnGoogleLogin.isEnabled = false
         binding.btnLogin.isEnabled = false
@@ -181,11 +193,12 @@ class LoginActivity : AppCompatActivity() {
                 Toast.makeText(this@LoginActivity, "تعذر قراءة رمز تسجيل الدخول من Google", Toast.LENGTH_LONG).show()
             } catch (e: GetCredentialException) {
                 Log.e(TAG, "Google credential request failed: ${e.type}", e)
-                Toast.makeText(
-                    this@LoginActivity,
-                    "تعذر إكمال تسجيل الدخول عبر Google (${e.localizedMessage ?: "تأكد من الاتصال"}). يمكنك استخدام رقم الهاتف",
-                    Toast.LENGTH_LONG
-                ).show()
+                val msg = if (!com.medical.clinic.staff.utils.NetworkUtils.isInternetAvailable(this@LoginActivity)) {
+                    com.medical.clinic.staff.utils.NetworkUtils.NO_INTERNET_MESSAGE
+                } else {
+                    "تعذر إكمال تسجيل الدخول عبر Google (${e.localizedMessage ?: "تأكد من الاتصال"}). يمكنك استخدام رقم الهاتف"
+                }
+                Toast.makeText(this@LoginActivity, msg, Toast.LENGTH_LONG).show()
             } catch (e: Exception) {
                 Log.e(TAG, "Unexpected Google sign-in failure", e)
                 Toast.makeText(this@LoginActivity, "تعذر إكمال تسجيل الدخول عبر Google", Toast.LENGTH_LONG).show()
@@ -218,6 +231,10 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun performLogin(identifier: String, pass: String) {
+        if (!com.medical.clinic.staff.utils.NetworkUtils.isInternetAvailable(this)) {
+            Toast.makeText(this, com.medical.clinic.staff.utils.NetworkUtils.NO_INTERNET_MESSAGE, Toast.LENGTH_LONG).show()
+            return
+        }
         binding.btnLogin.isEnabled = false
         binding.btnLogin.text = ""
         binding.pbLogin.visibility = View.VISIBLE
@@ -243,18 +260,19 @@ class LoginActivity : AppCompatActivity() {
     private fun handleLoginSuccess(user: User?) {
         if (user?.mustChangePassword == 1) {
             startActivity(Intent(this@LoginActivity, ChangePasswordActivity::class.java))
-        } else if (user?.status == Constants.STATUS_PENDING) {
-            Toast.makeText(this@LoginActivity, "حسابك قيد المراجعة والاعتماد ⏳ يمكنك تصفح التطبيق", Toast.LENGTH_LONG).show()
-            val intent = Intent(this@LoginActivity, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            }
-            startActivity(intent)
         } else if (user?.mustCompleteProfile == 1) {
+            // Always require completing profile BEFORE pending review or main dashboard (including Google Sign-In)
             if (role == Constants.ROLE_DOCTOR) {
                 startActivity(Intent(this@LoginActivity, CompleteDoctorProfileActivity::class.java))
             } else {
                 startActivity(Intent(this@LoginActivity, CompleteSecretaryProfileActivity::class.java))
             }
+        } else if (user?.status == Constants.STATUS_PENDING) {
+            Toast.makeText(this@LoginActivity, "حسابك قيد المراجعة والاعتماد", Toast.LENGTH_LONG).show()
+            val intent = Intent(this@LoginActivity, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            startActivity(intent)
         } else {
             val intent = Intent(this@LoginActivity, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

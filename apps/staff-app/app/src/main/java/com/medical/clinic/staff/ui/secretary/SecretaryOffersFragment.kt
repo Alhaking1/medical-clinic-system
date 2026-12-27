@@ -150,9 +150,9 @@ class SecretaryOffersFragment : Fragment() {
         if (list.isEmpty()) {
             binding.layoutEmptyOffers.visibility = View.VISIBLE
             binding.tvEmptyOffersMessage.text = if (isCurrent) {
-                "لا توجد عروض جارية أو معلقة حالياً"
+                "لا توجد عروض حالياً"
             } else {
-                "لا توجد عروض مكتملة سابقة"
+                "لا توجد عروض سابقة"
             }
         } else {
             binding.layoutEmptyOffers.visibility = View.GONE
