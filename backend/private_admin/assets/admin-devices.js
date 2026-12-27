@@ -214,9 +214,28 @@
     }
   }
 
+  async function reportSelfModel() {
+    try {
+      if (!localStorage.getItem('admin_token')) return;
+      if (!navigator.userAgentData || !navigator.userAgentData.getHighEntropyValues) return;
+      var hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+      if (!hints || (!hints.model && !hints.platform)) return;
+      await fetch('/api/v1/admin/devices/self-info', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          model: hints.model || '',
+          platform: hints.platform || '',
+          platformVersion: hints.platformVersion || '',
+        }),
+      });
+    } catch (e) {}
+  }
+
   function mount() {
     injectStyles();
     if (document.getElementById('tb-dev-trigger')) return;
+    reportSelfModel();
 
     var btn = document.createElement('button');
     btn.id = 'tb-dev-trigger';

@@ -266,6 +266,50 @@ export async function handleToggleAdminDevice(req, res) {
   }
 }
 
+export async function handleUpdateSelfDeviceInfo(req, res) {
+  try {
+    await ensureTable();
+    const currentId = getCurrentDeviceId(req);
+    if (!currentId) {
+      return res.status(400).json({ success: false, message: 'لا يوجد جهاز حالي' });
+    }
+    const model = String(req.body?.model || '').trim().slice(0, 80);
+    const platform = String(req.body?.platform || '').trim().slice(0, 40);
+    const platformVersion = String(req.body?.platformVersion || '').trim().slice(0, 24);
+    if (!model && !platform) {
+      return res.json({ success: true, updated: false });
+    }
+    const readable = [
+      model || platform,
+      model && platform ? `${platform}${platformVersion ? ' ' + platformVersion : ''}` : platformVersion,
+    ].filter(Boolean).join(' · ').slice(0, 80);
+
+    // Only replace auto/generic labels; keep custom user-chosen names intact
+    const row = await db
+      .prepare('SELECT device_label FROM admin_trusted_devices WHERE id = ?')
+      .get(currentId);
+    const existing = String(row?.device_label || '');
+    const isGeneric =
+      !existing ||
+      existing === 'Authorized Device' ||
+      existing === 'MyPhone' ||
+      /^هاتف Android/.test(existing) ||
+      /^كمبيوتر Windows/.test(existing) ||
+      /^جهاز Linux/.test(existing);
+
+    if (isGeneric && readable) {
+      await db
+        .prepare('UPDATE admin_trusted_devices SET device_label = ? WHERE id = ?')
+        .run(readable, currentId);
+      return res.json({ success: true, updated: true, device_label: readable });
+    }
+    return res.json({ success: true, updated: false, device_label: existing });
+  } catch (err) {
+    console.error('[adminDeviceLock] self-info error:', err.message);
+    return res.status(500).json({ success: false, message: 'تعذر تحديث معلومات الجهاز' });
+  }
+}
+
 export async function handleRenameAdminDevice(req, res) {
   try {
     await ensureTable();
