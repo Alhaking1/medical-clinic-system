@@ -849,6 +849,13 @@ main .font-mono {
   }
 }
 
+/* Hide empty subtitle paragraphs globally so removed texts leave zero gap */
+main p:empty {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 /* ───────── Mobile Responsive Drawer + Hamburger Button ───────── */
 #ga-mobile-menu-btn {
   display: none;
@@ -975,6 +982,91 @@ main .font-mono {
 
   main button {
     font-size: 13px !important;
+  }
+
+  /* Hide empty subtitle paragraphs so removed helper texts leave zero gap */
+  main p:empty {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Clean mobile page headers: wrap title + action buttons gracefully */
+  main .space-y-6 > div:first-child,
+  main .space-y-5 > div:first-child {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+
+  main .space-y-6 > div:first-child > div:last-child {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  main h1 {
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+  }
+
+  main .space-y-6 > div:first-child a,
+  main .space-y-6 > div:first-child button,
+  main .space-y-5 > div:first-child a,
+  main .space-y-5 > div:first-child button {
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+    border-radius: 12px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  main .space-y-6 > div:first-child svg,
+  main .space-y-5 > div:first-child svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  /* Horizontal scroll for data tables inside glass cards without breaking viewport */
+  main .overflow-hidden:has(> table) {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  main table th,
+  main table td {
+    padding: 9px 10px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Crisp compact filter buttons on Recovery & Requests screens */
+  main .rounded-xl.p-2.flex {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px !important;
+    scrollbar-width: none;
+  }
+
+  main .rounded-xl.p-2.flex::-webkit-scrollbar {
+    display: none;
+  }
+
+  main .rounded-xl.p-2.flex > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* Compact spacing between sections */
+  main .space-y-6 {
+    row-gap: 14px !important;
+  }
+
+  main .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 14px !important;
   }
 
   #ga-look-switcher {
