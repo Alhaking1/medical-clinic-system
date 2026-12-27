@@ -16,6 +16,7 @@ import { authenticate, authorize, getOptionalUser } from './middleware/auth.js';
 import { requestLogger } from './middleware/auditLog.js';
 import { inputValidationMiddleware } from './middleware/inputValidation.js';
 import { authLimiter, staticLimiter } from './middleware/rateLimiters.js';
+import { requireTrustedAdminDevice, handleAdminDevicePair, sendStealth404 } from './middleware/adminDeviceLock.js';
 import { startBackupSchedule } from './utils/backup.js';
 
 // Routes
@@ -631,14 +632,10 @@ app.get('/', (req, res) => {
 
     <div class="actions-banner">
       <div class="actions-text">
-        <h2>لوحة الإدارة والتحكم الذكية (Admin Panel)</h2>
-        <p>إدارة الكادر الطبي، المنشآت، الحجوزات، المحفظة المالية، ومطابقة طلبات التسجيل المباشرة.</p>
+        <h2>خدمات الخلفية البرمجية (API)</h2>
+        <p>نظام طبيبك يعمل عبر واجهات API الآمنة لتطبيقات الهاتف.</p>
       </div>
       <div class="btn-group">
-        <a href="/admin" class="btn-primary">
-          <svg style="width: 18px; height: 18px;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4Z"/></svg>
-          فتح لوحة التحكم المباشرة
-        </a>
         <a href="/api/v1/health" class="btn-secondary" target="_blank">
           <svg style="width: 18px; height: 18px;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           فحص الصحة (Health Check)
@@ -718,8 +715,7 @@ app.get('/', (req, res) => {
     success: true,
     message: '🏥 مرحباً بك في API منصة الحجز الطبي (منظومة طبيبك)',
     version: '2.0.0',
-    status: 'ONLINE',
-    documentation: '/admin'
+    status: 'ONLINE'
   });
 });
 
@@ -758,7 +754,7 @@ app.use(compression({
   }
 }));
 
-app.use('/api/v1/auth/login', authLimiter);
+app.use('/api/v1/auth/login', authLimiter, requireTrustedAdminDevice);
 app.use('/api/v1/auth/register', authLimiter);
 app.use('/api/v1/auth/setup-admin', authLimiter);
 app.use('/api/v1/auth/google-direct-login', authLimiter);
@@ -793,10 +789,10 @@ app.use('/api/v1/prescriptions', prescriptionsRoutes);
 app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/google-auth', googleAuthRoutes);
 app.use('/api/v1/payments', paymentRoutes);
-app.use('/api/v1/admin', clearRoutes);
-app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/admin', requireTrustedAdminDevice, clearRoutes);
+app.use('/api/v1/admin', requireTrustedAdminDevice, adminRoutes);
 app.use('/api/v1/clinics', clinicRoutes);
-app.use('/api/v1/registrations', adminRoutes);
+app.use('/api/v1/registrations', requireTrustedAdminDevice, adminRoutes);
 app.use('/api/v1/otp', otpRoutes);
 app.use('/api/v1/offers', offerRoutes);
 app.use('/api/v1/complete', completeProfileRoutes);
@@ -928,16 +924,28 @@ app.get('/privacy-policy', (req, res) => {
 });
 
 // ═══════════════════════════════════════════
-// Admin Panel Web Hosting (لوحة الأدمن الحية)
+// Admin Panel Web Hosting (محمي بقفل الأجهزة — 404 للأجهزة غير المصرح لها)
 // ═══════════════════════════════════════════
-const adminDistPath = path.join(publicDir, 'admin');
-app.use('/admin', staticLimiter, express.static(adminDistPath));
-app.get(['/admin', '/admin/*'], staticLimiter, (req, res) => {
+const adminDistPath = path.join(__dirname, '../private_admin');
+app.get('/admin/pair', authLimiter, handleAdminDevicePair);
+app.get(['/login', '/dashboard'], requireTrustedAdminDevice, (req, res) => {
+  res.redirect(302, '/admin/login');
+});
+app.use('/admin', staticLimiter, requireTrustedAdminDevice, express.static(adminDistPath, {
+  index: false,
+  setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+}));
+app.get(['/admin', '/admin/*'], staticLimiter, requireTrustedAdminDevice, (req, res) => {
   const indexPath = path.join(adminDistPath, 'index.html');
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
   if (fs.existsSync(indexPath)) {
     res.sendFile(indexPath);
   } else {
-    res.status(404).send('Admin Panel build not found');
+    sendStealth404(req, res);
   }
 });
 

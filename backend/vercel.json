@@ -1,17 +1,19 @@
 {
   "version": 2,
-  "redirects": [
-    { "source": "/", "destination": "/admin/", "permanent": false },
-    { "source": "/login", "destination": "/admin/login", "permanent": false },
-    { "source": "/dashboard", "destination": "/admin/", "permanent": false }
-  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "private_admin/**"
+    }
+  },
   "rewrites": [
+    { "source": "/", "destination": "/api/index.js" },
     { "source": "/api/(.*)", "destination": "/api/index.js" },
     { "source": "/uploads/(.*)", "destination": "/api/index.js" },
     { "source": "/privacy", "destination": "/api/index.js" },
     { "source": "/privacy-policy", "destination": "/api/index.js" },
-    { "source": "/admin/assets/(.*)", "destination": "/admin/assets/$1" },
-    { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/admin/(.*)", "destination": "/admin/index.html" }
+    { "source": "/login", "destination": "/api/index.js" },
+    { "source": "/dashboard", "destination": "/api/index.js" },
+    { "source": "/admin", "destination": "/api/index.js" },
+    { "source": "/admin/(.*)", "destination": "/api/index.js" }
   ]
 }
