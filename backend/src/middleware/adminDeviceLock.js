@@ -266,6 +266,27 @@ export async function handleToggleAdminDevice(req, res) {
   }
 }
 
+export async function handleRenameAdminDevice(req, res) {
+  try {
+    await ensureTable();
+    const targetId = parseInt(req.params.id, 10);
+    const label = String(req.body?.device_label || '').trim().slice(0, 80);
+    if (!Number.isFinite(targetId) || targetId <= 0 || !label) {
+      return res.status(400).json({ success: false, message: 'الاسم أو المعرّف غير صالح' });
+    }
+    const info = await db
+      .prepare('UPDATE admin_trusted_devices SET device_label = ? WHERE id = ?')
+      .run(label, targetId);
+    if (!info || info.changes === 0) {
+      return res.status(404).json({ success: false, message: 'الجهاز غير موجود' });
+    }
+    return res.json({ success: true, id: targetId, device_label: label, message: 'تم حفظ الاسم' });
+  } catch (err) {
+    console.error('[adminDeviceLock] rename error:', err.message);
+    return res.status(500).json({ success: false, message: 'تعذر تحديث اسم الجهاز' });
+  }
+}
+
 export async function handleDeleteAdminDevice(req, res) {
   try {
     await ensureTable();

@@ -22,6 +22,7 @@ import {
   sendStealth404,
   handleListAdminDevices,
   handleToggleAdminDevice,
+  handleRenameAdminDevice,
   handleDeleteAdminDevice,
 } from './middleware/adminDeviceLock.js';
 import { startBackupSchedule } from './utils/backup.js';
@@ -797,6 +798,7 @@ app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/google-auth', googleAuthRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.get('/api/v1/admin/devices', requireTrustedAdminDevice, authenticate, authorize('admin'), handleListAdminDevices);
+app.patch('/api/v1/admin/devices/:id', requireTrustedAdminDevice, authenticate, authorize('admin'), handleRenameAdminDevice);
 app.patch('/api/v1/admin/devices/:id/toggle', requireTrustedAdminDevice, authenticate, authorize('admin'), handleToggleAdminDevice);
 app.delete('/api/v1/admin/devices/:id', requireTrustedAdminDevice, authenticate, authorize('admin'), handleDeleteAdminDevice);
 app.use('/api/v1/admin', requireTrustedAdminDevice, clearRoutes);

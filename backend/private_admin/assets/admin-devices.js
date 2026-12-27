@@ -1,18 +1,35 @@
 (function () {
   function detectDevice(ua) {
     ua = String(ua || '');
-    var os = 'جهاز';
-    if (/Android/i.test(ua)) os = 'Android';
-    else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
-    else if (/Windows/i.test(ua)) os = 'Windows';
-    else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
-    else if (/Linux/i.test(ua)) os = 'Linux';
+    var model = '';
+    var mAndroid = ua.match(/Android\s[\d.]+;\s*([^;)]+?)(?:\sBuild\/|\))/i);
+    if (mAndroid && mAndroid[1] && mAndroid[1].trim() !== 'K') {
+      model = mAndroid[1].trim();
+    } else if (/iPhone/i.test(ua)) {
+      model = 'iPhone';
+    } else if (/iPad/i.test(ua)) {
+      model = 'iPad';
+    } else if (/Windows NT 10\.0/i.test(ua)) {
+      model = 'Windows 10/11';
+    } else if (/Windows/i.test(ua)) {
+      model = 'Windows PC';
+    } else if (/Macintosh|Mac OS X/i.test(ua)) {
+      model = 'Mac';
+    } else if (/Android/i.test(ua)) {
+      model = 'هاتف Android';
+    } else if (/Linux/i.test(ua)) {
+      model = 'Linux';
+    } else {
+      model = 'جهاز';
+    }
     var br = '';
     if (/Edg\//i.test(ua)) br = 'Edge';
+    else if (/SamsungBrowser\//i.test(ua)) br = 'Samsung';
+    else if (/OPR\//i.test(ua)) br = 'Opera';
     else if (/Chrome\//i.test(ua)) br = 'Chrome';
     else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) br = 'Safari';
     else if (/Firefox\//i.test(ua)) br = 'Firefox';
-    return br ? os + ' · ' + br : os;
+    return br ? model + ' · ' + br : model;
   }
 
   function fmtDate(iso) {
@@ -62,6 +79,7 @@
       '.tb-dev-btn:hover{filter:brightness(1.08);}',
       '.tb-btn-disable{background:color-mix(in srgb,var(--ga-accent4) 22%,transparent);color:var(--ga-accent4);border:1px solid color-mix(in srgb,var(--ga-accent4) 38%,transparent);}',
       '.tb-btn-enable{background:color-mix(in srgb,var(--ga-up) 22%,transparent);color:var(--ga-up);border:1px solid color-mix(in srgb,var(--ga-up) 38%,transparent);}',
+      '.tb-btn-rename{background:color-mix(in srgb,var(--ga-accent2) 20%,transparent);color:var(--ga-accent2);border:1px solid color-mix(in srgb,var(--ga-accent2) 38%,transparent);}',
       '.tb-btn-del{background:color-mix(in srgb,var(--ga-down) 20%,transparent);color:var(--ga-down);border:1px solid color-mix(in srgb,var(--ga-down) 38%,transparent);}',
       '@media(max-width:768px){#tb-dev-trigger{bottom:54px;left:10px;padding:6px 10px;font-size:11.5px;}}'
     ].join('');
@@ -81,9 +99,10 @@
       var top = document.createElement('div');
       top.className = 'tb-dev-top';
       var info = document.createElement('div');
+      var displayName = d.device_label && d.device_label !== 'Authorized Device' ? d.device_label : detectDevice(d.user_agent);
       info.innerHTML =
-        '<div class="tb-dev-title">' + detectDevice(d.user_agent) + ' <span style="opacity:.6;font-weight:600;">#' + d.id + '</span></div>' +
-        '<div class="tb-dev-meta">' + (d.device_label || 'جهاز') + ' · آخر نشاط: ' + fmtDate(d.last_seen_at || d.created_at) + (d.ip_address ? ' · ' + d.ip_address : '') + '</div>';
+        '<div class="tb-dev-title">' + displayName + ' <span style="opacity:.55;font-weight:600;font-size:11.5px;">#' + d.id + '</span></div>' +
+        '<div class="tb-dev-meta">' + detectDevice(d.user_agent) + ' · آخر نشاط: ' + fmtDate(d.last_seen_at || d.created_at) + (d.ip_address ? ' · ' + d.ip_address : '') + '</div>';
 
       var badges = document.createElement('div');
       badges.className = 'tb-dev-badges';
@@ -104,6 +123,29 @@
 
       var actions = document.createElement('div');
       actions.className = 'tb-dev-actions';
+
+      var renameBtn = document.createElement('button');
+      renameBtn.type = 'button';
+      renameBtn.className = 'tb-dev-btn tb-btn-rename';
+      renameBtn.textContent = 'تسمية';
+      renameBtn.addEventListener('click', async function () {
+        var nextName = prompt('أدخل اسماً لهذا الجهاز:', d.device_label || '');
+        if (!nextName || !nextName.trim()) return;
+        renameBtn.disabled = true;
+        try {
+          var res = await fetch('/api/v1/admin/devices/' + d.id, {
+            method: 'PATCH',
+            headers: authHeaders(),
+            body: JSON.stringify({ device_label: nextName.trim() }),
+          });
+          var data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'فشل الحفظ');
+          loadDevices(body);
+        } catch (err) {
+          alert(err.message || 'تعذر حفظ الاسم');
+          renameBtn.disabled = false;
+        }
+      });
 
       var toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
@@ -152,6 +194,7 @@
         }
       });
 
+      actions.appendChild(renameBtn);
       actions.appendChild(toggleBtn);
       actions.appendChild(delBtn);
       card.appendChild(actions);
