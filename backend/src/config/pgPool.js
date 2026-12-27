@@ -147,6 +147,12 @@ export function normalizeSqlForPg(rawSql) {
   // Convert SQLite DATE(expr) -> CAST(expr AS DATE)
   sql = replaceDateFuncCalls(sql);
 
+  // Convert SQLite json_extract(col, '$.key') -> PostgreSQL safe jsonb lookup
+  sql = sql.replace(
+    /\bjson_extract\s*\(\s*([a-zA-Z_][a-zA-Z0-9_.]*)\s*,\s*'\$\.([a-zA-Z0-9_]+)'\s*\)/gi,
+    "(CASE WHEN $1 IS NULL OR LEFT(TRIM($1), 1) <> '{' THEN NULL ELSE ($1::jsonb->>'$2') END)"
+  );
+
   // Prevent PostgreSQL 42P18: "could not determine data type of parameter $n"
   // when a bare placeholder is checked with IS NULL / IS NOT NULL
   sql = sql.replace(/(\$\d+)\s+IS\s+NOT\s+NULL\b/gi, 'CAST($1 AS TEXT) IS NOT NULL');

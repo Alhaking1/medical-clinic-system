@@ -34,10 +34,10 @@ router.get('/status/:phone', authLimiter, async (req, res) => {
       SELECT id, user_id, status, data, created_at, reviewed_at, notes
       FROM registration_requests
       WHERE type = 'password_reset'
-        AND json_extract(data, '$.phone') = ?
-      ORDER BY created_at DESC
+        AND (json_extract(data, '$.phone') = ? OR json_extract(data, '$.login') = ?)
+      ORDER BY created_at DESC, id DESC
       LIMIT 1
-    `).get(cleanPhone);
+    `).get(cleanPhone, cleanPhone);
 
     if (!request) {
       return res.json({
