@@ -1,0 +1,526 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Tabeebak Admin — Liquid Glass Theme (ported faithfully from
+   https://github.com/iayushch/react-glass-admin-dashboard)
+   Supports 5 live animated looks: aurora | daylight | sunset | lagoon | graphite
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@property --ga-base { syntax: '<color>'; inherits: true; initial-value: #070a18; }
+@property --ga-l1 { syntax: '<color>'; inherits: true; initial-value: #5b4bff; }
+@property --ga-l2 { syntax: '<color>'; inherits: true; initial-value: #13b8d6; }
+@property --ga-l3 { syntax: '<color>'; inherits: true; initial-value: #d9468f; }
+@property --ga-glass { syntax: '<color>'; inherits: true; initial-value: rgba(22, 26, 52, 0.42); }
+@property --ga-glass-strong { syntax: '<color>'; inherits: true; initial-value: rgba(16, 19, 40, 0.58); }
+@property --ga-rim { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.12); }
+@property --ga-edge { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.22); }
+@property --ga-shadow { syntax: '<color>'; inherits: true; initial-value: rgba(2, 3, 14, 0.55); }
+@property --ga-ink { syntax: '<color>'; inherits: true; initial-value: #f4f5ff; }
+@property --ga-ink2 { syntax: '<color>'; inherits: true; initial-value: rgba(228, 231, 255, 0.66); }
+@property --ga-ink3 { syntax: '<color>'; inherits: true; initial-value: rgba(228, 231, 255, 0.40); }
+@property --ga-line { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.08); }
+@property --ga-well { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.06); }
+@property --ga-accent { syntax: '<color>'; inherits: true; initial-value: #8c7dff; }
+@property --ga-accent2 { syntax: '<color>'; inherits: true; initial-value: #3dd6f0; }
+@property --ga-accent3 { syntax: '<color>'; inherits: true; initial-value: #ff6fb1; }
+@property --ga-accent4 { syntax: '<color>'; inherits: true; initial-value: #ffc25c; }
+@property --ga-up { syntax: '<color>'; inherits: true; initial-value: #34d399; }
+@property --ga-down { syntax: '<color>'; inherits: true; initial-value: #ff5a6e; }
+
+/* Default: Aurora (Dark) */
+:root,
+:root[data-ga-look="aurora"] {
+  --ga-base: #070A18;
+  --ga-l1: #5B4BFF;
+  --ga-l2: #13B8D6;
+  --ga-l3: #D9468F;
+  --ga-glass: rgba(22, 26, 52, 0.44);
+  --ga-glass-strong: rgba(16, 19, 40, 0.62);
+  --ga-rim: rgba(255, 255, 255, 0.12);
+  --ga-edge: rgba(255, 255, 255, 0.22);
+  --ga-shadow: rgba(2, 3, 14, 0.55);
+  --ga-ink: #F4F5FF;
+  --ga-ink2: rgba(228, 231, 255, 0.72);
+  --ga-ink3: rgba(228, 231, 255, 0.46);
+  --ga-line: rgba(255, 255, 255, 0.08);
+  --ga-well: rgba(255, 255, 255, 0.06);
+  --ga-accent: #8C7DFF;
+  --ga-accent2: #3DD6F0;
+  --ga-accent3: #FF6FB1;
+  --ga-accent4: #FFC25C;
+  --ga-up: #34D399;
+  --ga-down: #FF5A6E;
+  color-scheme: dark;
+}
+
+:root[data-ga-look="daylight"] {
+  --ga-base: #E9EEF9;
+  --ga-l1: #9FB4FF;
+  --ga-l2: #FFC2DD;
+  --ga-l3: #9BE3F2;
+  --ga-glass: rgba(255, 255, 255, 0.56);
+  --ga-glass-strong: rgba(255, 255, 255, 0.72);
+  --ga-rim: rgba(255, 255, 255, 0.85);
+  --ga-edge: rgba(255, 255, 255, 1);
+  --ga-shadow: rgba(40, 52, 110, 0.16);
+  --ga-ink: #0D1226;
+  --ga-ink2: rgba(13, 18, 38, 0.68);
+  --ga-ink3: rgba(13, 18, 38, 0.46);
+  --ga-line: rgba(13, 18, 38, 0.08);
+  --ga-well: rgba(13, 18, 38, 0.05);
+  --ga-accent: #4F46E5;
+  --ga-accent2: #0EA5E9;
+  --ga-accent3: #EC4899;
+  --ga-accent4: #F59E0B;
+  --ga-up: #16A34A;
+  --ga-down: #E11D48;
+  color-scheme: light;
+}
+
+:root[data-ga-look="sunset"] {
+  --ga-base: #130A0F;
+  --ga-l1: #FF6A3D;
+  --ga-l2: #C2337A;
+  --ga-l3: #6D3CE0;
+  --ga-glass: rgba(44, 20, 30, 0.46);
+  --ga-glass-strong: rgba(34, 15, 24, 0.64);
+  --ga-rim: rgba(255, 228, 214, 0.13);
+  --ga-edge: rgba(255, 228, 214, 0.24);
+  --ga-shadow: rgba(10, 2, 6, 0.55);
+  --ga-ink: #FFF4EE;
+  --ga-ink2: rgba(255, 236, 226, 0.72);
+  --ga-ink3: rgba(255, 236, 226, 0.46);
+  --ga-line: rgba(255, 236, 226, 0.08);
+  --ga-well: rgba(255, 236, 226, 0.06);
+  --ga-accent: #FF8A4C;
+  --ga-accent2: #FFC163;
+  --ga-accent3: #FF5C9A;
+  --ga-accent4: #B48CFF;
+  --ga-up: #4ADE80;
+  --ga-down: #FF4D5E;
+  color-scheme: dark;
+}
+
+:root[data-ga-look="lagoon"] {
+  --ga-base: #E4F2F1;
+  --ga-l1: #7EE3D0;
+  --ga-l2: #9CC9FF;
+  --ga-l3: #E7F59A;
+  --ga-glass: rgba(255, 255, 255, 0.54);
+  --ga-glass-strong: rgba(255, 255, 255, 0.70);
+  --ga-rim: rgba(255, 255, 255, 0.85);
+  --ga-edge: rgba(255, 255, 255, 1);
+  --ga-shadow: rgba(18, 74, 70, 0.15);
+  --ga-ink: #08201E;
+  --ga-ink2: rgba(8, 32, 30, 0.68);
+  --ga-ink3: rgba(8, 32, 30, 0.46);
+  --ga-line: rgba(8, 32, 30, 0.08);
+  --ga-well: rgba(8, 32, 30, 0.05);
+  --ga-accent: #0E8F82;
+  --ga-accent2: #2F7CF6;
+  --ga-accent3: #E2683C;
+  --ga-accent4: #9A62F0;
+  --ga-up: #15A34A;
+  --ga-down: #DC2F45;
+  color-scheme: light;
+}
+
+:root[data-ga-look="graphite"] {
+  --ga-base: #0A0B0D;
+  --ga-l1: #2B3A55;
+  --ga-l2: #1F4FA8;
+  --ga-l3: #3A3F48;
+  --ga-glass: rgba(38, 40, 46, 0.46);
+  --ga-glass-strong: rgba(28, 30, 35, 0.66);
+  --ga-rim: rgba(255, 255, 255, 0.10);
+  --ga-edge: rgba(255, 255, 255, 0.20);
+  --ga-shadow: rgba(0, 0, 0, 0.60);
+  --ga-ink: #F5F5F7;
+  --ga-ink2: rgba(235, 235, 245, 0.68);
+  --ga-ink3: rgba(235, 235, 245, 0.44);
+  --ga-line: rgba(255, 255, 255, 0.08);
+  --ga-well: rgba(255, 255, 255, 0.06);
+  --ga-accent: #0A84FF;
+  --ga-accent2: #64D2FF;
+  --ga-accent3: #BF5AF2;
+  --ga-accent4: #FFD60A;
+  --ga-up: #30D158;
+  --ga-down: #FF453A;
+  color-scheme: dark;
+}
+
+/* Smooth animated transitions between looks */
+:root {
+  transition: --ga-base 0.7s ease, --ga-l1 0.7s ease, --ga-l2 0.7s ease, --ga-l3 0.7s ease,
+    --ga-glass 0.7s ease, --ga-glass-strong 0.7s ease, --ga-rim 0.7s ease, --ga-edge 0.7s ease,
+    --ga-shadow 0.7s ease, --ga-ink 0.7s ease, --ga-ink2 0.7s ease, --ga-ink3 0.7s ease,
+    --ga-line 0.7s ease, --ga-well 0.7s ease, --ga-accent 0.7s ease, --ga-accent2 0.7s ease,
+    --ga-accent3 0.7s ease, --ga-accent4 0.7s ease, --ga-up 0.7s ease, --ga-down 0.7s ease;
+}
+
+/* ───────── Ambient Wallpaper: 3 Soft Light Orbs + Dot Grain ───────── */
+html, body {
+  background: var(--ga-base) !important;
+  color: var(--ga-ink) !important;
+  font-family: 'Almarai', 'Tajawal', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif !important;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(650px 650px at 85% 12%, color-mix(in srgb, var(--ga-l1) 58%, transparent), transparent 68%),
+    radial-gradient(620px 620px at 14% 24%, color-mix(in srgb, var(--ga-l2) 48%, transparent), transparent 68%),
+    radial-gradient(700px 700px at 52% 92%, color-mix(in srgb, var(--ga-l3) 45%, transparent), transparent 68%);
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--ga-line) 0.9px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent);
+  opacity: 0.85;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+/* Make wrapper shells transparent so ambient orbs shine through */
+#root > div,
+#root > div > div,
+main,
+.bg-slate-50,
+.bg-gray-50,
+.dark\:bg-slate-950,
+.bg-slate-950,
+.bg-slate-100,
+.bg-gray-100 {
+  background-color: transparent !important;
+}
+
+/* ───────── Floating Frosted Sidebar ───────── */
+aside {
+  background: var(--ga-glass-strong) !important;
+  backdrop-filter: blur(40px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+  border: 0 !important;
+  border-radius: 26px !important;
+  margin: 14px !important;
+  height: calc(100vh - 28px) !important;
+  box-shadow:
+    inset 0 1px 0 0 var(--ga-edge),
+    inset 0 0 0 1px var(--ga-rim),
+    0 30px 60px -30px var(--ga-shadow) !important;
+  color: var(--ga-ink) !important;
+  overflow: hidden;
+}
+
+aside::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.14), transparent 44%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 34%);
+}
+
+aside a,
+aside button {
+  border-radius: 12px !important;
+  color: var(--ga-ink2) !important;
+  transition: all 0.25s ease !important;
+}
+
+aside a:hover,
+aside button:hover {
+  color: var(--ga-ink) !important;
+  background: var(--ga-well) !important;
+}
+
+/* Active liquid-glass pill nav item */
+aside a.bg-primary-50,
+aside a.bg-teal-50,
+aside a.bg-primary-600,
+aside a.bg-teal-600,
+aside a[aria-current="page"],
+aside a.active {
+  color: var(--ga-ink) !important;
+  background: color-mix(in srgb, var(--ga-accent) 18%, var(--ga-well)) !important;
+  box-shadow:
+    inset 0 1px 0 0 var(--ga-edge),
+    inset 0 0 0 1px color-mix(in srgb, var(--ga-accent) 34%, transparent),
+    0 8px 18px -10px color-mix(in srgb, var(--ga-accent) 70%, transparent) !important;
+}
+
+aside a[aria-current="page"] svg,
+aside a.active svg,
+aside a.bg-primary-50 svg,
+aside a.bg-teal-50 svg {
+  color: var(--ga-accent) !important;
+}
+
+/* ───────── Frosted Top Header ───────── */
+header {
+  background: var(--ga-glass-strong) !important;
+  backdrop-filter: blur(32px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  margin: 14px 14px 0 14px !important;
+  box-shadow:
+    inset 0 1px 0 0 var(--ga-edge),
+    inset 0 0 0 1px var(--ga-rim),
+    0 18px 40px -24px var(--ga-shadow) !important;
+  color: var(--ga-ink) !important;
+}
+
+header h1, header h2, header h3, header span, header p, header button {
+  color: var(--ga-ink) !important;
+}
+
+/* ───────── Frosted Liquid Glass Cards (Main + Login) ───────── */
+main .bg-white,
+main .bg-slate-900,
+main .bg-slate-800,
+.dark main .bg-slate-900,
+div[class*="max-w-md"].bg-white,
+div[class*="max-w-lg"].bg-white,
+form.bg-white,
+.rounded-xl.bg-white,
+.rounded-2xl.bg-white,
+.shadow-xl.bg-white,
+.shadow-lg.bg-white {
+  background: var(--ga-glass) !important;
+  backdrop-filter: blur(30px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(175%) !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 1px 0 0 var(--ga-edge),
+    inset 0 0 0 1px var(--ga-rim),
+    0 24px 48px -24px var(--ga-shadow),
+    0 2px 8px -3px var(--ga-shadow) !important;
+  color: var(--ga-ink) !important;
+  position: relative;
+}
+
+main .bg-white::before,
+.rounded-2xl.bg-white::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.11), transparent 42%);
+}
+
+/* Crisp typography mapped to look variables */
+main h1, main h2, main h3, main h4,
+.text-gray-900, .text-slate-900, .text-gray-800, .text-slate-800,
+.dark\:text-white, .dark\:text-slate-100 {
+  color: var(--ga-ink) !important;
+}
+
+main p, main label,
+.text-gray-700, .text-slate-700, .text-gray-600, .text-slate-600,
+.dark\:text-slate-300, .dark\:text-slate-400 {
+  color: var(--ga-ink2) !important;
+}
+
+.text-gray-500, .text-slate-500, .text-gray-400, .text-slate-400 {
+  color: var(--ga-ink3) !important;
+}
+
+/* ───────── Glass Inputs & Selects ───────── */
+input[type="text"],
+input[type="search"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="tel"],
+select,
+textarea {
+  background: var(--ga-well) !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  color: var(--ga-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--ga-line) !important;
+  backdrop-filter: blur(12px) !important;
+  transition: box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ga-ink3) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  box-shadow:
+    inset 0 0 0 1.5px var(--ga-accent),
+    0 0 0 4px color-mix(in srgb, var(--ga-accent) 20%, transparent) !important;
+}
+
+/* ───────── Glass Tables ───────── */
+main table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+main table thead th {
+  background: var(--ga-well) !important;
+  color: var(--ga-ink2) !important;
+  border-bottom: 1px solid var(--ga-line) !important;
+  font-weight: 700 !important;
+  padding: 12px 14px !important;
+}
+
+main table tbody td {
+  color: var(--ga-ink) !important;
+  border-bottom: 1px solid var(--ga-line) !important;
+  padding: 12px 14px !important;
+}
+
+main table tbody tr:hover td {
+  background: color-mix(in srgb, var(--ga-accent) 9%, transparent) !important;
+}
+
+/* ───────── Glowing Accent Primary Buttons ───────── */
+button.bg-primary-600,
+button.bg-teal-600,
+button.bg-blue-600,
+button[type="submit"],
+a.bg-primary-600,
+a.bg-teal-600 {
+  background: var(--ga-accent) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 12px 24px -10px color-mix(in srgb, var(--ga-accent) 85%, transparent) !important;
+  transition: transform 0.15s ease, filter 0.15s ease !important;
+}
+
+button.bg-primary-600:hover,
+button.bg-teal-600:hover,
+button[type="submit"]:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* ───────── Glass Status Badges ───────── */
+main .bg-green-100, main .bg-emerald-100, main .bg-green-50, main .bg-emerald-50 {
+  background: color-mix(in srgb, var(--ga-up) 18%, transparent) !important;
+  color: var(--ga-up) !important;
+  border: 1px solid color-mix(in srgb, var(--ga-up) 38%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+main .bg-amber-100, main .bg-yellow-100, main .bg-amber-50, main .bg-yellow-50 {
+  background: color-mix(in srgb, var(--ga-accent4) 18%, transparent) !important;
+  color: var(--ga-accent4) !important;
+  border: 1px solid color-mix(in srgb, var(--ga-accent4) 38%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+main .bg-red-100, main .bg-rose-100, main .bg-red-50, main .bg-rose-50 {
+  background: color-mix(in srgb, var(--ga-down) 18%, transparent) !important;
+  color: var(--ga-down) !important;
+  border: 1px solid color-mix(in srgb, var(--ga-down) 38%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+main .bg-teal-100, main .bg-teal-50, main .bg-blue-100, main .bg-blue-50 {
+  background: color-mix(in srgb, var(--ga-accent2) 18%, transparent) !important;
+  color: var(--ga-accent2) !important;
+  border: 1px solid color-mix(in srgb, var(--ga-accent2) 38%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+main .bg-purple-100, main .bg-purple-50 {
+  background: color-mix(in srgb, var(--ga-accent3) 18%, transparent) !important;
+  color: var(--ga-accent3) !important;
+  border: 1px solid color-mix(in srgb, var(--ga-accent3) 38%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+/* ───────── 5-Look Floating Glass Switcher Pill ───────── */
+#ga-look-switcher {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: var(--ga-glass-strong);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 var(--ga-edge),
+    inset 0 0 0 1px var(--ga-rim),
+    0 16px 36px -12px var(--ga-shadow);
+}
+
+#ga-look-switcher button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  padding: 0;
+}
+
+#ga-look-switcher button:hover {
+  transform: scale(1.15);
+}
+
+#ga-look-switcher button.is-active {
+  border-color: var(--ga-ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ga-accent) 45%, transparent);
+  transform: scale(1.15);
+}
+
+/* Responsive mobile polish */
+@media (max-width: 768px) {
+  aside {
+    margin: 0 !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+  }
+  header {
+    margin: 8px 8px 0 8px !important;
+    border-radius: 16px !important;
+  }
+  #ga-look-switcher {
+    bottom: 10px;
+    left: 10px;
+    padding: 5px 8px;
+  }
+}
+
+/* Sleek scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ga-rim); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ga-accent); }
