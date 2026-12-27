@@ -591,17 +591,165 @@ main .font-mono {
   transform: scale(1.15);
 }
 
-/* Responsive mobile polish */
+/* ───────── Smart Hover-Expand RTL Sidebar (Desktop) ───────── */
+@media (min-width: 769px) {
+  aside {
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      min-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s ease !important;
+    z-index: 40 !important;
+    overflow-x: hidden !important;
+  }
+
+  aside:hover {
+    width: 248px !important;
+    min-width: 248px !important;
+    max-width: 248px !important;
+    box-shadow:
+      inset 0 1px 0 0 var(--ga-edge),
+      inset 0 0 0 1px var(--ga-rim),
+      0 32px 64px -20px var(--ga-shadow) !important;
+  }
+
+  aside a,
+  aside button {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  aside a span,
+  aside button span,
+  aside h1,
+  aside h2,
+  aside p,
+  aside .text-xs,
+  aside .text-sm {
+    opacity: 0 !important;
+    max-width: 0 !important;
+    transform: translateX(14px) !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transition: opacity 0.22s ease, max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    pointer-events: none;
+  }
+
+  aside:hover a span,
+  aside:hover button span,
+  aside:hover h1,
+  aside:hover h2,
+  aside:hover p,
+  aside:hover .text-xs,
+  aside:hover .text-sm {
+    opacity: 1 !important;
+    max-width: 185px !important;
+    transform: translateX(0) !important;
+    pointer-events: auto;
+  }
+
+  aside svg {
+    flex-shrink: 0 !important;
+    min-width: 20px !important;
+  }
+}
+
+/* ───────── Mobile Responsive Drawer + Hamburger Button ───────── */
+#ga-mobile-menu-btn {
+  display: none;
+}
+
+#ga-mobile-backdrop {
+  display: none;
+}
+
 @media (max-width: 768px) {
   aside {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: 268px !important;
+    max-width: 82vw !important;
     margin: 0 !important;
     height: 100vh !important;
-    border-radius: 0 !important;
+    border-radius: 24px 0 0 24px !important;
+    z-index: 9998 !important;
+    transform: translateX(108%) !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    box-shadow: -12px 0 40px -10px var(--ga-shadow) !important;
   }
+
+  body.ga-sidebar-open aside {
+    transform: translateX(0) !important;
+  }
+
+  #ga-mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9997;
+    background: rgba(2, 6, 23, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  body.ga-sidebar-open #ga-mobile-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #ga-mobile-menu-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 9996;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--ga-glass-strong);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    color: var(--ga-ink);
+    font-size: 20px;
+    font-weight: 700;
+    border: 0;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 0 var(--ga-edge),
+      inset 0 0 0 1px var(--ga-rim),
+      0 12px 28px -10px var(--ga-shadow);
+  }
+
   header {
-    margin: 8px 8px 0 8px !important;
+    margin: 8px 60px 0 8px !important;
     border-radius: 16px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
+
+  main {
+    padding: 12px 10px 72px 10px !important;
+  }
+
+  main .grid {
+    gap: 12px !important;
+  }
+
   #ga-look-switcher {
     bottom: 10px;
     left: 10px;

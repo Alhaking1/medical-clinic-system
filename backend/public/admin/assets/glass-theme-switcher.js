@@ -48,6 +48,35 @@
       bar.appendChild(btn);
     });
     document.body.appendChild(bar);
+
+    // Mobile drawer toggle button + backdrop
+    if (!document.getElementById('ga-mobile-backdrop')) {
+      var backdrop = document.createElement('div');
+      backdrop.id = 'ga-mobile-backdrop';
+      backdrop.addEventListener('click', function () {
+        document.body.classList.remove('ga-sidebar-open');
+      });
+      document.body.appendChild(backdrop);
+    }
+
+    if (!document.getElementById('ga-mobile-menu-btn')) {
+      var menuBtn = document.createElement('button');
+      menuBtn.id = 'ga-mobile-menu-btn';
+      menuBtn.type = 'button';
+      menuBtn.setAttribute('aria-label', 'القائمة');
+      menuBtn.textContent = '☰';
+      menuBtn.addEventListener('click', function () {
+        document.body.classList.toggle('ga-sidebar-open');
+      });
+      document.body.appendChild(menuBtn);
+    }
+
+    // Close mobile sidebar automatically when a navigation link inside aside is clicked
+    document.addEventListener('click', function (e) {
+      if (window.innerWidth <= 768 && e.target && e.target.closest && e.target.closest('aside a')) {
+        document.body.classList.remove('ga-sidebar-open');
+      }
+    });
   }
 
   if (document.readyState === 'loading') {

@@ -1,0 +1,19 @@
+{
+  "name": "طبيبك | لوحة الإدارة والتحكم",
+  "short_name": "طبيبك أدمن",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#070A18",
+  "theme_color": "#0D9488",
+  "icons": [
+    {
+      "src": "/admin/assets/tabeebak-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
