@@ -32,16 +32,16 @@
   --ga-l1: #5B4BFF;
   --ga-l2: #13B8D6;
   --ga-l3: #D9468F;
-  --ga-glass: rgba(22, 26, 52, 0.44);
-  --ga-glass-strong: rgba(16, 19, 40, 0.62);
-  --ga-rim: rgba(255, 255, 255, 0.12);
-  --ga-edge: rgba(255, 255, 255, 0.22);
-  --ga-shadow: rgba(2, 3, 14, 0.55);
-  --ga-ink: #F4F5FF;
-  --ga-ink2: rgba(228, 231, 255, 0.72);
-  --ga-ink3: rgba(228, 231, 255, 0.46);
-  --ga-line: rgba(255, 255, 255, 0.08);
-  --ga-well: rgba(255, 255, 255, 0.06);
+  --ga-glass: rgba(18, 22, 46, 0.72);
+  --ga-glass-strong: rgba(12, 15, 34, 0.84);
+  --ga-rim: rgba(255, 255, 255, 0.16);
+  --ga-edge: rgba(255, 255, 255, 0.26);
+  --ga-shadow: rgba(2, 3, 14, 0.58);
+  --ga-ink: #F8FAFF;
+  --ga-ink2: #D4DAF5;
+  --ga-ink3: #A3ADD4;
+  --ga-line: rgba(255, 255, 255, 0.12);
+  --ga-well: rgba(255, 255, 255, 0.08);
   --ga-accent: #8C7DFF;
   --ga-accent2: #3DD6F0;
   --ga-accent3: #FF6FB1;
@@ -56,16 +56,16 @@
   --ga-l1: #9FB4FF;
   --ga-l2: #FFC2DD;
   --ga-l3: #9BE3F2;
-  --ga-glass: rgba(255, 255, 255, 0.56);
-  --ga-glass-strong: rgba(255, 255, 255, 0.72);
-  --ga-rim: rgba(255, 255, 255, 0.85);
+  --ga-glass: rgba(255, 255, 255, 0.84);
+  --ga-glass-strong: rgba(255, 255, 255, 0.92);
+  --ga-rim: rgba(15, 23, 42, 0.10);
   --ga-edge: rgba(255, 255, 255, 1);
-  --ga-shadow: rgba(40, 52, 110, 0.16);
-  --ga-ink: #0D1226;
-  --ga-ink2: rgba(13, 18, 38, 0.68);
-  --ga-ink3: rgba(13, 18, 38, 0.46);
-  --ga-line: rgba(13, 18, 38, 0.08);
-  --ga-well: rgba(13, 18, 38, 0.05);
+  --ga-shadow: rgba(40, 52, 110, 0.18);
+  --ga-ink: #0B1224;
+  --ga-ink2: #2E3A59;
+  --ga-ink3: #5A6785;
+  --ga-line: rgba(15, 23, 42, 0.10);
+  --ga-well: rgba(15, 23, 42, 0.05);
   --ga-accent: #4F46E5;
   --ga-accent2: #0EA5E9;
   --ga-accent3: #EC4899;
@@ -80,16 +80,16 @@
   --ga-l1: #FF6A3D;
   --ga-l2: #C2337A;
   --ga-l3: #6D3CE0;
-  --ga-glass: rgba(44, 20, 30, 0.46);
-  --ga-glass-strong: rgba(34, 15, 24, 0.64);
-  --ga-rim: rgba(255, 228, 214, 0.13);
-  --ga-edge: rgba(255, 228, 214, 0.24);
-  --ga-shadow: rgba(10, 2, 6, 0.55);
-  --ga-ink: #FFF4EE;
-  --ga-ink2: rgba(255, 236, 226, 0.72);
-  --ga-ink3: rgba(255, 236, 226, 0.46);
-  --ga-line: rgba(255, 236, 226, 0.08);
-  --ga-well: rgba(255, 236, 226, 0.06);
+  --ga-glass: rgba(38, 17, 27, 0.76);
+  --ga-glass-strong: rgba(28, 12, 20, 0.86);
+  --ga-rim: rgba(255, 228, 214, 0.17);
+  --ga-edge: rgba(255, 228, 214, 0.28);
+  --ga-shadow: rgba(10, 2, 6, 0.60);
+  --ga-ink: #FFF7F2;
+  --ga-ink2: #F0D2C5;
+  --ga-ink3: #C9A395;
+  --ga-line: rgba(255, 228, 214, 0.12);
+  --ga-well: rgba(255, 228, 214, 0.08);
   --ga-accent: #FF8A4C;
   --ga-accent2: #FFC163;
   --ga-accent3: #FF5C9A;
@@ -104,15 +104,15 @@
   --ga-l1: #7EE3D0;
   --ga-l2: #9CC9FF;
   --ga-l3: #E7F59A;
-  --ga-glass: rgba(255, 255, 255, 0.54);
-  --ga-glass-strong: rgba(255, 255, 255, 0.70);
-  --ga-rim: rgba(255, 255, 255, 0.85);
+  --ga-glass: rgba(255, 255, 255, 0.84);
+  --ga-glass-strong: rgba(255, 255, 255, 0.92);
+  --ga-rim: rgba(8, 32, 30, 0.12);
   --ga-edge: rgba(255, 255, 255, 1);
-  --ga-shadow: rgba(18, 74, 70, 0.15);
-  --ga-ink: #08201E;
-  --ga-ink2: rgba(8, 32, 30, 0.68);
-  --ga-ink3: rgba(8, 32, 30, 0.46);
-  --ga-line: rgba(8, 32, 30, 0.08);
+  --ga-shadow: rgba(18, 74, 70, 0.16);
+  --ga-ink: #072220;
+  --ga-ink2: #244744;
+  --ga-ink3: #4E726F;
+  --ga-line: rgba(8, 32, 30, 0.10);
   --ga-well: rgba(8, 32, 30, 0.05);
   --ga-accent: #0E8F82;
   --ga-accent2: #2F7CF6;
@@ -128,16 +128,16 @@
   --ga-l1: #2B3A55;
   --ga-l2: #1F4FA8;
   --ga-l3: #3A3F48;
-  --ga-glass: rgba(38, 40, 46, 0.46);
-  --ga-glass-strong: rgba(28, 30, 35, 0.66);
-  --ga-rim: rgba(255, 255, 255, 0.10);
-  --ga-edge: rgba(255, 255, 255, 0.20);
-  --ga-shadow: rgba(0, 0, 0, 0.60);
-  --ga-ink: #F5F5F7;
-  --ga-ink2: rgba(235, 235, 245, 0.68);
-  --ga-ink3: rgba(235, 235, 245, 0.44);
-  --ga-line: rgba(255, 255, 255, 0.08);
-  --ga-well: rgba(255, 255, 255, 0.06);
+  --ga-glass: rgba(28, 30, 36, 0.78);
+  --ga-glass-strong: rgba(20, 22, 27, 0.88);
+  --ga-rim: rgba(255, 255, 255, 0.14);
+  --ga-edge: rgba(255, 255, 255, 0.24);
+  --ga-shadow: rgba(0, 0, 0, 0.62);
+  --ga-ink: #F8F8FA;
+  --ga-ink2: #C9CBD6;
+  --ga-ink3: #9599A8;
+  --ga-line: rgba(255, 255, 255, 0.11);
+  --ga-well: rgba(255, 255, 255, 0.08);
   --ga-accent: #0A84FF;
   --ga-accent2: #64D2FF;
   --ga-accent3: #BF5AF2;
@@ -327,21 +327,45 @@ main .bg-white::before,
   background: radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.11), transparent 42%);
 }
 
-/* Crisp typography mapped to look variables */
-main h1, main h2, main h3, main h4,
+/* Crisp typography mapped to look variables — prevents faded or invisible text on ANY look */
+main h1, main h2, main h3, main h4, main strong, main b,
 .text-gray-900, .text-slate-900, .text-gray-800, .text-slate-800,
-.dark\:text-white, .dark\:text-slate-100 {
+.dark\:text-white, .dark\:text-slate-100, .dark\:text-gray-100,
+.text-slate-200, .text-gray-200 {
   color: var(--ga-ink) !important;
 }
 
-main p, main label,
+main p, main label, main dt, main dd,
 .text-gray-700, .text-slate-700, .text-gray-600, .text-slate-600,
-.dark\:text-slate-300, .dark\:text-slate-400 {
+.dark\:text-slate-300, .dark\:text-slate-400, .dark\:text-gray-300 {
   color: var(--ga-ink2) !important;
 }
 
-.text-gray-500, .text-slate-500, .text-gray-400, .text-slate-400 {
+.text-gray-500, .text-slate-500, .text-gray-400, .text-slate-400,
+.dark\:text-gray-400 {
   color: var(--ga-ink3) !important;
+}
+
+/* Keep light-mode white text readable on neutral cards (preserve white on solid colored buttons/badges) */
+:root[data-ga-look="daylight"] main .bg-white .text-white:not(button):not([class*="bg-"]),
+:root[data-ga-look="lagoon"] main .bg-white .text-white:not(button):not([class*="bg-"]),
+:root[data-ga-look="daylight"] aside .text-white:not([class*="bg-"]),
+:root[data-ga-look="lagoon"] aside .text-white:not([class*="bg-"]) {
+  color: var(--ga-ink) !important;
+}
+
+/* Ensure nested Tailwind tinted cards keep sharp high-contrast borders */
+main .bg-gray-50, main .bg-slate-50, main .bg-gray-100, main .bg-slate-100,
+main .dark\:bg-slate-800, main .dark\:bg-gray-800, main .dark\:bg-slate-700 {
+  background: var(--ga-well) !important;
+  border-color: var(--ga-line) !important;
+  color: var(--ga-ink) !important;
+}
+
+/* Force crisp ink inside dark-look solid contrast */
+main .bg-white a:not([class*="bg-"]),
+main .bg-white span:not([class*="bg-"]):not([class*="text-green"]):not([class*="text-emerald"]):not([class*="text-red"]):not([class*="text-rose"]):not([class*="text-amber"]):not([class*="text-yellow"]):not([class*="text-teal"]):not([class*="text-blue"]):not([class*="text-purple"]) {
+  color: inherit;
 }
 
 /* ───────── Glass Inputs & Selects ───────── */
