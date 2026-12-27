@@ -623,41 +623,88 @@ main .font-mono {
     overflow: hidden !important;
     display: flex !important;
     align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    font-size: 0 !important;
+    color: transparent !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    transition: font-size 0.22s ease, color 0.2s ease, gap 0.28s ease, padding 0.28s ease !important;
+  }
+
+  aside:hover a,
+  aside:hover button {
+    justify-content: flex-start !important;
     gap: 12px !important;
+    font-size: 13.5px !important;
+    color: var(--ga-ink2) !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  aside:hover a[aria-current="page"],
+  aside:hover a.active,
+  aside:hover a.bg-primary-50,
+  aside:hover a.bg-teal-50 {
+    color: var(--ga-ink) !important;
   }
 
   aside a span,
   aside button span,
+  aside a div,
+  aside button div,
   aside h1,
   aside h2,
+  aside h3,
   aside p,
   aside .text-xs,
-  aside .text-sm {
+  aside .text-sm,
+  aside .text-base,
+  aside .text-lg {
     opacity: 0 !important;
     max-width: 0 !important;
+    font-size: 0 !important;
     transform: translateX(14px) !important;
     overflow: hidden !important;
     white-space: nowrap !important;
-    transition: opacity 0.22s ease, max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transition: opacity 0.22s ease, max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), font-size 0.2s ease !important;
     pointer-events: none;
   }
 
   aside:hover a span,
   aside:hover button span,
+  aside:hover a div,
+  aside:hover button div,
   aside:hover h1,
   aside:hover h2,
+  aside:hover h3,
   aside:hover p,
   aside:hover .text-xs,
-  aside:hover .text-sm {
+  aside:hover .text-sm,
+  aside:hover .text-base,
+  aside:hover .text-lg {
     opacity: 1 !important;
     max-width: 185px !important;
+    font-size: inherit !important;
     transform: translateX(0) !important;
     pointer-events: auto;
   }
 
   aside svg {
     flex-shrink: 0 !important;
+    width: 20px !important;
+    height: 20px !important;
     min-width: 20px !important;
+    color: var(--ga-ink2) !important;
+  }
+
+  aside a[aria-current="page"] svg,
+  aside a.active svg,
+  aside a.bg-primary-50 svg,
+  aside a.bg-teal-50 svg {
+    color: var(--ga-accent) !important;
   }
 }
 
