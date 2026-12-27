@@ -199,3 +199,90 @@ export async function handleAdminDevicePair(req, res) {
     return sendStealth404(req, res);
   }
 }
+
+export function getCurrentDeviceId(req) {
+  const cookies = parseCookies(req.headers?.cookie);
+  const raw = cookies[ADMIN_DEVICE_COOKIE];
+  if (!raw || !raw.includes('.')) return null;
+  const id = parseInt(raw.slice(0, raw.indexOf('.')), 10);
+  return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+export function invalidateDeviceCache(id) {
+  const numId = parseInt(id, 10);
+  if (Number.isFinite(numId)) deviceCache.delete(numId);
+}
+
+export async function handleListAdminDevices(req, res) {
+  try {
+    await ensureTable();
+    const currentId = getCurrentDeviceId(req);
+    const rows = await db
+      .prepare(
+        `SELECT id, device_label, user_agent, ip_address, is_active, created_at, last_seen_at
+         FROM admin_trusted_devices
+         ORDER BY last_seen_at DESC, id DESC`
+      )
+      .all();
+    const devices = (rows || []).map((r) => ({
+      ...r,
+      is_active: Number(r.is_active) === 1,
+      is_current: currentId !== null && Number(r.id) === currentId,
+    }));
+    return res.json({ success: true, current_device_id: currentId, devices });
+  } catch (err) {
+    console.error('[adminDeviceLock] list error:', err.message);
+    return res.status(500).json({ success: false, message: 'تعذر جلب قائمة الأجهزة' });
+  }
+}
+
+export async function handleToggleAdminDevice(req, res) {
+  try {
+    await ensureTable();
+    const targetId = parseInt(req.params.id, 10);
+    if (!Number.isFinite(targetId) || targetId <= 0) {
+      return res.status(400).json({ success: false, message: 'معرّف غير صالح' });
+    }
+    const row = await db
+      .prepare('SELECT id, is_active FROM admin_trusted_devices WHERE id = ?')
+      .get(targetId);
+    if (!row) {
+      return res.status(404).json({ success: false, message: 'الجهاز غير موجود' });
+    }
+    const nextActive = Number(row.is_active) === 1 ? 0 : 1;
+    await db
+      .prepare('UPDATE admin_trusted_devices SET is_active = ? WHERE id = ?')
+      .run(nextActive, targetId);
+    invalidateDeviceCache(targetId);
+    return res.json({
+      success: true,
+      id: targetId,
+      is_active: nextActive === 1,
+      message: nextActive === 1 ? 'تم تفعيل الجهاز' : 'تم تعطيل الجهاز',
+    });
+  } catch (err) {
+    console.error('[adminDeviceLock] toggle error:', err.message);
+    return res.status(500).json({ success: false, message: 'تعذر تحديث حالة الجهاز' });
+  }
+}
+
+export async function handleDeleteAdminDevice(req, res) {
+  try {
+    await ensureTable();
+    const targetId = parseInt(req.params.id, 10);
+    if (!Number.isFinite(targetId) || targetId <= 0) {
+      return res.status(400).json({ success: false, message: 'معرّف غير صالح' });
+    }
+    const info = await db
+      .prepare('DELETE FROM admin_trusted_devices WHERE id = ?')
+      .run(targetId);
+    invalidateDeviceCache(targetId);
+    if (!info || info.changes === 0) {
+      return res.status(404).json({ success: false, message: 'الجهاز غير موجود' });
+    }
+    return res.json({ success: true, id: targetId, message: 'تم حذف الجهاز' });
+  } catch (err) {
+    console.error('[adminDeviceLock] delete error:', err.message);
+    return res.status(500).json({ success: false, message: 'تعذر حذف الجهاز' });
+  }
+}

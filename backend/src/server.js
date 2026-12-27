@@ -16,7 +16,14 @@ import { authenticate, authorize, getOptionalUser } from './middleware/auth.js';
 import { requestLogger } from './middleware/auditLog.js';
 import { inputValidationMiddleware } from './middleware/inputValidation.js';
 import { authLimiter, staticLimiter } from './middleware/rateLimiters.js';
-import { requireTrustedAdminDevice, handleAdminDevicePair, sendStealth404 } from './middleware/adminDeviceLock.js';
+import {
+  requireTrustedAdminDevice,
+  handleAdminDevicePair,
+  sendStealth404,
+  handleListAdminDevices,
+  handleToggleAdminDevice,
+  handleDeleteAdminDevice,
+} from './middleware/adminDeviceLock.js';
 import { startBackupSchedule } from './utils/backup.js';
 
 // Routes
@@ -789,6 +796,9 @@ app.use('/api/v1/prescriptions', prescriptionsRoutes);
 app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/google-auth', googleAuthRoutes);
 app.use('/api/v1/payments', paymentRoutes);
+app.get('/api/v1/admin/devices', requireTrustedAdminDevice, authenticate, authorize('admin'), handleListAdminDevices);
+app.patch('/api/v1/admin/devices/:id/toggle', requireTrustedAdminDevice, authenticate, authorize('admin'), handleToggleAdminDevice);
+app.delete('/api/v1/admin/devices/:id', requireTrustedAdminDevice, authenticate, authorize('admin'), handleDeleteAdminDevice);
 app.use('/api/v1/admin', requireTrustedAdminDevice, clearRoutes);
 app.use('/api/v1/admin', requireTrustedAdminDevice, adminRoutes);
 app.use('/api/v1/clinics', clinicRoutes);
