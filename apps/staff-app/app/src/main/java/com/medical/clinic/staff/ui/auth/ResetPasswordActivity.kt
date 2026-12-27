@@ -38,6 +38,8 @@ class ResetPasswordActivity : AppCompatActivity() {
         com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etNewPassword, 128)
         com.medical.clinic.staff.ui.utils.InputValidationUtils.applyPasswordRules(binding.etConfirmPassword, 128)
 
+        binding.tilResetCode.visibility = if (resetToken.isNotBlank()) View.GONE else View.VISIBLE
+
         setupListeners()
     }
 
@@ -60,30 +62,15 @@ class ResetPasswordActivity : AppCompatActivity() {
             }
             binding.tilConfirmPassword.error = null
 
-            if (resetToken.isNotBlank()) {
-                submitNewPassword(newPass, resetToken)
-            } else {
-                val input = android.widget.EditText(this).apply {
-                    hint = "رمز الاستعادة المؤقت الصادر من الإدارة"
-                    inputType = android.text.InputType.TYPE_CLASS_TEXT
-                    setPadding(48, 32, 48, 32)
-                }
-                androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("تأكيد رمز الاستعادة")
-                    .setMessage("أدخل رمز الاستعادة المؤقت الذي تم اعتماده لحسابك:")
-                    .setView(input)
-                    .setPositiveButton("تأكيد") { _, _ ->
-                        val entered = input.text?.toString()?.trim() ?: ""
-                        if (entered.isBlank()) {
-                            Toast.makeText(this, "رمز الاستعادة مطلوب", Toast.LENGTH_SHORT).show()
-                        } else {
-                            resetToken = entered
-                            submitNewPassword(newPass, resetToken)
-                        }
-                    }
-                    .setNegativeButton("إلغاء", null)
-                    .show()
+            val tokenToUse = resetToken.ifBlank {
+                binding.etResetCode.text?.toString()?.trim() ?: ""
             }
+            if (tokenToUse.isBlank()) {
+                binding.tilResetCode.error = "أدخل رمز الاستعادة الصادر من الإدارة"
+                return@setOnClickListener
+            }
+            binding.tilResetCode.error = null
+            submitNewPassword(newPass, tokenToUse)
         }
     }
 

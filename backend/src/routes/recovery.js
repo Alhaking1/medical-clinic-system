@@ -10,9 +10,9 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_WEB_CLIENT_ID || '399127188969-459at
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 function createSingleUseResetToken() {
-  const resetToken = crypto.randomBytes(32).toString('hex');
+  const resetToken = String(crypto.randomInt(100000, 1000000));
   const resetTokenHash = crypto.createHash('sha256').update(resetToken).digest('hex');
-  const resetExpiresAt = Date.now() + 15 * 60 * 1000; // 15 دقيقة فقط
+  const resetExpiresAt = Date.now() + 60 * 60 * 1000; // 60 دقيقة
   return { resetToken, resetTokenHash, resetExpiresAt };
 }
 
@@ -246,7 +246,7 @@ router.patch('/requests/:id/approve', authenticate, authorize('admin'), async (r
 
     res.json({
       success: true,
-      message: 'تم اعتماد الطلب وإصدار رمز استعادة مؤقت صالح لمدة 15 دقيقة.',
+      message: 'تم اعتماد الطلب وإصدار رمز استعادة مؤقت صالح لمدة 60 دقيقة.',
       reset_token: resetToken,
       expires_in_minutes: 15
     });
