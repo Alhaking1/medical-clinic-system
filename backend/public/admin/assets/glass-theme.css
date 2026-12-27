@@ -485,6 +485,72 @@ main .bg-purple-100, main .bg-purple-50 {
   border-radius: 999px !important;
 }
 
+/* ───────── Registration & Recovery Requests Cards + Filter Pills ───────── */
+main div[class*="bg-slate-50/"],
+main div[class*="bg-gray-50/"],
+main div[class*="bg-slate-100/"],
+main div[class*="bg-gray-100/"] {
+  background: var(--ga-well) !important;
+  border-color: var(--ga-line) !important;
+  color: var(--ga-ink) !important;
+}
+
+main .rounded-3xl.bg-white,
+main div[class*="rounded-3xl"].bg-white {
+  background: var(--ga-glass) !important;
+  backdrop-filter: blur(30px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(175%) !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 1px 0 0 var(--ga-edge),
+    inset 0 0 0 1px var(--ga-rim),
+    0 20px 44px -22px var(--ga-shadow) !important;
+  color: var(--ga-ink) !important;
+}
+
+main button.bg-slate-900,
+main button.bg-gray-900 {
+  background: var(--ga-accent) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 18px -8px color-mix(in srgb, var(--ga-accent) 80%, transparent) !important;
+}
+
+main button.bg-slate-50,
+main button.bg-white.border,
+main button.bg-gray-50 {
+  background: var(--ga-well) !important;
+  color: var(--ga-ink2) !important;
+  border-color: var(--ga-line) !important;
+}
+
+main button.bg-slate-50:hover,
+main button.bg-white.border:hover,
+main button.bg-gray-50:hover {
+  background: color-mix(in srgb, var(--ga-accent) 12%, var(--ga-well)) !important;
+  color: var(--ga-ink) !important;
+}
+
+main span[class*="bg-slate-200"],
+main span[class*="bg-gray-200"] {
+  background: color-mix(in srgb, var(--ga-ink) 12%, transparent) !important;
+  color: var(--ga-ink) !important;
+}
+
+main div[class*="border-slate-100"],
+main div[class*="border-slate-200"],
+main div[class*="border-gray-100"],
+main div[class*="border-gray-200"] {
+  border-color: var(--ga-line) !important;
+}
+
+main .font-mono {
+  color: var(--ga-ink) !important;
+}
+
 /* ───────── 5-Look Floating Glass Switcher Pill ───────── */
 #ga-look-switcher {
   position: fixed;
