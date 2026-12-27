@@ -22,7 +22,6 @@ export default function Settings() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">الإعدادات</h1>
-        <p className="text-gray-500 mt-1">إعدادات النظام العامة</p>
       </div>
 
       {/* التبويبات */}
@@ -37,7 +36,7 @@ export default function Settings() {
           active={activeTab === 'chat'}
           onClick={() => setActiveTab('chat')}
           icon={MessageSquare}
-          label="الدردشة والرقابة 💬"
+          label="الدردشة"
         />
         <TabButton
           active={activeTab === 'password'}
@@ -212,38 +211,33 @@ function GeneralSettings() {
 
 
       {/* 💬 إعداد مدة حفظ المحادثات */}
-      <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h4 className="font-semibold text-slate-800 flex items-center gap-2">
-              <span className="text-lg">💬</span> مدة حفظ سجل محادثات الدردشة
-            </h4>
-            <p className="text-xs text-slate-500 mt-1">
-              حدد مدة بقاء الرسائل في التطبيق قبل أرشفتها/حذفها التلقائي، أو اختر "للأبد" لحفظ دائم بدون حد زمني.
-            </p>
-          </div>
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h4 className="font-semibold text-slate-800 flex items-center gap-2">
+            <span className="text-lg">💬</span> مدة حفظ المحادثات
+          </h4>
           <span className="px-3 py-1 bg-teal-100 text-teal-800 rounded-full text-xs font-medium">
-            {chatRetentionDays === 0 ? 'محفوظة للأبد' : `${chatRetentionDays} يوماً`}
+            {chatRetentionDays === 0 ? 'للأبد' : `${chatRetentionDays} يوم`}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1.5">
-              مدة بقاء الرسائل:
+              المدة:
             </label>
             <select
               value={chatRetentionDays}
               onChange={(e) => setChatRetentionDays(Number(e.target.value))}
               className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
             >
-              <option value={0}>♾️ حفظ دائم للأبد (بدون حذف)</option>
-              <option value={7}>7 أيام (أسبوع)</option>
-              <option value={15}>15 يوماً (أسبوعان)</option>
-              <option value={30}>30 يوماً (شهر واحد)</option>
-              <option value={90}>90 يوماً (3 أشهر)</option>
-              <option value={180}>180 يوماً (6 أشهر)</option>
-              <option value={365}>365 يوماً (سنة كاملة)</option>
+              <option value={0}>♾️ للأبد</option>
+              <option value={7}>7 أيام</option>
+              <option value={15}>15 يوماً</option>
+              <option value={30}>30 يوماً</option>
+              <option value={90}>90 يوماً</option>
+              <option value={180}>180 يوماً</option>
+              <option value={365}>سنة</option>
             </select>
           </div>
 
@@ -252,9 +246,9 @@ function GeneralSettings() {
               type="button"
               onClick={handleSaveRetention}
               disabled={retentionSaving}
-              className="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition flex items-center justify-center gap-1.5 shadow-sm"
+              className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition flex items-center justify-center gap-1.5 shadow-sm"
             >
-              {retentionSaving ? 'جاري الحفظ...' : 'تطبيق وحفظ مدة المحادثات'}
+              {retentionSaving ? 'جاري الحفظ...' : 'حفظ'}
             </button>
             {retentionSuccess && (
               <span className="text-xs text-emerald-600 font-medium animate-fade-in">
@@ -266,26 +260,21 @@ function GeneralSettings() {
       </div>
 
 
-      {/* 👑 إعداد المقاعد الذهبية (الحجز المميز) */}
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h4 className="font-semibold text-amber-900 flex items-center gap-2">
-              <span className="text-lg">👑</span> إعداد المقاعد الذهبية (الحجز المميز)
-            </h4>
-            <p className="text-xs text-amber-700 mt-1">
-              عدد المقاعد الذهبية (المميزة لكل 3 ساعات) المتاحة للمرضى عند الحجز الطبي السريع في قائمة المواعيد اليومية لتقليل فترات الانتظار.
-            </p>
-          </div>
+      {/* 👑 المقاعد الذهبية */}
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h4 className="font-semibold text-amber-900 flex items-center gap-2">
+            <span className="text-lg">👑</span> المقاعد الذهبية
+          </h4>
           <span className="px-3 py-1 bg-amber-200 text-amber-900 rounded-full text-xs font-bold">
-            {goldenSeats} مقاعد ذهبية
+            {goldenSeats} مقاعد
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
           <div>
             <label className="block text-xs font-medium text-amber-800 mb-1.5">
-              عدد المقاعد الذهبية المخصصة للمرضى يومياً (0 إلى 15):
+              العدد اليومي (0–15):
             </label>
             <input
               type="number"
@@ -302,9 +291,9 @@ function GeneralSettings() {
               type="button"
               onClick={handleSaveGoldenSeats}
               disabled={goldenSaving}
-              className="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition flex items-center justify-center gap-1.5 shadow-sm"
+              className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition flex items-center justify-center gap-1.5 shadow-sm"
             >
-              {goldenSaving ? 'جاري الحفظ...' : 'حفظ عدد المقاعد الذهبية'}
+              {goldenSaving ? 'جاري الحفظ...' : 'حفظ'}
             </button>
             {goldenSuccess && (
               <span className="text-xs text-amber-800 font-medium animate-fade-in">

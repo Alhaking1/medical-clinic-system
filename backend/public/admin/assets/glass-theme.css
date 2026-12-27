@@ -192,7 +192,6 @@ body::after {
 
 #root {
   position: relative;
-  z-index: 1;
   min-height: 100vh;
 }
 
@@ -594,117 +593,259 @@ main .font-mono {
 /* ───────── Smart Hover-Expand RTL Sidebar (Desktop) ───────── */
 @media (min-width: 769px) {
   aside {
-    width: 76px !important;
-    min-width: 76px !important;
-    max-width: 76px !important;
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-    transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-      min-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-      max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    width: 78px !important;
+    min-width: 78px !important;
+    max-width: 78px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      min-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.3s ease !important;
     z-index: 40 !important;
     overflow-x: hidden !important;
   }
 
   aside:hover {
-    width: 248px !important;
-    min-width: 248px !important;
-    max-width: 248px !important;
+    width: 256px !important;
+    min-width: 256px !important;
+    max-width: 256px !important;
     box-shadow:
       inset 0 1px 0 0 var(--ga-edge),
       inset 0 0 0 1px var(--ga-rim),
       0 32px 64px -20px var(--ga-shadow) !important;
   }
 
-  aside a,
-  aside button {
+  /* Header logo block: keep icon visible, slide text out right */
+  aside > div:first-child {
+    padding: 14px 0 !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+
+  aside:hover > div:first-child {
+    padding: 14px 16px !important;
+    justify-content: flex-start !important;
+  }
+
+  aside > div:first-child > div {
+    gap: 0 !important;
+    justify-content: center !important;
+    width: 100% !important;
+    transition: gap 0.28s ease !important;
+  }
+
+  aside:hover > div:first-child > div {
+    gap: 12px !important;
+    justify-content: flex-start !important;
+  }
+
+  aside > div:first-child > div > div:first-child {
+    flex-shrink: 0 !important;
+    opacity: 1 !important;
+    max-width: none !important;
+    transform: none !important;
+  }
+
+  aside > div:first-child > div > div:last-child {
+    opacity: 0 !important;
+    max-width: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transform: translateX(16px) !important;
+    transition: opacity 0.2s ease, max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    pointer-events: none;
+  }
+
+  aside:hover > div:first-child > div > div:last-child {
+    opacity: 1 !important;
+    max-width: 175px !important;
+    width: auto !important;
+    transform: translateX(0) !important;
+    pointer-events: auto;
+  }
+
+  /* Nav container */
+  aside nav {
+    padding: 10px 8px !important;
+    overflow-x: hidden !important;
+  }
+
+  aside:hover nav {
+    padding: 12px !important;
+  }
+
+  /* Section titles: hide completely when collapsed so nothing stacks vertically */
+  aside nav > div {
+    margin-bottom: 6px !important;
+  }
+
+  aside nav > div > div:first-child {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transform: translateX(14px) !important;
+    transition: opacity 0.2s ease, max-height 0.28s ease, padding 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    pointer-events: none;
+  }
+
+  aside:hover nav > div > div:first-child {
+    max-height: 30px !important;
+    opacity: 1 !important;
+    padding: 4px 8px !important;
+    transform: translateX(0) !important;
+    pointer-events: auto;
+  }
+
+  /* Nav links: keep ONLY the colored icon box centered when collapsed */
+  aside nav a {
     white-space: nowrap !important;
     overflow: hidden !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 0 !important;
-    font-size: 0 !important;
-    color: transparent !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    transition: font-size 0.22s ease, color 0.2s ease, gap 0.28s ease, padding 0.28s ease !important;
+    padding: 8px 0 !important;
+    transition: gap 0.28s ease, padding 0.28s ease, background 0.25s ease !important;
   }
 
-  aside:hover a,
-  aside:hover button {
+  aside:hover nav a {
     justify-content: flex-start !important;
-    gap: 12px !important;
-    font-size: 13.5px !important;
-    color: var(--ga-ink2) !important;
-    padding-left: 12px !important;
-    padding-right: 12px !important;
+    gap: 10px !important;
+    padding: 8px 10px !important;
   }
 
-  aside:hover a[aria-current="page"],
-  aside:hover a.active,
-  aside:hover a.bg-primary-50,
-  aside:hover a.bg-teal-50 {
-    color: var(--ga-ink) !important;
+  /* Keep the icon box visible at all times */
+  aside nav a > div:first-child {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    flex-shrink: 0 !important;
+    opacity: 1 !important;
+    max-width: none !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
-  aside a span,
-  aside button span,
-  aside a div,
-  aside button div,
-  aside h1,
-  aside h2,
-  aside h3,
-  aside p,
-  aside .text-xs,
-  aside .text-sm,
-  aside .text-base,
-  aside .text-lg {
+  aside nav a > div:first-child svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Hide link text + badges cleanly sliding to the right */
+  aside nav a > span {
     opacity: 0 !important;
     max-width: 0 !important;
-    font-size: 0 !important;
-    transform: translateX(14px) !important;
-    overflow: hidden !important;
-    white-space: nowrap !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    flex: 0 0 0px !important;
     margin: 0 !important;
     padding: 0 !important;
-    transition: opacity 0.22s ease, max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), font-size 0.2s ease !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transform: translateX(14px) !important;
     pointer-events: none;
+    transition: opacity 0.2s ease, max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s ease !important;
   }
 
-  aside:hover a span,
-  aside:hover button span,
-  aside:hover a div,
-  aside:hover button div,
-  aside:hover h1,
-  aside:hover h2,
-  aside:hover h3,
-  aside:hover p,
-  aside:hover .text-xs,
-  aside:hover .text-sm,
-  aside:hover .text-base,
-  aside:hover .text-lg {
+  aside:hover nav a > span {
     opacity: 1 !important;
-    max-width: 185px !important;
-    font-size: inherit !important;
+    max-width: 180px !important;
+    width: auto !important;
+    flex: 1 1 auto !important;
     transform: translateX(0) !important;
     pointer-events: auto;
   }
 
-  aside svg {
-    flex-shrink: 0 !important;
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
-    color: var(--ga-ink2) !important;
+  aside:hover nav a > span:not(:nth-child(2)) {
+    flex: 0 0 auto !important;
+    padding: 2px 7px !important;
   }
 
-  aside a[aria-current="page"] svg,
-  aside a.active svg,
-  aside a.bg-primary-50 svg,
-  aside a.bg-teal-50 svg {
-    color: var(--ga-accent) !important;
+  /* Footer user card + logout button */
+  aside > div:last-child {
+    padding: 10px 8px !important;
+    overflow: hidden !important;
+  }
+
+  aside:hover > div:last-child {
+    padding: 12px !important;
+  }
+
+  aside > div:last-child > div:first-child {
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 8px 0 !important;
+    overflow: hidden !important;
+  }
+
+  aside:hover > div:last-child > div:first-child {
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    padding: 8px !important;
+  }
+
+  aside > div:last-child > div:first-child > div:first-child {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex-shrink: 0 !important;
+  }
+
+  aside > div:last-child > div:first-child > div:last-child {
+    opacity: 0 !important;
+    max-width: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transform: translateX(14px) !important;
+    transition: opacity 0.2s ease, max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  aside:hover > div:last-child > div:first-child > div:last-child {
+    opacity: 1 !important;
+    max-width: 170px !important;
+    width: auto !important;
+    transform: translateX(0) !important;
+  }
+
+  aside > div:last-child button {
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 8px 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+
+  aside:hover > div:last-child button {
+    gap: 6px !important;
+    padding: 8px 12px !important;
+  }
+
+  aside > div:last-child button span {
+    opacity: 0 !important;
+    max-width: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transform: translateX(12px) !important;
+    transition: opacity 0.2s ease, max-width 0.3s ease, transform 0.28s ease !important;
+  }
+
+  aside:hover > div:last-child button span {
+    opacity: 1 !important;
+    max-width: 140px !important;
+    width: auto !important;
+    transform: translateX(0) !important;
   }
 }
 
@@ -743,10 +884,10 @@ main .font-mono {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 9997;
-    background: rgba(2, 6, 23, 0.55);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    z-index: 9990;
+    background: rgba(2, 6, 23, 0.42);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
@@ -755,6 +896,11 @@ main .font-mono {
   body.ga-sidebar-open #ga-mobile-backdrop {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  body.ga-sidebar-open #ga-mobile-menu-btn {
+    opacity: 0;
+    pointer-events: none;
   }
 
   #ga-mobile-menu-btn {
@@ -776,6 +922,7 @@ main .font-mono {
     font-weight: 700;
     border: 0;
     cursor: pointer;
+    transition: opacity 0.2s ease;
     box-shadow:
       inset 0 1px 0 0 var(--ga-edge),
       inset 0 0 0 1px var(--ga-rim),
@@ -790,11 +937,44 @@ main .font-mono {
   }
 
   main {
-    padding: 12px 10px 72px 10px !important;
+    padding: 12px 10px 76px 10px !important;
   }
 
   main .grid {
     gap: 12px !important;
+  }
+
+  /* Compact, clean cards and buttons on mobile */
+  main .p-6 {
+    padding: 14px !important;
+  }
+
+  main .p-5 {
+    padding: 12px !important;
+  }
+
+  /* Scrollable/wrapped tab bars so buttons never squash */
+  main .bg-white.rounded-xl.p-1.flex {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    scrollbar-width: none;
+  }
+
+  main .bg-white.rounded-xl.p-1.flex::-webkit-scrollbar {
+    display: none;
+  }
+
+  main .bg-white.rounded-xl.p-1.flex > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+
+  main button {
+    font-size: 13px !important;
   }
 
   #ga-look-switcher {
