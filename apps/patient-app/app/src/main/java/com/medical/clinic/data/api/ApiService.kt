@@ -311,6 +311,14 @@ interface ApiService {
         @Body body: SendMessageRequest
     ): ApiResponse<ChatMessage>
 
+    @retrofit2.http.Multipart
+    @POST("chat/conversations/{id}/attachment")
+    suspend fun uploadChatAttachment(
+        @Path("id") conversationId: Int,
+        @retrofit2.http.Part file: okhttp3.MultipartBody.Part,
+        @retrofit2.http.Part("caption") caption: okhttp3.RequestBody? = null
+    ): ApiResponse<ChatMessage>
+
     @POST("chat/validate")
     suspend fun validateChatMessage(
         @Body body: ValidateMessageRequest
@@ -690,7 +698,10 @@ data class ChatMessage(
     @SerializedName("sender_id") val sender_id: Int = 0,
     @SerializedName("message_text") val message_text: String = "",
     @SerializedName("is_read") val is_read: Int = 0,
-    @SerializedName("created_at") val created_at: String = ""
+    @SerializedName("created_at") val created_at: String = "",
+    @SerializedName("attachment_url") val attachment_url: String? = null,
+    @SerializedName("attachment_type") val attachment_type: String? = null,
+    @SerializedName("attachment_name") val attachment_name: String? = null
 ) : Serializable
 
 @Keep

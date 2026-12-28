@@ -205,6 +205,14 @@ interface ApiService {
         @Body req: SendMessageRequest
     ): Response<ApiResponse<ChatMessage>>
 
+    @retrofit2.http.Multipart
+    @POST("chat/conversations/{id}/attachment")
+    suspend fun uploadChatAttachment(
+        @Path("id") conversationId: Int,
+        @retrofit2.http.Part file: okhttp3.MultipartBody.Part,
+        @retrofit2.http.Part("caption") caption: okhttp3.RequestBody? = null
+    ): Response<ApiResponse<ChatMessage>>
+
     @POST("chat/validate")
     suspend fun validateChatMessage(
         @Body req: ValidateMessageRequest

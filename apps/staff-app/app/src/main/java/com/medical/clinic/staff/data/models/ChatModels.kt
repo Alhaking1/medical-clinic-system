@@ -28,7 +28,10 @@ data class ChatMessage(
     @SerializedName("sender_id") val senderId: Int = 0,
     @SerializedName("message_text") val messageText: String = "",
     @SerializedName("is_read") val isRead: Int = 0,
-    @SerializedName("created_at") val createdAt: String = ""
+    @SerializedName("created_at") val createdAt: String = "",
+    @SerializedName("attachment_url") val attachmentUrl: String? = null,
+    @SerializedName("attachment_type") val attachmentType: String? = null,
+    @SerializedName("attachment_name") val attachmentName: String? = null
 ) : Serializable
 
 data class SendMessageRequest(

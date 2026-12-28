@@ -71,12 +71,32 @@ class ChatMessagesAdapter(
                 layoutReceived.visibility = View.GONE
                 tvSentText.text = msg.messageText
                 tvSentTime.text = formattedTime
+                bindAttachmentClick(layoutSent, msg.attachmentUrl)
             } else {
                 layoutSent.visibility = View.GONE
                 layoutReceived.visibility = View.VISIBLE
                 tvReceivedText.text = msg.messageText
                 tvReceivedTime.text = formattedTime
                 tvReceivedSender.text = patientName
+                bindAttachmentClick(layoutReceived, msg.attachmentUrl)
+            }
+        }
+
+        private fun bindAttachmentClick(container: View, rawUrl: String?) {
+            if (!rawUrl.isNullOrBlank()) {
+                container.isClickable = true
+                container.setOnClickListener {
+                    val fullUrl = if (rawUrl.startsWith("http")) rawUrl else "https://tabeebak-admin-phi.vercel.app$rawUrl"
+                    try {
+                        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(fullUrl))
+                        container.context.startActivity(intent)
+                    } catch (_: Exception) {
+                        android.widget.Toast.makeText(container.context, "تعذر فتح المرفق", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else {
+                container.setOnClickListener(null)
+                container.isClickable = false
             }
         }
 

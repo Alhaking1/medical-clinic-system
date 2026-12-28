@@ -60,6 +60,12 @@ class ChatActivity : AppCompatActivity() {
     private var pollingJob: Job? = null
     private var isSending: Boolean = false
 
+    private val attachmentPicker = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) uploadAttachment(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat)
@@ -154,6 +160,68 @@ class ChatActivity : AppCompatActivity() {
 
         btnSend.setOnClickListener {
             handleSendMessage()
+        }
+
+        findViewById<ImageButton>(R.id.btnAttach)?.setOnClickListener {
+            if (conversationId <= 0) {
+                Toast.makeText(this, "رقم المحادثة غير صالح", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            attachmentPicker.launch(arrayOf("image/*", "application/pdf"))
+        }
+    }
+
+    private fun uploadAttachment(uri: android.net.Uri) {
+        if (isSending || conversationId <= 0) return
+        val mime = contentResolver.getType(uri) ?: "application/octet-stream"
+        val allowed = mime.startsWith("image/") || mime == "application/pdf"
+        if (!allowed) {
+            Toast.makeText(this, "يُسمح فقط بالصور وملفات PDF", Toast.LENGTH_SHORT).show()
+            return
+        }
+        isSending = true
+        pbLoading.visibility = View.VISIBLE
+        Toast.makeText(this, "جاري رفع المرفق...", Toast.LENGTH_SHORT).show()
+
+        lifecycleScope.launch {
+            try {
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw IllegalStateException("تعذر قراءة الملف")
+                if (bytes.size > 10 * 1024 * 1024) {
+                    throw IllegalStateException("الحد الأقصى لحجم الملف 10 ميجابايت")
+                }
+                val ext = when {
+                    mime == "application/pdf" -> "pdf"
+                    mime.contains("png") -> "png"
+                    mime.contains("webp") -> "webp"
+                    else -> "jpg"
+                }
+                val fileName = "attachment_${System.currentTimeMillis()}.$ext"
+                val reqBody = okhttp3.RequestBody.create(okhttp3.MediaType.parse(mime), bytes)
+                val part = okhttp3.MultipartBody.Part.createFormData("file", fileName, reqBody)
+                val captionText = etMessage.text?.toString()?.trim().orEmpty()
+                val captionBody = if (captionText.isNotEmpty()) {
+                    okhttp3.RequestBody.create(okhttp3.MediaType.parse("text/plain"), captionText)
+                } else null
+
+                val response = apiService.uploadChatAttachment(conversationId, part, captionBody)
+                if (response.isSuccessful && response.body()?.success == true && response.body()?.data != null) {
+                    val sent = response.body()!!.data!!
+                    etMessage.setText("")
+                    adapter.addMessage(sent)
+                    ChatStorageManager.saveMessages(this@ChatActivity, conversationId, listOf(sent))
+                    tvEmptyState.visibility = View.GONE
+                    rvMessages.scrollToPosition(adapter.itemCount - 1)
+                } else {
+                    val msg = response.body()?.message ?: "تعذر رفع المرفق"
+                    Toast.makeText(this@ChatActivity, msg, Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@ChatActivity, e.message ?: "تعذر رفع المرفق", Toast.LENGTH_LONG).show()
+            } finally {
+                isSending = false
+                pbLoading.visibility = View.GONE
+            }
         }
     }
 

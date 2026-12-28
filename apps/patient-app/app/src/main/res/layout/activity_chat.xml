@@ -179,6 +179,18 @@
             android:paddingTop="8dp"
             android:paddingBottom="8dp">
 
+            <ImageButton
+                android:id="@+id/btnAttach"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_circle_primary_soft"
+                android:contentDescription="إرفاق صورة أو ملف"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_attach_file"
+                app:tint="@color/brand_primary_light" />
+
             <EditText
                 android:id="@+id/etMessage"
                 android:layout_width="0dp"
