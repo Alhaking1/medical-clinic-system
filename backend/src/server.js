@@ -936,6 +936,30 @@ app.get('/privacy', (req, res) => {
 app.get('/privacy-policy', (req, res) => {
   res.sendFile(path.join(publicDir, 'privacy.html'));
 });
+app.get(['/delete-account', '/account-deletion'], (req, res) => {
+  res.sendFile(path.join(publicDir, 'delete-account.html'));
+});
+app.post('/api/v1/public/account-deletion-request', authLimiter, async (req, res) => {
+  try {
+    const userType = ['patient', 'doctor', 'secretary'].includes(req.body?.user_type)
+      ? req.body.user_type
+      : 'patient';
+    const contact = String(req.body?.contact || '').trim().slice(0, 120);
+    const reason = String(req.body?.reason || '').trim().slice(0, 500);
+    if (!contact || contact.length < 5) {
+      return res.status(400).json({ success: false, message: 'يرجى إدخال رقم الهاتف أو البريد الإلكتروني' });
+    }
+    const payload = JSON.stringify({ user_type: userType, contact, reason, source: 'google_play_web' });
+    await db.prepare(
+      `INSERT INTO registration_requests (type, user_id, data, status, notes, created_at)
+       VALUES ('account_deletion', 0, ?, 'pending', ?, CURRENT_TIMESTAMP)`
+    ).run(payload, reason || 'طلب حذف حساب عبر الويب');
+    return res.json({ success: true, message: 'تم استلام طلب حذف حسابك بنجاح' });
+  } catch (err) {
+    console.error('[account-deletion-request] error:', err.message);
+    return res.status(500).json({ success: false, message: 'تعذر حفظ الطلب حالياً' });
+  }
+});
 
 // ═══════════════════════════════════════════
 // Admin Panel Web Hosting (محمي بقفل الأجهزة — 404 للأجهزة غير المصرح لها)

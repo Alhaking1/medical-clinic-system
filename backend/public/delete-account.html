@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حذف الحساب والبيانات | طبيبك (Tabeebak)</title>
+  <style>
+    :root { --teal:#0D9488; --teal-d:#0F766E; --bg:#F1F5F9; --card:#FFFFFF; --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --danger:#DC2626; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; padding:20px 14px; }
+    .wrap { max-width:680px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:24px; margin-bottom:16px; box-shadow:0 8px 30px rgba(15,23,42,.06); }
+    .badge { display:inline-block; background:#CCFBF1; color:var(--teal-d); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; margin-bottom:10px; }
+    h1 { margin:0 0 6px; font-size:24px; }
+    h2 { margin:0 0 10px; font-size:17px; color:var(--teal-d); }
+    p, li { color:var(--muted); font-size:14.5px; margin:6px 0; }
+    ul, ol { padding-right:20px; margin:8px 0; }
+    .meta { font-size:12.5px; color:#64748B; }
+    label { display:block; font-size:13.5px; font-weight:700; margin:12px 0 6px; color:var(--ink); }
+    input, select, textarea { width:100%; padding:11px 13px; border:1px solid #CBD5E1; border-radius:12px; font-size:14px; font-family:inherit; background:#fff; }
+    input:focus, select:focus, textarea:focus { outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(13,148,136,.15); }
+    button { margin-top:16px; width:100%; padding:13px; border:0; border-radius:12px; background:var(--danger); color:#fff; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    #msg { margin-top:12px; font-size:14px; font-weight:700; display:none; padding:10px 12px; border-radius:10px; }
+    #msg.ok { display:block; background:#DCFCE7; color:#166534; }
+    #msg.err { display:block; background:#FEE2E2; color:#991B1B; }
+    a { color:var(--teal-d); text-decoration:none; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">Google Play Data Safety · Account Deletion</span>
+      <h1>طلب حذف الحساب والبيانات</h1>
+      <p class="meta">ينطبق على تطبيق <strong>طبيبك (Tabeebak)</strong> — <code>com.medical.clinic</code><br/>وتطبيق <strong>طبيبك للكادر (Tabeebak Staff)</strong> — <code>com.medical.clinic.staff</code></p>
+    </div>
+
+    <div class="card">
+      <h2>أولاً: الحذف الفوري من داخل التطبيق</h2>
+      <ol>
+        <li>افتح تطبيق <strong>طبيبك</strong> وسجّل الدخول إلى حسابك.</li>
+        <li>انتقل إلى <strong>الملف الشخصي / الإعدادات</strong>.</li>
+        <li>اضغط على <strong>حذف الحساب</strong> ثم أكد الطلب ليتم حذف حسابك نهائياً.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>ثانياً: البيانات التي تُحذف والتي قد يُحتفظ بها</h2>
+      <ul>
+        <li><strong>يُحذف نهائياً:</strong> الاسم، رقم الهاتف، البريد الإلكتروني، الصورة الشخصية، كلمة المرور المشفّرة، بيانات الدخول، الإشعارات، وسجلات المحادثة المرتبطة بالحساب.</li>
+        <li><strong>قد يُحتفظ بها مؤقتاً للضرورة القانونية/المالية:</strong> الفواتير أو الحركات المالية المكتملة فقط (إن وجدت) لمدة أقصاها 90 يوماً لأغراض المحاسبة القانونية ومكافحة الاحتيال، ثم تُحذف أو تُجرّد من الهوية.</li>
+      </ul>
+      <p class="meta">يمكنك أيضاً الاطلاع على <a href="/privacy">سياسة الخصوصية الكاملة</a>.</p>
+    </div>
+
+    <div class="card">
+      <h2>ثالثاً: طلب حذف الحساب عبر الويب (بدون التطبيق)</h2>
+      <p>إذا لم يعد التطبيق مثبتاً لديك، أرسل طلبك من النموذج التالي وسيتم تنفيذه خلال 7 أيام عمل بعد التحقق من ملكية الحساب:</p>
+      <form id="delForm">
+        <label for="role">نوع الحساب</label>
+        <select id="role" required>
+          <option value="patient">مريض (تطبيق طبيبك)</option>
+          <option value="doctor">طبيب (تطبيق الكادر)</option>
+          <option value="secretary">سكرتيرة (تطبيق الكادر)</option>
+        </select>
+
+        <label for="contact">رقم الهاتف أو البريد الإلكتروني المسجّل</label>
+        <input id="contact" type="text" required placeholder="مثال: 777000000 أو name@email.com" />
+
+        <label for="reason">ملاحظات إضافية (اختياري)</label>
+        <textarea id="reason" rows="2" placeholder="سبب الطلب أو أي تفاصيل تساعدنا في التحقق"></textarea>
+
+        <button id="submitBtn" type="submit">إرسال طلب حذف الحساب</button>
+        <div id="msg"></div>
+      </form>
+    </div>
+
+    <p class="meta" style="text-align:center;">
+      English Summary: Tabeebak &amp; Tabeebak Staff users can request permanent deletion of their account and personal data from Settings inside the app or via the form above. Personal profile, contact details, and credentials are deleted upon verification; limited financial logs (if any) may be retained up to 90 days solely for legal compliance.
+    </p>
+  </div>
+
+  <script>
+    document.getElementById('delForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('msg');
+      msg.className = '';
+      msg.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+      try {
+        const res = await fetch('/api/v1/public/account-deletion-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_type: document.getElementById('role').value,
+            contact: document.getElementById('contact').value.trim(),
+            reason: document.getElementById('reason').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'تعذر إرسال الطلب');
+        msg.className = 'ok';
+        msg.textContent = 'تم استلام طلب حذف حسابك بنجاح. سيتم التحقق وتنفيذه خلال 7 أيام عمل.';
+        document.getElementById('delForm').reset();
+      } catch (err) {
+        msg.className = 'err';
+        msg.textContent = err.message || 'حدث خطأ أثناء الإرسال. يرجى المحاولة لاحقاً.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إرسال طلب حذف الحساب';
+      }
+    });
+  </script>
+</body>
+</html>

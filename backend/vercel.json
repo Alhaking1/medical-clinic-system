@@ -11,6 +11,8 @@
     { "source": "/uploads/(.*)", "destination": "/api/index.js" },
     { "source": "/privacy", "destination": "/api/index.js" },
     { "source": "/privacy-policy", "destination": "/api/index.js" },
+    { "source": "/delete-account", "destination": "/api/index.js" },
+    { "source": "/account-deletion", "destination": "/api/index.js" },
     { "source": "/login", "destination": "/api/index.js" },
     { "source": "/dashboard", "destination": "/api/index.js" },
     { "source": "/admin", "destination": "/api/index.js" },
