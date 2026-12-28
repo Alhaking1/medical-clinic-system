@@ -8,6 +8,7 @@ import { authenticate, authorize } from '../middleware/auth.js';
 import { canAccessConversation } from '../middleware/permissions.js';
 import { createNotification } from './notifications.js';
 import { uploadChatAttachmentMiddleware, sanitizeAndSaveChatAttachment } from '../utils/imageUpload.js';
+import { downloadPrivateChatAttachment } from '../utils/supabaseStorage.js';
 import { encryptChatMessage, decryptChatMessage, isMessageEncrypted } from '../utils/chatEncryption.js';
 
 const router = express.Router();
@@ -811,11 +812,6 @@ router.get('/attachments/:filename', authenticate, async (req, res) => {
       return res.status(403).json({ success: false, message: 'غير مصرح لك بالوصول إلى هذا المرفق' });
     }
 
-    const filePath = path.resolve(CHAT_UPLOAD_DIR, rawName);
-    if (!filePath.startsWith(CHAT_UPLOAD_PREFIX) || !fs.existsSync(filePath)) {
-      return res.status(404).json({ success: false, message: 'الملف غير موجود على الخادم' });
-    }
-
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'private, no-store');
 
@@ -825,6 +821,17 @@ router.get('/attachments/:filename', authenticate, async (req, res) => {
       res.setHeader('Content-Disposition', `attachment; filename="${rawName}"`);
     } else if (ext === '.webp') {
       res.setHeader('Content-Type', 'image/webp');
+    }
+
+    // Try private Supabase Storage first (permanent, non-public, auth-gated)
+    const cloudFile = await downloadPrivateChatAttachment(rawName).catch(() => null);
+    if (cloudFile && cloudFile.buffer) {
+      return res.send(cloudFile.buffer);
+    }
+
+    const filePath = path.resolve(CHAT_UPLOAD_DIR, rawName);
+    if (!filePath.startsWith(CHAT_UPLOAD_PREFIX) || !fs.existsSync(filePath)) {
+      return res.status(404).json({ success: false, message: 'الملف غير موجود على الخادم' });
     }
 
     return res.sendFile(filePath);

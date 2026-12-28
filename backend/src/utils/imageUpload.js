@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { uploadToSupabaseStorage } from './supabaseStorage.js';
+import { uploadToSupabaseStorage, uploadPrivateChatAttachment } from './supabaseStorage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -121,18 +121,20 @@ export async function sanitizeAndSaveChatAttachment(buffer, originalname, mimety
     const filename = `chat_${safeRandom}.webp`;
     const filePath = path.join(targetDir, filename);
 
+    // Tighter compression for fast delivery & lower storage (max 1080px, WebP q=75)
     const outBuffer = await sharp(buffer)
       .resize(1080, 1080, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 80, effort: 4 })
+      .webp({ quality: 75, effort: 4 })
       .toBuffer();
 
-    const cloudUrl = await uploadToSupabaseStorage(outBuffer, `chat/${filename}`, 'image/webp');
-    if (!cloudUrl) {
+    const storedPrivately = await uploadPrivateChatAttachment(outBuffer, filename, 'image/webp').catch(() => false);
+    if (!storedPrivately) {
       fs.writeFileSync(filePath, outBuffer);
     }
 
+    // ALWAYS return the authenticated backend proxy URL (NEVER a public CDN link for medical chat!)
     return {
-      url: cloudUrl || `/api/v1/chat/attachments/${filename}`,
+      url: `/api/v1/chat/attachments/${filename}`,
       type: 'image',
       name: path.basename(originalname, ext) + '.webp',
     };
@@ -147,13 +149,14 @@ export async function sanitizeAndSaveChatAttachment(buffer, originalname, mimety
 
     const filename = `doc_${safeRandom}.pdf`;
     const filePath = path.join(targetDir, filename);
-    const cloudUrl = await uploadToSupabaseStorage(buffer, `chat/${filename}`, 'application/pdf');
-    if (!cloudUrl) {
+    const storedPrivately = await uploadPrivateChatAttachment(buffer, filename, 'application/pdf').catch(() => false);
+    if (!storedPrivately) {
       fs.writeFileSync(filePath, buffer);
     }
 
+    // ALWAYS return the authenticated backend proxy URL (NEVER a public CDN link for medical PDFs!)
     return {
-      url: cloudUrl || `/api/v1/chat/attachments/${filename}`,
+      url: `/api/v1/chat/attachments/${filename}`,
       type: 'document',
       name: originalname.replace(/[^\w\s.-]/gi, '_'),
     };

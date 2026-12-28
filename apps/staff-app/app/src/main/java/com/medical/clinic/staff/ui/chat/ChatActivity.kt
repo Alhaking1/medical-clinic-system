@@ -171,6 +171,35 @@ class ChatActivity : AppCompatActivity() {
         }
     }
 
+    private fun compressImageBytes(raw: ByteArray, maxDim: Int = 1280, quality: Int = 72): ByteArray {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw IllegalStateException("الملف المختار ليس صورة صالحة")
+        }
+        var sample = 1
+        while (bounds.outWidth / sample > maxDim * 2 || bounds.outHeight / sample > maxDim * 2) {
+            sample *= 2
+        }
+        val decodeOpts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        val bmp = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.size, decodeOpts)
+            ?: throw IllegalStateException("تعذر معالجة الصورة")
+        val ratio = minOf(1f, maxDim.toFloat() / maxOf(bmp.width, bmp.height).toFloat())
+        val scaled = if (ratio < 1f) {
+            android.graphics.Bitmap.createScaledBitmap(
+                bmp,
+                (bmp.width * ratio).toInt().coerceAtLeast(1),
+                (bmp.height * ratio).toInt().coerceAtLeast(1),
+                true
+            )
+        } else bmp
+        val out = java.io.ByteArrayOutputStream()
+        scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, quality, out)
+        if (scaled !== bmp) scaled.recycle()
+        bmp.recycle()
+        return out.toByteArray()
+    }
+
     private fun uploadAttachment(uri: android.net.Uri) {
         if (isSending || conversationId <= 0) return
         val mime = contentResolver.getType(uri) ?: "application/octet-stream"
@@ -181,23 +210,34 @@ class ChatActivity : AppCompatActivity() {
         }
         isSending = true
         pbLoading.visibility = View.VISIBLE
-        Toast.makeText(this, "جاري رفع المرفق...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "جاري ضغط ورفع المرفق...", Toast.LENGTH_SHORT).show()
 
         lifecycleScope.launch {
             try {
-                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                val rawBytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
                     ?: throw IllegalStateException("تعذر قراءة الملف")
-                if (bytes.size > 10 * 1024 * 1024) {
-                    throw IllegalStateException("الحد الأقصى لحجم الملف 10 ميجابايت")
-                }
-                val ext = when {
-                    mime == "application/pdf" -> "pdf"
-                    mime.contains("png") -> "png"
-                    mime.contains("webp") -> "webp"
-                    else -> "jpg"
+                val finalBytes: ByteArray
+                val finalMime: String
+                val ext: String
+                if (mime == "application/pdf") {
+                    if (rawBytes.size < 5 || String(rawBytes, 0, 5, Charsets.US_ASCII) != "%PDF-") {
+                        throw IllegalStateException("ملف PDF غير صالح")
+                    }
+                    if (rawBytes.size > 10 * 1024 * 1024) {
+                        throw IllegalStateException("الحد الأقصى لحجم ملف PDF هو 10 ميجابايت")
+                    }
+                    finalBytes = rawBytes
+                    finalMime = "application/pdf"
+                    ext = "pdf"
+                } else {
+                    finalBytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        compressImageBytes(rawBytes, 1280, 72)
+                    }
+                    finalMime = "image/jpeg"
+                    ext = "jpg"
                 }
                 val fileName = "attachment_${System.currentTimeMillis()}.$ext"
-                val reqBody = okhttp3.RequestBody.create(okhttp3.MediaType.parse(mime), bytes)
+                val reqBody = okhttp3.RequestBody.create(okhttp3.MediaType.parse(finalMime), finalBytes)
                 val part = okhttp3.MultipartBody.Part.createFormData("file", fileName, reqBody)
                 val captionText = etMessage.text?.toString()?.trim().orEmpty()
                 val captionBody = if (captionText.isNotEmpty()) {
