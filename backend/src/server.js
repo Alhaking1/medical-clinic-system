@@ -16,6 +16,7 @@ import { authenticate, authorize, getOptionalUser } from './middleware/auth.js';
 import { requestLogger } from './middleware/auditLog.js';
 import { inputValidationMiddleware } from './middleware/inputValidation.js';
 import { authLimiter, staticLimiter } from './middleware/rateLimiters.js';
+import { smartCache } from './middleware/smartCache.js';
 import {
   requireTrustedAdminDevice,
   handleAdminDevicePair,
@@ -786,7 +787,7 @@ app.use('/api/v1/recovery', recoveryRoutes);
 app.use('/api/v1/appointments', appointmentRoutes);
 
 // باقي Routes
-app.use('/api/v1/doctors', doctorRoutes);
+app.use('/api/v1/doctors', smartCache('doctors', { ttlSeconds: 60, swrSeconds: 300 }), doctorRoutes);
 app.use('/api/v1/secretaries', secretaryRoutes);
 app.use('/api/v1/patients', patientRoutes);
 app.use('/api/v1/slots', slotRoutes);
@@ -805,10 +806,10 @@ app.patch('/api/v1/admin/devices/:id/toggle', requireTrustedAdminDevice, authent
 app.delete('/api/v1/admin/devices/:id', requireTrustedAdminDevice, authenticate, authorize('admin'), handleDeleteAdminDevice);
 app.use('/api/v1/admin', requireTrustedAdminDevice, clearRoutes);
 app.use('/api/v1/admin', requireTrustedAdminDevice, adminRoutes);
-app.use('/api/v1/clinics', clinicRoutes);
+app.use('/api/v1/clinics', smartCache('clinics', { ttlSeconds: 120, swrSeconds: 600 }), clinicRoutes);
 app.use('/api/v1/registrations', requireTrustedAdminDevice, adminRoutes);
 app.use('/api/v1/otp', otpRoutes);
-app.use('/api/v1/offers', offerRoutes);
+app.use('/api/v1/offers', smartCache('offers', { ttlSeconds: 90, swrSeconds: 300 }), offerRoutes);
 app.use('/api/v1/complete', completeProfileRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/chat', chatRoutes);
