@@ -99,7 +99,7 @@ router.get('/status/:phone', authLimiter, async (req, res) => {
       user_role: userRole,
       created_at: request.created_at,
       reviewed_at: request.reviewed_at,
-      notes: request.notes,
+      notes: request.status === 'rejected' ? request.notes : null,
       message
     });
   } catch (err) {
@@ -240,7 +240,7 @@ router.patch('/requests/:id/approve', authenticate, authorize('admin'), async (r
           reviewed_at = CURRENT_TIMESTAMP,
           notes = ?
       WHERE id = ?
-    `).run(JSON.stringify(reqData), adminId, 'تم اعتماد طلب الاستعادة وإصدار رمز مؤقت', requestId);
+    `).run(JSON.stringify(reqData), adminId, `رمز الاستعادة: ${resetToken} (صالح 60 دقيقة)`, requestId);
 
     console.log(`✅ [Recovery] اعتماد الطلب #${requestId} بواسطة الأدمن #${adminId}`);
 
