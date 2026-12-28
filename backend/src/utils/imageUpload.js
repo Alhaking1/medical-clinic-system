@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { uploadToSupabaseStorage } from './supabaseStorage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,11 +68,15 @@ export async function sanitizeAndSaveImage(buffer, subfolder = 'avatars', option
   // 1. يرفض الملفات غير الصورية تلقائياً في حال وجود بايتات تالفة أو نصوص shell.
   // 2. يجرّد كل الـ metadata و EXIF tags لتقليل الحجم ومنع الاختراق.
   // 3. يقلص الأبعاد إلى حد أقصى 1080p ويحول الصيغة إلى WebP (توفير 70% من الحجم وسرعة تحميل 5x).
-  await sharp(buffer)
+  const outBuffer = await sharp(buffer)
     .resize(width, height, { fit, withoutEnlargement: true })
     .webp({ quality: 80, effort: 4 })
-    .toFile(filePath);
+    .toBuffer();
 
+  const cloudUrl = await uploadToSupabaseStorage(outBuffer, `${subfolder}/${filename}`, 'image/webp');
+  if (cloudUrl) return cloudUrl;
+
+  fs.writeFileSync(filePath, outBuffer);
   return `/uploads/${subfolder}/${filename}`;
 }
 
@@ -116,13 +121,18 @@ export async function sanitizeAndSaveChatAttachment(buffer, originalname, mimety
     const filename = `chat_${safeRandom}.webp`;
     const filePath = path.join(targetDir, filename);
 
-    await sharp(buffer)
+    const outBuffer = await sharp(buffer)
       .resize(1080, 1080, { fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 80, effort: 4 })
-      .toFile(filePath);
+      .toBuffer();
+
+    const cloudUrl = await uploadToSupabaseStorage(outBuffer, `chat/${filename}`, 'image/webp');
+    if (!cloudUrl) {
+      fs.writeFileSync(filePath, outBuffer);
+    }
 
     return {
-      url: `/api/v1/chat/attachments/${filename}`,
+      url: cloudUrl || `/api/v1/chat/attachments/${filename}`,
       type: 'image',
       name: path.basename(originalname, ext) + '.webp',
     };
@@ -137,10 +147,13 @@ export async function sanitizeAndSaveChatAttachment(buffer, originalname, mimety
 
     const filename = `doc_${safeRandom}.pdf`;
     const filePath = path.join(targetDir, filename);
-    fs.writeFileSync(filePath, buffer);
+    const cloudUrl = await uploadToSupabaseStorage(buffer, `chat/${filename}`, 'application/pdf');
+    if (!cloudUrl) {
+      fs.writeFileSync(filePath, buffer);
+    }
 
     return {
-      url: `/api/v1/chat/attachments/${filename}`,
+      url: cloudUrl || `/api/v1/chat/attachments/${filename}`,
       type: 'document',
       name: originalname.replace(/[^\w\s.-]/gi, '_'),
     };

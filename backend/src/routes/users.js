@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { uploadToSupabaseStorage } from '../utils/supabaseStorage.js';
 import db from '../config/database.js';
 import { authenticate } from '../middleware/auth.js';
 
@@ -80,17 +81,26 @@ router.post('/upload-avatar', authenticate, upload.single('image'), async (req, 
     const outputPath = path.join(uploadDir, filename);
 
     // معالجة الصورة باستخدام Sharp: اقتصاص مربع 400x400 وتوليد صيغة webp خفيفة
-    await sharp(req.file.buffer).
+    const outBuffer = await sharp(req.file.buffer).
     resize(400, 400, {
       fit: 'cover',
       position: 'center'
     }).
     webp({ quality: 85, effort: 4 }).
-    toFile(outputPath);
+    toBuffer();
 
-    const relativePath = `/uploads/avatars/${filename}`;
-    const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
-    const fullUrl = `${baseUrl}${relativePath}`;
+    const cloudUrl = await uploadToSupabaseStorage(outBuffer, `avatars/${filename}`, 'image/webp');
+    let relativePath;
+    let fullUrl;
+    if (cloudUrl) {
+      relativePath = cloudUrl;
+      fullUrl = cloudUrl;
+    } else {
+      fs.writeFileSync(outputPath, outBuffer);
+      relativePath = `/uploads/avatars/${filename}`;
+      const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
+      fullUrl = `${baseUrl}${relativePath}`;
+    }
 
     // حفظ الرابط في قاعدة البيانات وفق نوع المستخدم
     if (role === 'doctor') {

@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { uploadToSupabaseStorage } from '../utils/supabaseStorage.js';
 import multer from 'multer';
 import db from '../config/database.js';
 import { authenticate, authorize } from '../middleware/auth.js';
@@ -694,8 +695,17 @@ router.post('/:id/images', authenticate, async (req, res) => {
             continue;
           }
 
-          // 🛡️ 3. حفظ في قاعدة البيانات
-          const relativePath = `/uploads/offers/${finalName}`;
+          // 🛡️ 3. رفع دائم إلى Supabase Storage (أو تخزين محلي احتياطي)
+          let relativePath = `/uploads/offers/${finalName}`;
+          const cloudUrl = await uploadToSupabaseStorage(
+            fs.readFileSync(finalPath),
+            `offers/${finalName}`,
+            'image/jpeg'
+          ).catch(() => null);
+          if (cloudUrl) {
+            relativePath = cloudUrl;
+            safeDeleteFile(finalPath);
+          }
           const result = await insert.run(offerId, relativePath, nextOrder);
 
           inserted.push({
