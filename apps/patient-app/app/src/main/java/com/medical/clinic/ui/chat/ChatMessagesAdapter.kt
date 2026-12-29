@@ -14,7 +14,8 @@ import java.util.TimeZone
 
 class ChatMessagesAdapter(
     private val isPatientApp: Boolean = true,
-    private val staffName: String = "الطبيب"
+    private val staffName: String = "الطبيب",
+    private val authTokenProvider: (() -> String?)? = null
 ) : RecyclerView.Adapter<ChatMessagesAdapter.MessageViewHolder>() {
 
     private val messages = mutableListOf<ChatMessage>()
@@ -88,13 +89,82 @@ class ChatMessagesAdapter(
             if (!rawUrl.isNullOrBlank()) {
                 container.isClickable = true
                 container.setOnClickListener {
+                    val ctx = container.context
                     val fullUrl = if (rawUrl.startsWith("http")) rawUrl else "https://tabeebak-admin-phi.vercel.app$rawUrl"
-                    try {
-                        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(fullUrl))
-                        container.context.startActivity(intent)
-                    } catch (_: Exception) {
-                        android.widget.Toast.makeText(container.context, "تعذر فتح المرفق", android.widget.Toast.LENGTH_SHORT).show()
+                    val isProtectedBackend = fullUrl.contains("/api/v1/chat/attachments/")
+                    if (!isProtectedBackend) {
+                        try {
+                            ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(fullUrl)))
+                        } catch (_: Exception) {
+                            android.widget.Toast.makeText(ctx, "تعذر فتح المرفق", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                        return@setOnClickListener
                     }
+
+                    val token = authTokenProvider?.invoke()
+                    if (token.isNullOrBlank()) {
+                        android.widget.Toast.makeText(ctx, "يرجى تسجيل الدخول لفتح المرفق", android.widget.Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+
+                    val safeName = rawUrl.substringAfterLast('/').replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                    val mime = when {
+                        safeName.endsWith(".pdf", ignoreCase = true) -> "application/pdf"
+                        safeName.endsWith(".webp", ignoreCase = true) -> "image/webp"
+                        safeName.endsWith(".png", ignoreCase = true) -> "image/png"
+                        else -> "image/jpeg"
+                    }
+                    val dir = java.io.File(ctx.cacheDir, "chat_attachments").apply { mkdirs() }
+                    val target = java.io.File(dir, safeName)
+
+                    fun openFile(file: java.io.File) {
+                        try {
+                            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.provider", file)
+                            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                                setDataAndType(uri, mime)
+                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            ctx.startActivity(intent)
+                        } catch (_: Exception) {
+                            android.widget.Toast.makeText(ctx, "لا يوجد تطبيق مناسب لفتح هذا الملف", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }
+
+                    if (target.exists() && target.length() > 0) {
+                        openFile(target)
+                        return@setOnClickListener
+                    }
+
+                    android.widget.Toast.makeText(ctx, "جاري تحميل المرفق الآمن...", android.widget.Toast.LENGTH_SHORT).show()
+                    Thread {
+                        try {
+                            val conn = (java.net.URL(fullUrl).openConnection() as java.net.HttpURLConnection).apply {
+                                requestMethod = "GET"
+                                connectTimeout = 15000
+                                readTimeout = 20000
+                                setRequestProperty("Authorization", "Bearer $token")
+                            }
+                            val code = conn.responseCode
+                            if (code == 200) {
+                                conn.inputStream.use { input ->
+                                    target.outputStream().use { output -> input.copyTo(output) }
+                                }
+                                android.os.Handler(android.os.Looper.getMainLooper()).post { openFile(target) }
+                            } else {
+                                target.delete()
+                                val msg = if (code == 401 || code == 403) "غير مصرح لك بفتح هذا المرفق" else "تعذر تحميل المرفق ($code)"
+                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                            conn.disconnect()
+                        } catch (_: Exception) {
+                            target.delete()
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                android.widget.Toast.makeText(ctx, "تعذر الاتصال لتحميل المرفق", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }.start()
                 }
             } else {
                 container.setOnClickListener(null)

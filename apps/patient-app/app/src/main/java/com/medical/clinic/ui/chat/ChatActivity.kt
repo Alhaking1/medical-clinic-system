@@ -117,7 +117,11 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        adapter = ChatMessagesAdapter(isPatientApp = true, staffName = staffName)
+        adapter = ChatMessagesAdapter(
+            isPatientApp = true,
+            staffName = staffName,
+            authTokenProvider = { sessionManager.getToken() }
+        )
         val layoutManager = LinearLayoutManager(this)
         layoutManager.stackFromEnd = true
         rvMessages.layoutManager = layoutManager
