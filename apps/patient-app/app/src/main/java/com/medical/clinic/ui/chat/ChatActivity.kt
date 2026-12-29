@@ -17,6 +17,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
 import com.medical.clinic.R
 import com.medical.clinic.data.api.ApiClient
 import com.medical.clinic.data.api.ChatMessage
@@ -255,11 +257,11 @@ class ChatActivity : AppCompatActivity() {
                     ext = "jpg"
                 }
                 val fileName = "attachment_${System.currentTimeMillis()}.$ext"
-                val reqBody = okhttp3.RequestBody.create(okhttp3.MediaType.parse(finalMime), finalBytes)
+                val reqBody = finalBytes.toRequestBody(finalMime.toMediaTypeOrNull())
                 val part = okhttp3.MultipartBody.Part.createFormData("file", fileName, reqBody)
                 val captionText = etMessage.text?.toString()?.trim().orEmpty()
                 val captionBody = if (captionText.isNotEmpty()) {
-                    okhttp3.RequestBody.create(okhttp3.MediaType.parse("text/plain"), captionText)
+                    captionText.toRequestBody("text/plain".toMediaTypeOrNull())
                 } else null
 
                 val res = apiClient.apiService.uploadChatAttachment(conversationId, part, captionBody)

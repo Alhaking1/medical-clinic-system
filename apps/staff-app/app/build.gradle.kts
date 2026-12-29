@@ -39,6 +39,9 @@ android {
         vectorDrawables { useSupportLibrary = true }
 
         buildConfigField("String", "BASE_URL", "\"https://tabeebak-admin-phi.vercel.app/api/v1/\"")
+
+        // تقليص حزم اللغات غير المستخدمة في الموارد والمكتبات إلى العربية والإنجليزية فقط
+        resourceConfigurations += listOf("ar", "en")
     }
 
     signingConfigs {
